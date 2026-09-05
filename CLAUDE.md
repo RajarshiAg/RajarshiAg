@@ -22,7 +22,13 @@ This repository holds the source for the owner's personal portfolio web applicat
 ## Coding Best Practices
 
 - Follow DRY (Don't Repeat Yourself): extract shared logic instead of duplicating it
-- Follow SRP (Single Responsibility Principle): each component, service, and function should do one thing
+- Follow KISS (Keep It Simple, Stupid): prefer the simplest solution that satisfies the requirement; avoid unnecessary complexity
+- Follow SOLID principles:
+  - Single Responsibility: each component, service, and function should do one thing
+  - Open/Closed: open for extension, closed for modification
+  - Liskov Substitution: subtypes must be usable wherever their base type is expected
+  - Interface Segregation: prefer small, focused interfaces over large general-purpose ones
+  - Dependency Inversion: depend on abstractions, not concrete implementations
 - Keep functions and files small and focused; split up code that handles multiple concerns
 - Favor composition over inheritance
 - Write self-documenting code with clear naming instead of relying on comments
