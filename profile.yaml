@@ -5,8 +5,15 @@
 
 identity:
   name: Rajarshi Agarwal
-  # Recommended (see chat). Change freely — this is the only place it lives.
+  # The hero shows ONE headline. Swap it per job profile from the variants below.
   headline: AI Systems Architect
+  headlineVariants:
+    - AI Systems Architect          # AI/platform/architecture roles
+    - Full-Stack Engineer           # product engineering roles
+    - AI Systems Architect & Full-Stack Engineer   # generalist listings; hedges, use sparingly
+  # Thin credential line under the headline. Carries the second title as fact
+  # rather than as a competing claim.
+  credentials: Full-Stack Engineer · Angular · Node · Python · ION Group
   # One line under the headline. Carries the substance the title deliberately
   # under-claims.
   subhead: I design AI systems, own the platform they run on, and govern what they cost.

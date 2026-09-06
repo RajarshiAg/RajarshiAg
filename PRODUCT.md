@@ -52,7 +52,7 @@ The claim a neighboring candidate could not truthfully copy: designing and shipp
 
 ### Experience
 
-**ION Group — AI Systems Architect.** 15 January 2024 – present. First full-time role. Internal designation is "LDP Software Engineer"; ION does not assign specialist titles, and the owner is free to choose the public one.
+**ION Group — AI Systems Architect** (secondary: Full-Stack Engineer; see *Title* below). 15 January 2024 – present. First full-time role. Internal designation is "LDP Software Engineer"; ION does not assign specialist titles, and the owner is free to choose the public one.
 ION is a B2B financial software and automation vendor serving large financial-sector institutions. Rajarshi works on the **auctions module of Mergermarket**, ION's market-information product: structured intelligence, news, and M&A activity, comparable in category to Bloomberg, compiled from proprietary sourcing. Mergermarket is a public ION brand and may be named; nothing below it may be.
 
 **Samsung R&D Institute India — PRISM Research Intern.** November 2022 – October 2023.
@@ -74,6 +74,13 @@ Analyzed the incumbent analyst workflow directly — including performing the da
 
 Personally covered analysis, product definition, domain/data modeling, UI/UX, frontend, backend, DevOps, model provisioning on EC2, and the full LangGraph pipeline. Migrated the stack off Promptflow.
 
+### Title
+
+Primary: **AI Systems Architect** — defensible on the shared LangGraph platform, the onboarding gate, and cost/data governance.
+Secondary: **Full-Stack Engineer** — equally accurate, and carried by the two production applications below.
+
+Both are recorded in `profile.yaml` as swappable variants so the headline can be matched to a job profile. The hero states one title, never two joined by an ampersand — a stacked title reads as hedging, and the full-stack claim is stronger when the systems table proves it than when the masthead asserts it.
+
 ### Systems owned
 
 | System | Stack | Ownership |
@@ -91,7 +98,7 @@ Personally covered analysis, product definition, domain/data modeling, UI/UX, fr
 
 Began on the requesting side, working with Llama-3.1-70B-Instruct, Qwen-3-32B, Qwen-3-30B-A3B, and Qwen-2-GTE-1.5B.
 
-Extraction exposed the ceiling of that class. Prompt and context engineering could not fix failures that were model limitations rather than instruction problems: the model losing track of a decision it had itself made before producing output, or reading a negation as an assertion. He benchmarked alternatives on AWS Bedrock and moved to RedHat AI's Gemma (~31B, instruction-tuned). *Confirm the exact model identifier before it appears in copy.*
+Extraction exposed the ceiling of that class. Prompt and context engineering could not fix failures that were model limitations rather than instruction problems: the model losing track of a decision it had itself made before producing output, or reading a negation as an assertion. He benchmarked alternatives on AWS Bedrock and moved to **RedHat AI's FP8-quantized Gemma 4 31B Instruct**.
 
 The switch surfaced the real organizational problem: no free instance existed to move to, and projects on the existing instances had no automated evaluation pipelines, so changing models cost days of manual effort per project. He took ownership of the layer rather than routing around it, and now governs:
 
@@ -99,7 +106,7 @@ The switch surfaced the real organizational problem: no free instance existed to
 - Onboarding for the small-to-medium model archetype, and routing teams that need a larger class elsewhere.
 - **An evaluation-pipeline requirement as a condition of onboarding** — so model migration stays cheap instead of recreating the problem.
 
-Spend governed: **~$24k/month**, up from ~$3k when he took it over a month prior (August 2026). Larger instances are still to be established; the eventual figure is unknown, and fewer projects will need that class. Record as a trajectory with its date, not a static number.
+Spend governed *(cleared for publication)*: **~$24k/month**, up from ~$3k when he took it over a month prior (August 2026). Larger instances are still to be established; the eventual figure is unknown, and fewer projects will need that class. Record as a trajectory with its date, not a static number.
 
 ### Measured outcomes
 
@@ -107,7 +114,7 @@ Spend governed: **~$24k/month**, up from ~$3k when he took it over a month prior
 - **Creation, by band of the auto-triaged volume:** 40% auto-created with no human in the loop and no verification · 30% auto-created, then quality-checked · 30% AI-assisted, requiring human verification before creation.
 - **Time to First Value: 31 minutes → 3.1 minutes of analyst time per item** — 10% of the original. Measured as human time invested only; AI processing time is excluded, and this must be stated wherever the number appears.
   *Supersedes the CV's "31 → 11 minutes", which reflects an earlier state of the system. Update the CV.*
-- **Scale:** ~3,000 input items/day, triaged and processed into ~150 auction records/day. ~12,000 auction records held. Six analysts cover the entire globe.
+- **Scale (cleared for publication):** ~3,000 input items/day, triaged and processed into ~150 auction records/day. ~12,000 auction records held. Six analysts cover the entire globe.
 - **Coverage expanded while the team shrank** — from UK/DACH + US to NA + EMEA + APAC, with the analyst team going from 8 to 6, and speed and quality both improving. *Publish the shrink, never the reasons: one was a layoff and one a maternity leave. Those are other people's circumstances and are not ours to put on a web page.*
 - Triage classification pipeline: **99% recall, 97% precision** — current, achieved on 2024-era LLMs.
   *LinkedIn still states 97% / 95% and "94% of data triage". Both are stale; update LinkedIn and the CV to match.*
