@@ -52,11 +52,11 @@ The claim a neighboring candidate could not truthfully copy: designing and shipp
 
 ### Experience
 
-**ION Group — SDE2 and AI Architect.** 15 January 2024 – present. First full-time role.
-ION is a B2B financial software and automation vendor serving large financial-sector institutions. Rajarshi works on Major Market, ION's market-information product: structured intelligence, news, and M&A activity, comparable in category to Bloomberg, compiled from proprietary sourcing.
+**ION Group — Applied AI Engineer (agentic systems in production).** 15 January 2024 – present. First full-time role. Internal designation is "LDP Software Engineer"; ION does not assign specialist titles, and the owner is free to choose the public one.
+ION is a B2B financial software and automation vendor serving large financial-sector institutions. Rajarshi works on the **auctions module of Mergermarket**, ION's market-information product: structured intelligence, news, and M&A activity, comparable in category to Bloomberg, compiled from proprietary sourcing. Mergermarket is a public ION brand and may be named; nothing below it may be.
 
-**Samsung R&D Institute India — Intern.** November 2022 – October 2023.
-Sequence-to-sequence models and NLP dataset creation: phoneme work for English-to-Indian-language translation, and Indian-language speech-to-text.
+**Samsung R&D Institute India — PRISM Research Intern.** November 2022 – October 2023.
+Sequence-to-sequence models and NLP dataset creation: phoneme work for English-to-Indian-language translation, and Indian-language speech-to-text. Built a dataset from scratch, moving model accuracy from 80% to 98.6%; led a team of four fellow interns. Frame as research, not engineering leadership — the reports were peers on an internship programme.
 
 Professional start: November 2022 (internship); full-time: January 2024. Record dates rather than durations so the page does not go stale.
 
@@ -66,7 +66,7 @@ An auction is a competitive M&A sale process run to create bidder competition an
 
 No competitor structures this domain. There was consequently no prior art for what to model or how, which is the gap Rajarshi was brought in to close.
 
-*(Open: ION's internal name for the structured record. Owner's phrasing was ambiguous in transcription; confirm before it appears in copy.)*
+The structured record lives in the **auctions module** of Mergermarket. Never write "options" — to a finance reader that means derivatives.
 
 ### What he did
 
@@ -80,6 +80,7 @@ Personally covered analysis, product definition, domain/data modeling, UI/UX, fr
 - Remaining manual work: **~90% reduction** in time to complete.
 - Coverage expanded from **3–4 countries to 3 continents with no headcount increase** (single-digit team).
 - Triage classification pipeline: **99% recall, 97% precision** (~99% accuracy) — achieved on 2024-era LLMs.
+  *Conflict on record: the LinkedIn profile states 97% recall / 95% precision and "automated 94% of data triage". A recruiter comparing the two will see it. Resolve to one set of numbers before publishing, and update LinkedIn and the CV to match.*
 - Extraction pipeline: in production and performing well; still in active development.
 - Analysts reallocated from manual entry to quality assurance and derived products such as digest reports.
 
@@ -100,7 +101,10 @@ AI agentic and multi-agent systems · AI pipeline architecture · LangGraph · L
 
 ### Education
 
-Executive Post-Graduate Programme in Generative AI and Agentic AI, **IIT Kharagpur** — currently enrolled, concurrent with full-time work.
+- **IIT Kharagpur** — Executive Post-Graduate Programme, Generative AI and Agentic AI. May 2026 – February 2027; in progress, concurrent with full-time work. Not yet on the CV; the CV needs updating to match.
+- **SRM Institute of Science and Technology**, Chennai — B.Tech, Computer Science Engineering (Big Data Analytics specialization). October 2020 – April 2024. Academic Scholar 2020–21; Best Student Award, 2020–2024 batch.
+
+School-level entries on LinkedIn (S R Global School, Jaipur) do not belong on the site.
 
 ### Direction
 
