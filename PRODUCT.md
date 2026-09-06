@@ -52,7 +52,7 @@ The claim a neighboring candidate could not truthfully copy: designing and shipp
 
 ### Experience
 
-**ION Group — ML Systems Engineer.** 15 January 2024 – present. First full-time role. Internal designation is "LDP Software Engineer"; ION does not assign specialist titles, and the owner is free to choose the public one.
+**ION Group — public title UNSETTLED (see chat).** 15 January 2024 – present. First full-time role. Internal designation is "LDP Software Engineer"; ION does not assign specialist titles, and the owner is free to choose the public one.
 ION is a B2B financial software and automation vendor serving large financial-sector institutions. Rajarshi works on the **auctions module of Mergermarket**, ION's market-information product: structured intelligence, news, and M&A activity, comparable in category to Bloomberg, compiled from proprietary sourcing. Mergermarket is a public ION brand and may be named; nothing below it may be.
 
 **Samsung R&D Institute India — PRISM Research Intern.** November 2022 – October 2023.
@@ -103,7 +103,7 @@ Any pipeline that requires ongoing developer maintenance to stay correct is inco
 **Systems:** AI agentic and multi-agent systems · AI pipeline architecture · LangGraph · LangChain · Promptflow · AI orchestration · AI cost management and budgeting · model provisioning · classification and extraction pipelines.
 **Delivery:** forward-deployed engineering and process analysis (VSM) · full-stack across UI/UX, frontend, backend, and DevOps.
 
-The page must make the model-training half legible early. Without it the profile reads as LLM-API plumbing, which understates the base and invites the "vibe-coded it" dismissal.
+The job is AI systems engineering, not ML engineering. Model training (LoRA, hyperparameter tuning) is depth in the base, not the day job — it should be visible as capability without reframing the role. Title still open.
 
 ### Education
 

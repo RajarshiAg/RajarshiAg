@@ -6,10 +6,10 @@
 identity:
   name: Rajarshi Agarwal
   # Recommended (see chat). Change freely — this is the only place it lives.
-  headline: ML Systems Engineer
+  headline: STUB              # UNSETTLED — discussing
   # One line under the headline. Carries the substance the title deliberately
   # under-claims.
-  subhead: I train the models and build the systems that run them in production.
+  subhead: STUB
   location: Delhi, India
   pronouns: he/him            # set to null to omit from the page
 
