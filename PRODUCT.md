@@ -52,7 +52,7 @@ The claim a neighboring candidate could not truthfully copy: designing and shipp
 
 ### Experience
 
-**ION Group — Applied AI Engineer (agentic systems in production).** 15 January 2024 – present. First full-time role. Internal designation is "LDP Software Engineer"; ION does not assign specialist titles, and the owner is free to choose the public one.
+**ION Group — ML Systems Engineer.** 15 January 2024 – present. First full-time role. Internal designation is "LDP Software Engineer"; ION does not assign specialist titles, and the owner is free to choose the public one.
 ION is a B2B financial software and automation vendor serving large financial-sector institutions. Rajarshi works on the **auctions module of Mergermarket**, ION's market-information product: structured intelligence, news, and M&A activity, comparable in category to Bloomberg, compiled from proprietary sourcing. Mergermarket is a public ION brand and may be named; nothing below it may be.
 
 **Samsung R&D Institute India — PRISM Research Intern.** November 2022 – October 2023.
@@ -76,12 +76,14 @@ Personally covered analysis, product definition, domain/data modeling, UI/UX, fr
 
 ### Measured outcomes
 
-- Analyst-touched work items reduced **to roughly 10%**; approximately 90% auto-created.
-- Remaining manual work: **~90% reduction** in time to complete.
+- **Triage: 100% automated.** No work item requires a human to classify it.
+- **Creation, by band of the auto-triaged volume:** 40% auto-created with no human in the loop and no verification · 30% auto-created, then quality-checked · 30% AI-assisted, requiring human verification before creation.
+- **Time to First Value: 31 minutes → 3.1 minutes of analyst time per item** — 10% of the original. Measured as human time invested only; AI processing time is excluded, and this must be stated wherever the number appears.
+  *Supersedes the CV's "31 → 11 minutes", which reflects an earlier state of the system. Update the CV.*
 - Coverage expanded from **3–4 countries to 3 continents with no headcount increase** (single-digit team).
-- Triage classification pipeline: **99% recall, 97% precision** (~99% accuracy) — achieved on 2024-era LLMs.
-  *Conflict on record: the LinkedIn profile states 97% recall / 95% precision and "automated 94% of data triage". A recruiter comparing the two will see it. Resolve to one set of numbers before publishing, and update LinkedIn and the CV to match.*
-- Extraction pipeline: in production and performing well; still in active development.
+- Triage classification pipeline: **99% recall, 97% precision** — current, achieved on 2024-era LLMs.
+  *LinkedIn still states 97% / 95% and "94% of data triage". Both are stale; update LinkedIn and the CV to match.*
+- Extraction pipeline: in production, ~90% reduction in time to complete; still in active development.
 - Analysts reallocated from manual entry to quality assurance and derived products such as digest reports.
 
 ### Wider scope at ION
@@ -97,7 +99,11 @@ Any pipeline that requires ongoing developer maintenance to stay correct is inco
 
 ### Skills claimed with depth
 
-AI agentic and multi-agent systems · AI pipeline architecture · LangGraph · LangChain · Promptflow · AI orchestration · AI cost management and budgeting · model provisioning · classification and extraction pipelines · forward-deployed engineering and process analysis (VSM) · full-stack delivery across UI/UX, frontend, backend, and DevOps.
+**Model work:** fine-tuning and LoRA adapter training · hyperparameter tuning · classical ML (Random Forest, Gradient Boosting) alongside LLMs · evaluation and measurement discipline.
+**Systems:** AI agentic and multi-agent systems · AI pipeline architecture · LangGraph · LangChain · Promptflow · AI orchestration · AI cost management and budgeting · model provisioning · classification and extraction pipelines.
+**Delivery:** forward-deployed engineering and process analysis (VSM) · full-stack across UI/UX, frontend, backend, and DevOps.
+
+The page must make the model-training half legible early. Without it the profile reads as LLM-API plumbing, which understates the base and invites the "vibe-coded it" dismissal.
 
 ### Education
 
