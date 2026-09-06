@@ -10,7 +10,6 @@ identity:
   headlineVariants:
     - AI Systems Architect          # AI/platform/architecture roles
     - Full-Stack Engineer           # product engineering roles
-    - AI Systems Architect & Full-Stack Engineer   # generalist listings; hedges, use sparingly
   # Thin credential line under the headline. Carries the second title as fact
   # rather than as a competing claim.
   credentials: Full-Stack Engineer · Angular · Node · Python · ION Group
@@ -24,19 +23,23 @@ contact:
   email: rajwinmangal@gmail.com
   phone: "+91 7014130306"     # published deliberately, per your call
   linkedin: https://www.linkedin.com/in/rajarshi-agarwal
-  github: STUB                # not on your resume — need the URL
+  github: https://github.com/RajarshiAg
   website: null               # custom domain, once you have one
 
 assets:
-  # Resume is currently .docx. A PDF is what recruiters expect and what the
-  # download should serve; export one and drop the path here.
-  cv: STUB                    # e.g. public/rajarshi-agarwal-cv.pdf
-  # Replace with your own shot. Docs/reference/portrait-reference.jpg is a
-  # STYLE REFERENCE ONLY (a stranger, from Unsplash) — never ship it.
-  photo: STUB
+  # PLACEHOLDER: LinkedIn profile export, standing in until the real CV PDF
+  # exists. Replace before any public deploy — this one has no auction work,
+  # stale metrics, and the wrong email.
+  cv: Docs/Profile.pdf
+  # PLACEHOLDER for layout and design discussion only. This is a photograph of
+  # a stranger (Unsplash). It MUST NOT reach a deployed build — see
+  # Docs/reference/README.md for the shooting brief for your own shot.
+  photo: Docs/reference/portrait-reference.jpg
 
 meta:
   # Used for <title>, OG tags, and canonical URLs once deployed.
   siteTitle: Rajarshi Agarwal
-  description: STUB                # one sentence, ~155 chars, for search results
+  # STUB — realistic length (~155 chars) so layout is tested against real text
+  # metrics. Rewrite before deploy.
+  description: AI Systems Architect at ION Group. I design agentic systems, own the platform they run on, and govern what they cost.
   canonicalUrl: null          # set when a domain exists
