@@ -6,10 +6,10 @@
 identity:
   name: Rajarshi Agarwal
   # Recommended (see chat). Change freely — this is the only place it lives.
-  headline: STUB              # UNSETTLED — discussing
+  headline: AI Systems Architect
   # One line under the headline. Carries the substance the title deliberately
   # under-claims.
-  subhead: STUB
+  subhead: I design AI systems, own the platform they run on, and govern what they cost.
   location: Delhi, India
   pronouns: he/him            # set to null to omit from the page
 

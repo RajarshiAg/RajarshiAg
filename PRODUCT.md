@@ -52,7 +52,7 @@ The claim a neighboring candidate could not truthfully copy: designing and shipp
 
 ### Experience
 
-**ION Group — public title UNSETTLED (see chat).** 15 January 2024 – present. First full-time role. Internal designation is "LDP Software Engineer"; ION does not assign specialist titles, and the owner is free to choose the public one.
+**ION Group — AI Systems Architect.** 15 January 2024 – present. First full-time role. Internal designation is "LDP Software Engineer"; ION does not assign specialist titles, and the owner is free to choose the public one.
 ION is a B2B financial software and automation vendor serving large financial-sector institutions. Rajarshi works on the **auctions module of Mergermarket**, ION's market-information product: structured intelligence, news, and M&A activity, comparable in category to Bloomberg, compiled from proprietary sourcing. Mergermarket is a public ION brand and may be named; nothing below it may be.
 
 **Samsung R&D Institute India — PRISM Research Intern.** November 2022 – October 2023.
@@ -74,13 +74,41 @@ Analyzed the incumbent analyst workflow directly — including performing the da
 
 Personally covered analysis, product definition, domain/data modeling, UI/UX, frontend, backend, DevOps, model provisioning on EC2, and the full LangGraph pipeline. Migrated the stack off Promptflow.
 
+### Systems owned
+
+| System | Stack | Ownership |
+| --- | --- | --- |
+| **Mergermarket** — client-facing market-intelligence product | Node backend, React frontend | Owns the **auctions module** within it |
+| **Auctions CMS** — separate production application, the analyst-facing system | Angular 20 frontend, Node backend | Owns it; wrote ~90% of both frontend and backend |
+| **Auctions data microservice** — database access layer, backend + Swagger | .NET / C# | Does not own; contributed ~20% |
+| **Auction classification** — triage pipeline | Python, Promptflow | Wrote the main pipeline and supporting scripts. Multi-project monorepo; infrastructure owned by another team |
+| **Shared LangGraph platform** — company-wide successor to Promptflow, which is end-of-life | Node / TypeScript (Next-TS) | **Designed, built, and owns it.** Multi-repo: a central repo providing everything common across projects, plus a template repo teams clone to start or migrate. Built the auction extraction project on it |
+| **Financial extraction pipeline** | — | Built independently, alongside the main work; now serving multiple other domains and products company-wide |
+
+**Data layer:** PostgreSQL for tabular stores · ChromaDB for vector storage · Redis for request management.
+
+### Model selection and governance
+
+Began on the requesting side, working with Llama-3.1-70B-Instruct, Qwen-3-32B, Qwen-3-30B-A3B, and Qwen-2-GTE-1.5B.
+
+Extraction exposed the ceiling of that class. Prompt and context engineering could not fix failures that were model limitations rather than instruction problems: the model losing track of a decision it had itself made before producing output, or reading a negation as an assertion. He benchmarked alternatives on AWS Bedrock and moved to RedHat AI's Gemma (~31B, instruction-tuned). *Confirm the exact model identifier before it appears in copy.*
+
+The switch surfaced the real organizational problem: no free instance existed to move to, and projects on the existing instances had no automated evaluation pipelines, so changing models cost days of manual effort per project. He took ownership of the layer rather than routing around it, and now governs:
+
+- Cost and scaling across LLM instances.
+- Onboarding for the small-to-medium model archetype, and routing teams that need a larger class elsewhere.
+- **An evaluation-pipeline requirement as a condition of onboarding** — so model migration stays cheap instead of recreating the problem.
+
+Spend governed: **~$24k/month**, up from ~$3k when he took it over a month prior (August 2026). Larger instances are still to be established; the eventual figure is unknown, and fewer projects will need that class. Record as a trajectory with its date, not a static number.
+
 ### Measured outcomes
 
 - **Triage: 100% automated.** No work item requires a human to classify it.
 - **Creation, by band of the auto-triaged volume:** 40% auto-created with no human in the loop and no verification · 30% auto-created, then quality-checked · 30% AI-assisted, requiring human verification before creation.
 - **Time to First Value: 31 minutes → 3.1 minutes of analyst time per item** — 10% of the original. Measured as human time invested only; AI processing time is excluded, and this must be stated wherever the number appears.
   *Supersedes the CV's "31 → 11 minutes", which reflects an earlier state of the system. Update the CV.*
-- Coverage expanded from **3–4 countries to 3 continents with no headcount increase** (single-digit team).
+- **Scale:** ~3,000 input items/day, triaged and processed into ~150 auction records/day. ~12,000 auction records held. Six analysts cover the entire globe.
+- **Coverage expanded while the team shrank** — from UK/DACH + US to NA + EMEA + APAC, with the analyst team going from 8 to 6, and speed and quality both improving. *Publish the shrink, never the reasons: one was a layoff and one a maternity leave. Those are other people's circumstances and are not ours to put on a web page.*
 - Triage classification pipeline: **99% recall, 97% precision** — current, achieved on 2024-era LLMs.
   *LinkedIn still states 97% / 95% and "94% of data triage". Both are stale; update LinkedIn and the CV to match.*
 - Extraction pipeline: in production, ~90% reduction in time to complete; still in active development.
@@ -88,10 +116,10 @@ Personally covered analysis, product definition, domain/data modeling, UI/UX, fr
 
 ### Wider scope at ION
 
-- **Financial extraction pipeline** — extracts EBITDA, revenue, and related figures from articles; consumable by any product or pipeline company-wide.
-- **LLM governance** — owns model allocation across teams, budgeting, and internal pricing.
+- **Financial extraction pipeline** — extracts EBITDA, revenue, and related figures from articles; built alongside his main remit and now serving multiple other domains and products company-wide.
+- **LLM and data governance** — owns model allocation across teams, budgeting, internal pricing, scaling, and the evaluation-pipeline gate on onboarding. See *Model selection and governance* above.
 - **Company-wide design authority** — the go-to person for planning any new extraction, classification, or AI initiative.
-- **AI SDLC workflow** — designed the workflow ION's AI engineering teams use, keeping the engineer in the driving seat: focused human planning, spec and PRD preparation, and AI-checked consistency up front, followed by largely unattended implementation at senior-developer quality. Delivers **up to 60% reduction in AI cost**, with correctness pushed into the first iteration rather than into days of debugging.
+- **AI SDLC workflow** *(personal project, not ION work — must be labelled as such wherever it appears)* — designed a workflow ION's AI engineering teams use, keeping the engineer in the driving seat: focused human planning, spec and PRD preparation, and AI-checked consistency up front, followed by largely unattended implementation at senior-developer quality. Delivers **up to 60% reduction in AI cost — measured**, with correctness pushed into the first iteration rather than into days of debugging. Shared with colleagues, who report doing materially more with it but have not measured the effect; that stays anecdotal and unpublished as a number.
 
 ### Technical POV
 
@@ -99,11 +127,11 @@ Any pipeline that requires ongoing developer maintenance to stay correct is inco
 
 ### Skills claimed with depth
 
-**Model work:** fine-tuning and LoRA adapter training · hyperparameter tuning · classical ML (Random Forest, Gradient Boosting) alongside LLMs · evaluation and measurement discipline.
+**Model work (depth in the base, not the day job):** fine-tuning and LoRA adapter training · hyperparameter tuning · classical ML (Random Forest, Gradient Boosting) alongside LLMs · evaluation and measurement discipline.
 **Systems:** AI agentic and multi-agent systems · AI pipeline architecture · LangGraph · LangChain · Promptflow · AI orchestration · AI cost management and budgeting · model provisioning · classification and extraction pipelines.
-**Delivery:** forward-deployed engineering and process analysis (VSM) · full-stack across UI/UX, frontend, backend, and DevOps.
+**Product delivery:** ownership of two production applications end to end (Angular 20 + Node CMS; React + Node client product module) · platform engineering (shared LangGraph substrate, template-repo onboarding) · forward-deployed engineering and process analysis (VSM) · full-stack across UI/UX, frontend, backend, and DevOps.
 
-The job is AI systems engineering, not ML engineering. Model training (LoRA, hyperparameter tuning) is depth in the base, not the day job — it should be visible as capability without reframing the role. Title still open.
+The job is AI systems architecture across a broad remit: system design authority, model/cost governance, and data governance. Model training (LoRA, hyperparameter tuning) is depth in the base, not the day job — visible as capability, never as the framing of the role.
 
 ### Education
 
