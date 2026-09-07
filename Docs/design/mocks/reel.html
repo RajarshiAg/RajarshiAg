@@ -1,0 +1,371 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>The Reel Structure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  --ground:#E1D9C1; --surface:#EBE8E2; --edge:#C3BBA3;
+  --fg:#0E0E0E; --fg-dim:#59544A; --accent:#A77D49;
+  --hair:rgba(14,14,14,.16); --hair-2:rgba(14,14,14,.08);
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --maxw:1120px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ground:#0E0E0E; --surface:#17150F; --edge:#302C24;
+  --fg:#EDE7D6; --fg-dim:#A29A87; --accent:#CB9C5E;
+  --hair:rgba(237,231,214,.18); --hair-2:rgba(237,231,214,.08);
+}}
+:root[data-theme="dark"]{
+  --ground:#0E0E0E; --surface:#17150F; --edge:#302C24;
+  --fg:#EDE7D6; --fg-dim:#A29A87; --accent:#CB9C5E;
+  --hair:rgba(237,231,214,.18); --hair-2:rgba(237,231,214,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+img{max-width:100%}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+h1,h2,h3,h4{font-family:var(--display);text-wrap:balance;margin:0}
+.mono{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-dim)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* --- notice --- */
+.notice{border:1px dashed var(--edge);padding:18px 20px;margin:34px 0 0;display:grid;gap:8px}
+.notice p{margin:0;font-size:14px;color:var(--fg-dim);max-width:78ch}
+.notice strong{color:var(--fg);font-weight:600}
+
+/* --- masthead --- */
+.masthead{padding:52px 0 8px}
+.masthead h1{font-size:clamp(34px,5.6vw,64px);font-weight:800;font-stretch:112%;letter-spacing:-.025em;line-height:.96;text-transform:uppercase}
+.masthead p{max-width:64ch;color:var(--fg-dim);margin:20px 0 0;font-size:15px}
+
+/* --- section head --- */
+.shead{display:flex;gap:14px;align-items:center;padding:74px 0 26px}
+.shead .bar{height:1px;flex:1;background:var(--hair)}
+
+/* --- 00 beliefs --- */
+.creed{display:grid;gap:0;border-top:1px solid var(--hair)}
+.tenet{display:grid;grid-template-columns:1fr 1fr;gap:34px;padding:26px 0;border-bottom:1px solid var(--hair);align-items:start}
+.tenet h3{font-size:clamp(21px,2.5vw,29px);font-weight:700;font-stretch:106%;letter-spacing:-.02em;line-height:1.14;max-width:22ch}
+.tenet .ev{color:var(--fg-dim);font-size:15px;max-width:52ch;margin:0}
+.tenet .ev b{color:var(--fg);font-weight:600}
+@media(max-width:720px){.tenet{grid-template-columns:1fr;gap:10px}}
+
+/* --- 01 the reel --- */
+.reel{border-top:1px solid var(--hair)}
+.ep{border-bottom:1px solid var(--hair);position:relative}
+.ep-head{
+  display:grid;grid-template-columns:104px 1fr auto;gap:24px;align-items:baseline;
+  width:100%;text-align:left;background:none;border:0;padding:26px 0;cursor:pointer;
+  color:inherit;font:inherit;
+}
+.ep-head:hover .ep-title{color:var(--accent)}
+.ep-when{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--fg-dim);text-transform:uppercase}
+.ep-title{font-family:var(--display);font-size:clamp(24px,3.4vw,40px);font-weight:800;font-stretch:108%;letter-spacing:-.028em;line-height:1.02;transition:color .2s}
+.ep-role{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-dim);margin-top:9px}
+.ep-mark{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--fg-dim);white-space:nowrap;padding-top:6px}
+.ep[data-open="true"] .ep-mark{color:var(--accent)}
+.ep[data-open="true"] .ep-title{color:var(--accent)}
+.ep-body{display:none;padding:0 0 34px}
+.ep[data-open="true"] .ep-body{display:block}
+.ep-inner{display:grid;grid-template-columns:104px 1fr;gap:24px}
+@media(max-width:720px){
+  .ep-head{grid-template-columns:1fr auto;gap:8px}
+  .ep-when{grid-column:1/-1}
+  .ep-inner{grid-template-columns:1fr}
+}
+
+.lede{font-family:var(--display);font-size:clamp(22px,2.9vw,32px);font-weight:700;font-stretch:106%;letter-spacing:-.022em;line-height:1.14;max-width:24ch;margin:0 0 18px}
+.lede em{font-style:normal;color:var(--accent)}
+.beats{border-top:1px solid var(--hair-2);max-width:66ch}
+.beat{display:grid;grid-template-columns:82px 1fr;gap:20px;padding:16px 0;border-bottom:1px solid var(--hair-2);align-items:start}
+.beat .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);padding-top:4px}
+.beat p{margin:0;font-size:15px;color:var(--fg-dim)}
+.beat p b{color:var(--fg);font-weight:600}
+.stack{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0 0}
+.chip{font-family:var(--mono);font-size:10px;letter-spacing:.06em;border:1px solid var(--edge);padding:3px 7px;color:var(--fg-dim)}
+
+.skip{
+  display:inline-flex;align-items:center;gap:10px;margin:26px 0 0;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;
+  background:none;border:1px solid var(--edge);color:var(--fg);padding:9px 14px;cursor:pointer;
+}
+.skip:hover{border-color:var(--accent);color:var(--accent)}
+.ep[data-skipped="true"] .skip{display:none}
+
+.numbers{display:none;margin:28px 0 0;border-top:1px solid var(--hair)}
+.ep[data-skipped="true"] .numbers{display:block}
+.numbers .cap{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--fg-dim);padding:14px 0 16px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:1px;background:var(--hair-2);border:1px solid var(--hair-2)}
+.fig{background:var(--surface);padding:18px 16px;display:flex;flex-direction:column;gap:5px}
+.fig .n{font-family:var(--display);font-weight:900;font-stretch:116%;font-size:clamp(22px,2.6vw,30px);letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.fig .n small{font-size:.5em;font-weight:600;color:var(--fg-dim)}
+.fig .l{font-family:var(--mono);font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--fg-dim)}
+.fig .c{font-size:12.5px;color:var(--fg-dim);line-height:1.4;margin-top:auto;padding-top:6px}
+.next{display:flex;align-items:center;gap:12px;padding:20px 0 0}
+.next .bar{height:1px;flex:1;background:var(--hair)}
+.next button{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;
+  background:var(--fg);color:var(--ground);border:0;padding:10px 15px;cursor:pointer;
+}
+.next button:hover{background:var(--accent)}
+
+footer{border-top:1px solid var(--hair);margin-top:64px;padding:20px 0 70px}
+.hud{display:flex;flex-wrap:wrap;gap:8px 30px;font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--fg-dim)}
+.hud .dot{width:6px;height:6px;background:var(--accent);display:inline-block;margin-right:7px;vertical-align:middle}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head><body>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="mono" style="margin-bottom:18px">Impeccable &middot; Shape &middot; Structure mock</div>
+    <h1>Beliefs, then the reel</h1>
+    <p>The structure you described: a short statement of how you work, then the systems as a chronological sequence rather than a grid &mdash; each one opening into its own narrative, with a way to jump straight to its numbers and move on. Click any title to open it. In the build, scroll does this on its own.</p>
+    <div class="notice">
+      <p><strong>Two things need you.</strong> The dates on the left are my reconstruction and are almost certainly wrong in places &mdash; correct them. The four beliefs below are drafted from things you actually did, not invented, but they are my words for your position: rewrite any that don't sound like you.</p>
+    </div>
+  </header>
+
+  <div class="shead"><span class="mono">00 &mdash; How I work</span><span class="bar"></span><span class="mono">Draft &middot; your words go here</span></div>
+
+  <div class="creed">
+    <div class="tenet">
+      <h3>Do the job by hand before you automate it.</h3>
+      <p class="ev">I structured auction records manually before writing a line of pipeline. That is how I found the bottleneck was <b>triage, not writing</b> &mdash; which is not where anyone assumed it was.</p>
+    </div>
+    <div class="tenet">
+      <h3>Cheapest filter first. Agents are the last resort, not the first idea.</h3>
+      <p class="ev">Vector matching, then gradient boosting, then agents. Running agents across <b>3,000 items a day</b> is a budget line, not an architecture.</p>
+    </div>
+    <div class="tenet">
+      <h3>Measure the human's time, not the machine's.</h3>
+      <p class="ev">Every number I publish is analyst time. <b>AI processing is excluded</b> &mdash; counting it would flatter the result and tell the reader nothing about whether the job got easier.</p>
+    </div>
+    <div class="tenet">
+      <h3>A model you cannot swap out is a model you are stuck with.</h3>
+      <p class="ev">Teams could not move to better models because nothing had an evaluation pipeline. I made one <b>a condition of onboarding</b> to the platform I run.</p>
+    </div>
+  </div>
+
+  <div class="shead"><span class="mono">01 &mdash; The reel</span><span class="bar"></span><span class="mono">Six systems, in order</span></div>
+
+  <div class="reel" id="reel">
+
+    <div class="ep" data-open="true">
+      <button class="ep-head" aria-expanded="true">
+        <span class="ep-when">2024 &middot; Q1</span>
+        <span><span class="ep-title">Learning the domain</span><span class="ep-role">Before any of it could be built</span></span>
+        <span class="ep-mark">01 / 06</span>
+      </button>
+      <div class="ep-body"><div class="ep-inner"><div></div><div>
+        <p class="lede">Nobody had structured <em>this domain</em> before.</p>
+        <div class="beats">
+          <div class="beat"><div class="k">Situation</div><p>M&amp;A auction processes run up to two years, and the parties inside them suppress information on purpose. The signal arrives as journalism and rumour, never as data.</p></div>
+          <div class="beat"><div class="k">Problem</div><p>No prior art to borrow &mdash; no competitor models this at all. The <b>schema had to be invented</b> before a pipeline could be pointed at anything.</p></div>
+          <div class="beat"><div class="k">What I did</div><p>Did the analyst job by hand, then ran <b>value stream mapping</b> across it. That located the real cost: analysts spent most of their 31 minutes deciding what deserved attention, not writing the record.</p></div>
+        </div>
+        <button class="skip">Skip to the numbers &darr;</button>
+        <div class="numbers">
+          <div class="cap">What this stage was worth</div>
+          <div class="figs">
+            <div class="fig"><div class="l">Baseline</div><div class="n">31<small> min</small></div><div class="c">Analyst time per record, measured before anything was built.</div></div>
+            <div class="fig"><div class="l">Bottleneck found</div><div class="n">Triage</div><div class="c">Not drafting &mdash; which is where the effort would otherwise have gone.</div></div>
+          </div>
+          <div class="next"><span class="bar"></span><button>Next &darr;</button></div>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="ep">
+      <button class="ep-head" aria-expanded="false">
+        <span class="ep-when">2024</span>
+        <span><span class="ep-title">Auctions CMS</span><span class="ep-role">Angular 20 &middot; Node &middot; Postgres &mdash; owner, ~90% written</span></span>
+        <span class="ep-mark">02 / 06</span>
+      </button>
+      <div class="ep-body"><div class="ep-inner"><div></div><div>
+        <p class="lede">Seven tools became <em>one workspace</em>.</p>
+        <div class="beats">
+          <div class="beat"><div class="k">Problem</div><p>Analysts moved between fragmented tools to assemble a single record. The cost was context switching, not typing.</p></div>
+          <div class="beat"><div class="k">What I built</div><p>A production application, <b>frontend and backend both</b>, plus the auctions module inside Mergermarket that ships the records to subscribers.</p></div>
+          <div class="beat"><div class="k">Decision</div><p>Built the workspace before the automation. A pipeline with nowhere good to land its output is a pipeline nobody trusts.</p></div>
+        </div>
+        <div class="stack"><span class="chip">Angular 20</span><span class="chip">Node</span><span class="chip">React</span><span class="chip">PostgreSQL</span></div>
+        <button class="skip">Skip to the numbers &darr;</button>
+        <div class="numbers">
+          <div class="cap">What this stage was worth</div>
+          <div class="figs">
+            <div class="fig"><div class="l">Authorship</div><div class="n">~90%</div><div class="c">Of the CMS frontend and backend.</div></div>
+            <div class="fig"><div class="l">Tools replaced</div><div class="n">7 <small>&rarr;</small> 1</div><div class="c">One workspace for the whole record lifecycle.</div></div>
+            <div class="fig"><div class="l">Reach</div><div class="n">Client-facing</div><div class="c">The Mergermarket auctions module is the subscriber surface.</div></div>
+          </div>
+          <div class="next"><span class="bar"></span><button>Next &darr;</button></div>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="ep">
+      <button class="ep-head" aria-expanded="false">
+        <span class="ep-when">2024 &mdash; 2025</span>
+        <span><span class="ep-title">Auction classification</span><span class="ep-role">Python &middot; Promptflow &middot; ChromaDB &mdash; wrote the pipeline</span></span>
+        <span class="ep-mark">03 / 06</span>
+      </button>
+      <div class="ep-body"><div class="ep-inner"><div></div><div>
+        <p class="lede">Triage went to <em>zero human decisions</em>.</p>
+        <div class="beats">
+          <div class="beat"><div class="k">Problem</div><p>3,000 items a day arriving, and coverage capped by how fast six people could read.</p></div>
+          <div class="beat"><div class="k">Decision</div><p><b>Cheapest filter first.</b> Vector matching, then gradient boosting, then agents &mdash; so the expensive stage only ever sees what survived the cheap ones.</p></div>
+          <div class="beat"><div class="k">Constraint</div><p>Recall over precision. A missed auction is invisible and unrecoverable; a false positive costs one analyst thirty seconds.</p></div>
+        </div>
+        <div class="stack"><span class="chip">Python</span><span class="chip">Promptflow</span><span class="chip">ChromaDB</span><span class="chip">Redis</span></div>
+        <button class="skip">Skip to the numbers &darr;</button>
+        <div class="numbers">
+          <div class="cap">What this stage was worth</div>
+          <div class="figs">
+            <div class="fig"><div class="l">Triage</div><div class="n">manual <small>&rarr;</small> 100%</div><div class="c">No item needs a human to classify it.</div></div>
+            <div class="fig"><div class="l">Recall / precision</div><div class="n">99 <small>/</small> 97<small>%</small></div><div class="c">On 2024-era models.</div></div>
+            <div class="fig"><div class="l">Throughput</div><div class="n">3k <small>&rarr;</small> 150</div><div class="c">Items a day, narrowed to auction records a day.</div></div>
+          </div>
+          <div class="next"><span class="bar"></span><button>Next &darr;</button></div>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="ep">
+      <button class="ep-head" aria-expanded="false">
+        <span class="ep-when">2025</span>
+        <span><span class="ep-title">Financial extraction</span><span class="ep-role">LangGraph &mdash; author, built alongside the main work</span></span>
+        <span class="ep-mark">04 / 06</span>
+      </button>
+      <div class="ep-body"><div class="ep-inner"><div></div><div>
+        <p class="lede">Figures out of <em>prose</em>, not tables.</p>
+        <div class="beats">
+          <div class="beat"><div class="k">Problem</div><p>The financials live inside sentences written to be read, not parsed. Nothing structured to extract from.</p></div>
+          <div class="beat"><div class="k">What broke</div><p>Prompt and context engineering hit a wall. The model would <b>lose track of its own decision</b> before generating output, or read a negation as an assertion. Not fixable by asking better.</p></div>
+          <div class="beat"><div class="k">What I did</div><p>Built it anyway on a stricter graph, then went after the model. This is the work that led directly to the benchmarking and the governance role.</p></div>
+        </div>
+        <div class="stack"><span class="chip">LangGraph</span><span class="chip">TypeScript</span></div>
+        <button class="skip">Skip to the numbers &darr;</button>
+        <div class="numbers">
+          <div class="cap">What this stage was worth</div>
+          <div class="figs">
+            <div class="fig"><div class="l">Time to complete</div><div class="n">~90%<small> faster</small></div><div class="c">In production; still in active development.</div></div>
+            <div class="fig"><div class="l">Spread</div><div class="n">Multi-domain</div><div class="c">Built for auctions; now serving other products across the company.</div></div>
+          </div>
+          <div class="next"><span class="bar"></span><button>Next &darr;</button></div>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="ep">
+      <button class="ep-head" aria-expanded="false">
+        <span class="ep-when">2026</span>
+        <span><span class="ep-title">The shared LangGraph platform</span><span class="ep-role">TypeScript &middot; Next &mdash; designed it, built it, owns it</span></span>
+        <span class="ep-mark">05 / 06</span>
+      </button>
+      <div class="ep-body"><div class="ep-inner"><div></div><div>
+        <p class="lede">Promptflow hit end of life. <em>Somebody had to build the successor.</em></p>
+        <div class="beats">
+          <div class="beat"><div class="k">Problem</div><p>Every AI project in the company sat on a framework with a date on it, and each team would otherwise have solved the migration alone, six different ways.</p></div>
+          <div class="beat"><div class="k">Decision</div><p><b>Multi-repo, not monorepo.</b> A central repo holds what should be common; a template repo teams clone to start or migrate. They keep their own deploys &mdash; adoption fails when it costs a team their autonomy.</p></div>
+          <div class="beat"><div class="k">Scope</div><p>Company-wide. Other teams migrate onto it; the auction extraction project was the first thing built on it.</p></div>
+        </div>
+        <div class="stack"><span class="chip">TypeScript</span><span class="chip">Next</span><span class="chip">LangGraph</span><span class="chip">PostgreSQL</span><span class="chip">Redis</span></div>
+        <button class="skip">Skip to the numbers &darr;</button>
+        <div class="numbers">
+          <div class="cap">What this stage was worth</div>
+          <div class="figs">
+            <div class="fig"><div class="l">Ownership</div><div class="n">Sole</div><div class="c">Designed, built and governed by me.</div></div>
+            <div class="fig"><div class="l">Blast radius</div><div class="n">Company</div><div class="c">The migration path for every project leaving Promptflow.</div></div>
+          </div>
+          <div class="next"><span class="bar"></span><button>Next &darr;</button></div>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="ep">
+      <button class="ep-head" aria-expanded="false">
+        <span class="ep-when">2026 &middot; current</span>
+        <span><span class="ep-title">Model selection and governance</span><span class="ep-role">Benchmarking, cost, scaling, onboarding</span></span>
+        <span class="ep-mark">06 / 06</span>
+      </button>
+      <div class="ep-body"><div class="ep-inner"><div></div><div>
+        <p class="lede">I asked for a better model. <em>Then I was handed the bill.</em></p>
+        <div class="beats">
+          <div class="beat"><div class="k">Starting point</div><p>On the requesting side: Llama-3.1-70B-Instruct, Qwen-3-32B, Qwen-3-30B-A3B, Qwen-2-GTE-1.5B.</p></div>
+          <div class="beat"><div class="k">What I found</div><p>No instance was free to switch, and projects had <b>no evaluation pipelines</b> &mdash; so moving to a better model cost days of manual effort each time. The blocker was process, not hardware.</p></div>
+          <div class="beat"><div class="k">What I did</div><p>Benchmarked on Bedrock, moved to <b>FP8-quantised Gemma</b>, stood up the instance, and took ownership of cost, scaling, and who gets onboarded &mdash; with an evaluation pipeline as the condition of entry.</p></div>
+        </div>
+        <div class="stack"><span class="chip">AWS Bedrock</span><span class="chip">Gemma FP8</span><span class="chip">RedHat AI</span></div>
+        <button class="skip">Skip to the numbers &darr;</button>
+        <div class="numbers">
+          <div class="cap">What this stage was worth</div>
+          <div class="figs">
+            <div class="fig"><div class="l">Spend governed</div><div class="n">$3k <small>&rarr;</small> $24k<small>/mo</small></div><div class="c">Allocation, scaling, and onboarding decisions.</div></div>
+            <div class="fig"><div class="l">Entry condition</div><div class="n">Evals</div><div class="c">No automated evaluation pipeline, no onboarding.</div></div>
+          </div>
+          <div class="next"><span class="bar"></span><button>End &darr;</button></div>
+        </div>
+      </div></div></div>
+    </div>
+
+  </div>
+
+  <div class="shead"><span class="mono">02 &mdash; Where it landed</span><span class="bar"></span><span class="mono">The whole reel, in one line</span></div>
+  <div class="figs" style="border:1px solid var(--hair-2)">
+    <div class="fig"><div class="l">Analyst time per item</div><div class="n" style="color:var(--accent)">31 <small>&rarr;</small> 3.1<small> min</small></div><div class="c">Human time only; AI processing excluded.</div></div>
+    <div class="fig"><div class="l">Created with no human</div><div class="n">0 <small>&rarr;</small> 40%</div><div class="c">A further 30% auto-created, then quality-checked.</div></div>
+    <div class="fig"><div class="l">Analyst headcount</div><div class="n">8 <small>&rarr;</small> 6</div><div class="c">While coverage went from UK/DACH and US to NA, EMEA and APAC.</div></div>
+  </div>
+
+  <footer>
+    <div class="hud">
+      <span><span class="dot"></span>SCRL 0.00</span>
+      <span>REEL 01 / 06</span>
+      <span>THEME &middot; AUTO</span>
+      <span>DELHI 28&deg;36&prime;N 77&deg;13&prime;E</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+const reel = document.getElementById('reel');
+const eps = [...reel.querySelectorAll('.ep')];
+
+function open(ep){
+  eps.forEach(e => {
+    const on = e === ep;
+    e.dataset.open = on;
+    e.querySelector('.ep-head').setAttribute('aria-expanded', on);
+  });
+  document.querySelector('.hud span:nth-child(2)').textContent =
+    'REEL ' + String(eps.indexOf(ep)+1).padStart(2,'0') + ' / 06';
+}
+
+reel.addEventListener('click', e => {
+  const head = e.target.closest('.ep-head');
+  if (head) { open(head.closest('.ep')); return; }
+
+  const skip = e.target.closest('.skip');
+  if (skip) {
+    const ep = skip.closest('.ep');
+    ep.dataset.skipped = 'true';
+    ep.querySelector('.numbers').scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+
+  const next = e.target.closest('.next button');
+  if (next) {
+    const i = eps.indexOf(next.closest('.ep'));
+    const target = eps[i+1] || eps[i];
+    open(target);
+    target.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+});
+</script>
+
+</body></html>

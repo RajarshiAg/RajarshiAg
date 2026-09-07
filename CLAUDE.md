@@ -91,3 +91,48 @@ This repository holds the source for the owner's personal portfolio web applicat
 - Use the `providedIn: 'root'` option for singleton services
 - Prefer the `@Service` decorator over `@Injectable({providedIn: 'root'})` for new singleton services (Angular v22+)
 - Use the `inject()` function instead of constructor injection
+
+## Design authority (impeccable → ECC handoff)
+
+The visual and UX design of this app is decided outside ECC, by the `impeccable`
+skill, and is already complete. ECC lifecycle skills (`/feature-dev`, `/plan`,
+`/tdd-workflow`, `/quality-gate`, `/verification-loop`, `/code-review`) own the
+build, tests, review, and verification — they do NOT re-derive design.
+
+**Before any UI work, read these. They are the requirements document:**
+
+- `Docs/design/BRIEF.md` — the confirmed design contract: section spine, episode
+  model, motion system, states, anti-goals, and the content constraints. Treat
+  its §4 anti-goals and §7 constraints as hard acceptance criteria.
+- `Docs/reference/DIRECTION.md` — pinned palette, type, and motion references.
+- `PRODUCT.md` — the only source of truth for every figure and its conditions.
+- `profile.yaml` — identity and contact data.
+
+**Rules for ECC skills operating in this repo:**
+
+1. A design question that `BRIEF.md` does not answer is escalated to the user
+   with the suggestion to run the matching impeccable command
+   (`/impeccable bolder|quieter|typeset|layout|animate|colorize`). Do not invent
+   a visual answer, and do not treat impeccable's decisions as open for revision.
+2. `feature-dev` phases 1–4 (Discovery, Exploration, Clarifying Questions,
+   Architecture Design) are already satisfied by `BRIEF.md` for UI work. Enter at
+   phase 5 (Implementation) and cite the brief section each piece implements.
+3. Never invent a figure, date, client name, belief statement, or an
+   accent colour that has not been contrast-checked. See `BRIEF.md` §7.
+4. Accessibility is an acceptance criterion, not a review nicety: WCAG 2.2 AA
+   and clean AXE on every theme × accent combination.
+6. **Feedback already given on the design comps — do not regress into it.**
+   Three corrections were earned from review of earlier drafts and are binding:
+   - Do not claim precision the figures do not have (no "as recorded", "exact",
+     or similar). Show `before → after` where a truthful baseline exists; say so
+     plainly where none does.
+   - Name real systems, stacks, and ownership percentages. Abstracted headings
+     like "the analyst workspace" in place of "Auctions CMS" were rejected.
+   - Lead with Rajarshi's engineering decisions, not with the domain. The domain
+     is context in one or two sentences; the page is about what he built and the
+     judgment calls he made. Domain exposition crowding out the work was rejected.
+   `Docs/design/mocks/reel.html` already embodies all three — match it.
+
+5. After the build lands, hand back to impeccable for finish:
+   `impeccable detect --json <targets>` → `/impeccable audit` → one bounded
+   `/impeccable polish` → `/impeccable document` (writes `DESIGN.md`).
