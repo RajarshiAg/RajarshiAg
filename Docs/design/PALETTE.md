@@ -62,6 +62,17 @@ but one edge token that always clears the floor is the safer contract.
 Saturation is kept low throughout. On a wide-gamut (P3) display, sRGB values
 render more saturated than authored, and this set has the headroom to absorb it.
 
+## Verification log
+
+**2026-09-11** — the specimen artifact was re-read and every token diffed by hand
+against this file, `src/app/theme/palette.ts` and `src/styles.scss`. All twelve
+values across both faces match exactly, `--hair` and `--hair-2` included. No drift.
+
+Worth stating why this check is done by hand: `palette.spec.ts` asserts contrast
+*ratios*, not that the values still match this file. If a token moved, all three
+copies would move together and the spec would keep passing against the old
+numbers. The ratio gate cannot catch drift; only a diff can.
+
 ## Build contract
 
 - Every themed surface reads the six tokens and nothing else. No component

@@ -150,6 +150,14 @@ Everything is present at rest. No element sits at `opacity: 0` waiting for an ob
 
 ## Mocks
 
-- Structure, approved: https://claude.ai/code/artifact/f01848c9-50d4-4a9d-b97d-2abac3528000
+- Structure, **superseded**: https://claude.ai/code/artifact/f01848c9-50d4-4a9d-b97d-2abac3528000
 - Centrepiece exploration, superseded: https://claude.ai/code/artifact/b83cf644-70fa-4552-8b7a-628d3f3e4001
+
+**Do not diff the build against the Structure mock.** Checked 2026-09-11: it
+still shows **six** episodes in the pre-reorder sequence, and still carries the
+three palette tokens that failed AA (`#A77D49`, `#C3BBA3`, `#302C24`). Both were
+superseded by owner decisions recorded in
+`.claude/plans/portfolio-reel-build.plan.md` — seven episodes in the owner's
+order, and the corrected tokens in `Docs/design/PALETTE.md`. The mock is kept
+only as a record of the approved *shape*.
 - Visual research and sources: `Docs/reference/DIRECTION.md`

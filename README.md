@@ -1,58 +1,62 @@
 # RajarshiAg
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.1.7.
+Rajarshi Agarwal's portfolio — a single prerendered Angular page. The design
+contract is `Docs/design/BRIEF.md`; every figure traces to `PRODUCT.md`.
 
-## Development server
+## Prerequisites
 
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+**Node 22.22.3+, 24.15.0+, or 26+.** Angular 22's CLI refuses anything below
+those floors and fails before running a single task. `package.json` → `engines`
+declares the range; `.nvmrc` pins the version this project is developed against:
 
 ```bash
-ng generate component component-name
+nvm use          # or: nvm install
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+If you use the 22 line instead, `nvm install 22` is not enough on its own — some
+mirrors land 22.22.2, which is one patch below the floor. Ask for 22.22.3.
+
+Package manager is **pnpm**.
 
 ```bash
-ng generate --help
+pnpm install
 ```
 
-## Building
+## Always go through pnpm, never bare `ng`
 
-To build the project run:
+`src/app/content/profile.generated.ts` is generated from `profile.yaml` and is
+not in the repo. The `prebuild` / `pretest` / `prestart` hooks regenerate it.
 
-```bash
-ng build
-```
+A bare `ng build` or `ng test` skips those hooks and dies with `cannot find
+module '../content/profile.generated'`. That means the hook was bypassed, not
+that the file is missing. Recover with `node scripts/build-profile.mjs`.
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## Commands
 
-## Running unit tests
+| Command | What it does |
+|---|---|
+| `pnpm start` | Dev server on http://localhost:4200 |
+| `pnpm build` | Production build — SSR + prerender — into `dist/` |
+| `pnpm test` | Unit tests (Vitest) |
+| `pnpm run serve:ssr:RajarshiAg` | Run the built SSR server |
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Deploying
 
-```bash
-ng test
-```
+`angular.json` → `projects.RajarshiAg.architect.build.options.security.allowedHosts`
+is Angular's SSRF guard on the SSR server. It currently lists only the loopback
+names, which is what local verification needs.
 
-## Running end-to-end tests
+**Add the real domain to that list when one exists.** `profile.yaml` →
+`meta.canonicalUrl` is `null` today; the host that lands there is the host that
+belongs here. Do not replace the list with a wildcard — an empty list rejects
+every request (including the server's own), and a wildcard turns the guard off.
 
-For end-to-end (e2e) testing, run:
+## Further reading
 
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+- `Docs/design/BRIEF.md` — the design contract
+- `Docs/design/PALETTE.md` — the token source of truth
+- `PRODUCT.md` — the only source for every figure and its conditions
+- `.scratch/` — current specs, tickets and verification evidence
 
 ## Additional Resources
 
