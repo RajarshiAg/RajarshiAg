@@ -53,3 +53,47 @@ computation cannot do either. The effect stays.
 `RA-02` said allow `localhost`; the build also allows `127.0.0.1` and `[::1]`.
 Same host by another spelling, still not a wildcard, and it means a check that
 dials the IP does not fail confusingly.
+
+---
+
+# Code review — round 2
+
+Fixed point `24370aa...HEAD`, covering the AXE gate, the conformance suite and
+the §03 content.
+
+## The one that mattered
+
+**An invented date shipped.** `about.ts` dated the AI SDLC workflow
+"2025 – present"; PRODUCT.md records no date for it. CLAUDE.md rule 3 forbids
+exactly this, and it is the failure mode the content pipeline exists to prevent.
+Fixed in `2e452ea`: `AboutEntry.when` is `string | null`, the entry carries
+`null`, and a test pins it so filling the field in requires a source.
+
+The existing "dates, not durations" test could not have caught it — an invented
+date is well-formed. Shape tests do not check provenance.
+
+## Also fixed
+
+| Axis | Finding | Fix |
+|---|---|---|
+| Standards | `a11y/` sat outside every tsconfig and carried three real type errors | `78eacf8` |
+| Standards | Reduced-motion test read only the first hero line, which has no delay — vacuous | `78eacf8`, and it then exposed a real gap in the reset |
+| Standards | Samsung framing test matched `/intern/` against a title containing "Intern" | `78eacf8` |
+| Standards | Keyboard test claimed trap detection it could not perform | `78eacf8` |
+| Standards | Target-size filter let hidden controls into the sample | `78eacf8` |
+| Standards | Episode count hardcoded beside an importable `EPISODES` | `78eacf8` |
+| Spec | `reuseExistingServer` unguarded — the gate could scan a stale build on CI | `78eacf8` |
+| Spec | Condition string carried unsourced interpretation | `2e452ea` |
+| Spec | `EVIDENCE-a11y.md` required by SPEC-03 did not exist | this commit |
+| Spec | Motion 2, the hero reveal, was in the test's name but not its body | `78eacf8` |
+
+## Open
+
+- **SPEC-03 says "no cursor element in the DOM" under reduced motion.** That was
+  never the design: `<app-cursor>` always renders and either arms itself or does
+  not. The test asserts the honest property — unarmed, untransformed. The spec
+  line is what is wrong, and is noted rather than quietly satisfied.
+- **Check 7, the screen-reader pass**, and the visual half of check 4. Both in
+  `EVIDENCE-a11y.md`.
+- Everything carried over from round 1 that was blocked on impeccable or the
+  owner is still blocked.

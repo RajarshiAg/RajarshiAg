@@ -1,5 +1,10 @@
 # Board — portfolio reel, post-handoff
 
+**Status 2026-09-11.** Done: RA-01, RA-02, RA-03, RA-04, RA-06, RA-07, RA-09,
+and RA-05 bar its screen-reader check, and RA-08's content half. Remaining work
+is blocked on the owner or on impeccable — see `../REVIEW.md` and
+`../EVIDENCE-a11y.md`.
+
 Branch `claude/nice-fermi-rthx7i`. Specs in `../specs/`. Evidence in `../VERIFICATION-REPORT.md`.
 
 | # | Title | Spec | Size | Blocked by | Blocks |
