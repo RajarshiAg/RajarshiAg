@@ -220,7 +220,8 @@ html:not(.js) {
     display: block !important;
   }
 
-  .ep .next {
+  .ep .next,
+  app-intro-loader {
     display: none !important;
   }
 }

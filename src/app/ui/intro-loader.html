@@ -1,0 +1,17 @@
+@if (!dismissed()) {
+  <div class="loader-curtain">
+    <div class="loader-content">
+      <div class="loader-brand mono">
+        <span class="dot"></span>
+        <span>RAJARSHI AGARWAL</span>
+      </div>
+      <div class="loader-progress">
+        <div class="loader-bar" [style.width.%]="percent()"></div>
+      </div>
+      <div class="loader-status mono">
+        <span>INITIALIZING</span>
+        <span class="count">{{ percent() }}%</span>
+      </div>
+    </div>
+  </div>
+}

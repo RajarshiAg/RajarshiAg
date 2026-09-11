@@ -6,6 +6,7 @@ import { MetricTile } from '../ui/metric-tile';
 import { Hud } from '../ui/hud';
 import { Cursor } from '../motion/cursor';
 import { AmbientLayer } from '../ui/ambient-layer';
+import { IntroLoader } from '../ui/intro-loader';
 import { initSmoothScroll } from '../motion/smooth-scroll';
 import { ScrollPort } from '../motion/scroll-port';
 import { ThemeService } from '../theme/theme';
@@ -18,7 +19,7 @@ import { PROFILE } from '../content/profile.generated';
 
 @Component({
   selector: 'app-page',
-  imports: [AmbientLayer, Reel, SectionRule, MetricTile, Hud, Cursor],
+  imports: [IntroLoader, AmbientLayer, Reel, SectionRule, MetricTile, Hud, Cursor],
   templateUrl: './page.html',
   styleUrl: './page.scss',
 })
