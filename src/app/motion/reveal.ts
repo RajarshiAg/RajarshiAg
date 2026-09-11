@@ -1,4 +1,5 @@
 import { DestroyRef, Directive, ElementRef, afterNextRender, inject } from '@angular/core';
+import { prefersReducedMotion } from './reduced-motion';
 
 /**
  * Draws a hairline in as its section enters (BRIEF.md §6, motion 5).
@@ -16,7 +17,7 @@ export class Reveal {
   constructor() {
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (prefersReducedMotion()) return;
 
       const node = this.el.nativeElement;
       node.dataset['reveal'] = 'pending';

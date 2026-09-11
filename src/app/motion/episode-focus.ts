@@ -1,4 +1,5 @@
 import { DestroyRef, Service, signal } from '@angular/core';
+import { prefersReducedMotion } from './reduced-motion';
 
 /** Where the focus line sits, as a fraction of viewport height. */
 const FOCUS_LINE = 0.4;
@@ -21,7 +22,7 @@ export class EpisodeFocus {
    * reader has asked the page to stop changing under them.
    */
   watch(elements: readonly HTMLElement[], destroyRef: DestroyRef): void {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (prefersReducedMotion()) return;
 
     const top = Math.round(FOCUS_LINE * 100);
     const observer = new IntersectionObserver(

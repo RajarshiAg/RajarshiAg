@@ -1,5 +1,6 @@
 import type { DestroyRef } from '@angular/core';
 import Lenis from 'lenis';
+import { prefersReducedMotion } from './reduced-motion';
 
 /**
  * Smooth scroll (BRIEF.md §6, motion 1). Browser-only, and never constructed
@@ -7,7 +8,7 @@ import Lenis from 'lenis';
  * Call from `afterNextRender`.
  */
 export function initSmoothScroll(destroyRef: DestroyRef): void {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (prefersReducedMotion()) return;
 
   const lenis = new Lenis({ duration: 1.05 });
   let frame = 0;
