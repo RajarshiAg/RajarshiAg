@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Reel } from './reel';
 import { EPISODES } from '../content/reel';
 import { EpisodeFocus } from '../motion/episode-focus';
+import { ScrollPort } from '../motion/scroll-port';
 
 describe('Reel', () => {
   let fixture: ComponentFixture<Reel>;
@@ -127,6 +128,38 @@ describe('Reel', () => {
       reachFocusLine(1);
 
       expect(reel.openIndex()).toBe(1);
+    });
+
+    describe('holding the reader still when the episode that closes is above them', () => {
+      /** jsdom lays nothing out, so every rect is stated outright. */
+      const place = (card: HTMLElement, tops: number[], bottom: number) => {
+        let call = 0;
+        card.getBoundingClientRect = vi.fn(
+          () => ({ top: tops[Math.min(call++, tops.length - 1)], bottom }) as DOMRect,
+        );
+      };
+
+      it('corrects the page by however far the collapse moved it', () => {
+        const by = vi.spyOn(TestBed.inject(ScrollPort), 'by');
+        place(cards()[0], [-900], -400); // the open episode, entirely above
+        place(cards()[3], [240, -60], 900); // rides up 300px as episode 0 collapses
+
+        reachFocusLine(3);
+        fixture.detectChanges();
+
+        expect(by).toHaveBeenCalledWith(-300);
+      });
+
+      it('leaves the page alone when the reader can see the episode close', () => {
+        const by = vi.spyOn(TestBed.inject(ScrollPort), 'by');
+        place(cards()[0], [100], 500); // still on screen
+        place(cards()[3], [240, -60], 900);
+
+        reachFocusLine(3);
+        fixture.detectChanges();
+
+        expect(by).not.toHaveBeenCalled();
+      });
     });
 
     it('does not let the scroll it starts itself fight the episode next opened', () => {

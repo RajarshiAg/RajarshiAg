@@ -6,6 +6,7 @@ import { MetricTile } from '../ui/metric-tile';
 import { Hud } from '../ui/hud';
 import { Cursor } from '../motion/cursor';
 import { initSmoothScroll } from '../motion/smooth-scroll';
+import { ScrollPort } from '../motion/scroll-port';
 import { BELIEFS } from '../content/beliefs';
 import { HERO_FIGURES, IMPACT } from '../content/impact';
 import { PROFILE } from '../content/profile.generated';
@@ -34,6 +35,7 @@ export class Page {
     );
     inject(Meta).updateTag({ name: 'description', content: PROFILE.meta.description });
 
-    afterNextRender(() => initSmoothScroll(destroyRef));
+    const scroll = inject(ScrollPort);
+    afterNextRender(() => initSmoothScroll(destroyRef, scroll));
   }
 }

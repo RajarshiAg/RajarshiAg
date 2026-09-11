@@ -11,6 +11,7 @@ import type { Episode } from '../content/types';
     class: 'ep',
     '[attr.data-open]': 'open()',
     '[attr.data-skipped]': 'skipped()',
+    '[attr.data-instant]': 'instant()',
   },
 })
 export class EpisodeCard {
@@ -20,6 +21,9 @@ export class EpisodeCard {
   readonly open = input.required<boolean>();
   readonly skipped = input.required<boolean>();
   readonly last = input.required<boolean>();
+
+  /** Collapse without animating, because this episode is off-screen. */
+  readonly instant = input(false);
 
   readonly headPressed = output<void>();
   readonly skipPressed = output<void>();

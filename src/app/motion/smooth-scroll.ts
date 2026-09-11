@@ -1,4 +1,5 @@
 import type { DestroyRef } from '@angular/core';
+import type { ScrollPort } from './scroll-port';
 import Lenis from 'lenis';
 import { prefersReducedMotion } from './reduced-motion';
 
@@ -7,10 +8,11 @@ import { prefersReducedMotion } from './reduced-motion';
  * under reduced motion — native scrolling and keyboard focus stay untouched.
  * Call from `afterNextRender`.
  */
-export function initSmoothScroll(destroyRef: DestroyRef): void {
+export function initSmoothScroll(destroyRef: DestroyRef, port: ScrollPort): void {
   if (prefersReducedMotion()) return;
 
   const lenis = new Lenis({ duration: 1.05 });
+  port.adopt(lenis);
   let frame = 0;
 
   const raf = (time: number) => {
@@ -21,6 +23,7 @@ export function initSmoothScroll(destroyRef: DestroyRef): void {
 
   destroyRef.onDestroy(() => {
     cancelAnimationFrame(frame);
+    port.release();
     lenis.destroy();
   });
 }

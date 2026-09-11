@@ -94,6 +94,15 @@
   transition-delay: 0s;
 }
 
+/* Closing an episode that sits above the reader shifts everything below it. The
+   shift is corrected by measuring, and a 320ms animation cannot be measured in
+   one frame — so a collapse that happens off-screen happens at once instead.
+   Nothing is lost: the reader is not looking at it. */
+:host([data-instant='true']) .ep-body,
+:host([data-instant='true']) .ep-clip {
+  transition: none;
+}
+
 .ep-inner {
   display: grid;
   grid-template-columns: 104px 1fr;

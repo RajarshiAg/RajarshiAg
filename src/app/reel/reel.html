@@ -6,6 +6,7 @@
     [open]="openIndex() === i"
     [skipped]="skipped().has(i)"
     [last]="last"
+    [instant]="instantIndex() === i"
     (headPressed)="open(i)"
     (skipPressed)="skip(i)"
     (nextPressed)="next(i)"

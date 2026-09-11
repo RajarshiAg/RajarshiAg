@@ -15,6 +15,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { EpisodeCard } from './episode';
 import { EPISODES } from '../content/reel';
 import { EpisodeFocus } from '../motion/episode-focus';
+import { ScrollPort } from '../motion/scroll-port';
 import { scrollCorrection } from '../motion/scroll-correction';
 
 @Component({
@@ -37,6 +38,7 @@ export class Reel {
   );
 
   private readonly focus = inject(EpisodeFocus);
+  private readonly scroll = inject(ScrollPort);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
@@ -47,6 +49,9 @@ export class Reel {
    * the reader catching up with their own choice.
    */
   private readonly chosen = signal<number | null>(null);
+
+  /** The episode collapsing off-screen this pass, which closes without animating. */
+  readonly instantIndex = signal<number | null>(null);
 
   private readonly cards = viewChildren<EpisodeCard, ElementRef<HTMLElement>>(EpisodeCard, {
     read: ElementRef,
@@ -90,28 +95,51 @@ export class Reel {
   }
 
   private reveal(index: number): void {
-    if (index === this.openIndex()) return;
+    const closing = this.openIndex();
+    if (index === closing) return;
 
-    const anchor = this.isBrowser ? this.cards()[index]?.nativeElement : undefined;
-    const before = anchor?.getBoundingClientRect().top;
+    if (!this.isBrowser) {
+      this.openIndex.set(index);
+      return;
+    }
 
-    this.openIndex.set(index);
+    const anchor = this.cards()[index]?.nativeElement;
+    const closingCard = this.cards()[closing]?.nativeElement;
 
-    if (anchor !== undefined && before !== undefined) this.holdStill(anchor, before);
+    // Only a collapse the reader cannot see is corrected for. One they can see,
+    // they watch happen — moving the page under a visible animation would be the
+    // jolt this exists to prevent.
+    const offScreen =
+      closingCard !== undefined && closingCard.getBoundingClientRect().bottom <= 0;
+
+    if (anchor === undefined || !offScreen) {
+      this.instantIndex.set(null);
+      this.openIndex.set(index);
+      return;
+    }
+
+    this.holdStill(anchor, anchor.getBoundingClientRect().top, index, closing);
   }
 
   /**
-   * Opening one episode closes another, and a collapse above the reader shrinks
-   * the document under them. Put the episode being opened back where it sat —
-   * Safari has no scroll anchoring to do it for us, and BRIEF.md §4 forbids
-   * moving the reader without asking.
+   * An episode closing above the reader shrinks the document under them, and
+   * everything below jumps up. Chrome and Firefox absorb it with scroll
+   * anchoring; Safari implements none, so the page is put back by hand.
+   *
+   * The collapse is made instant for this pass so the whole shift lands in a
+   * single frame: a 320ms animated collapse measured one frame in yields a
+   * fraction of the real delta and corrects for almost none of it.
    */
-  private holdStill(anchor: HTMLElement, before: number): void {
+  private holdStill(anchor: HTMLElement, before: number, index: number, closing: number): void {
+    this.instantIndex.set(closing);
+    this.openIndex.set(index);
+
     afterNextRender(
       {
         read: () => {
           const delta = scrollCorrection(before, anchor.getBoundingClientRect().top);
-          if (delta !== null) scrollBy(0, delta);
+          if (delta !== null) this.scroll.by(delta);
+          this.instantIndex.set(null);
         },
       },
       { injector: this.injector },
