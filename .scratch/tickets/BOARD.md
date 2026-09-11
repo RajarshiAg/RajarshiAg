@@ -1,11 +1,11 @@
 # Board — portfolio reel, post-handoff
 
 **Status 2026-09-11.** Done: RA-01, RA-02, RA-03, RA-04, RA-06, RA-07, **RA-08**,
-RA-09, and RA-05 bar its screen-reader check. `/impeccable layout` answered §03
+RA-09, **RA-11**, and RA-05 bar its screen-reader check. `/impeccable layout` answered §03
 and `/impeccable animate` answered auto-open's three questions, both on
 2026-09-11; `/impeccable audit` and one bounded `/impeccable polish` have run
-(`../AUDIT.md`). **RA-11 is closed once `/impeccable document` writes
-`DESIGN.md`.** Everything else left is the owner's — see `../REVIEW.md` and
+(`../AUDIT.md`), and `/impeccable document` has written `DESIGN.md` plus its
+`.impeccable/design.json` sidecar — **RA-11 is done.** Everything else left is the owner's — see `../REVIEW.md` and
 `../EVIDENCE-a11y.md`.
 
 Branch `claude/nice-fermi-rthx7i`. Specs in `../specs/`. Evidence in `../VERIFICATION-REPORT.md`.
@@ -22,7 +22,7 @@ Branch `claude/nice-fermi-rthx7i`. Specs in `../specs/`. Evidence in `../VERIFIC
 | **RA-08** | §03 About — Samsung + AI SDLC | SPEC-02 | M | ~~`/impeccable layout`~~ **done** | RA-04, RA-05 |
 | **RA-09** | Episode 06 metrics — honest empty state | — | S | owner figures | — |
 | **RA-10** | Deploy-blocker register | — | S | owner | **deploy** |
-| **RA-11** | Impeccable finish chain | — | M | ~~RA-04…RA-09~~ detect → audit → polish **done**; `document` last | **deploy** |
+| **RA-11** | Impeccable finish chain | — | M | ~~RA-04…RA-09~~ detect → audit → polish → document **all done** | ~~deploy~~ |
 
 ## Suggested order
 
