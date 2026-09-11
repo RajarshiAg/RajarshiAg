@@ -1,3 +1,7 @@
+> **SUPERSEDED 2026-09-11.** Every open item in this document is now closed.
+> The current handoff is `portfolio-reel-verification.HANDOFF.md` — read that
+> instead. This is kept as the record of the build phase.
+
 # Handoff — portfolio reel build
 
 **Plan:** `.claude/plans/portfolio-reel-build.plan.md` (approved, "go ahead")

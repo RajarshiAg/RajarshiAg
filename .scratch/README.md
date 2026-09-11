@@ -1,5 +1,9 @@
 # .scratch — planning for the portfolio reel, post-handoff
 
+> **Picking this up fresh?** Start at
+> `.claude/plans/portfolio-reel-verification.HANDOFF.md`. It states what is done,
+> what is left, and which skill unblocks each remaining item.
+
 Prepared 2026-09-11 from `.claude/plans/portfolio-reel-build.HANDOFF.md`.
 **Tracked on `claude/nice-fermi-rthx7i`.** None of it ships to the built site — it is
 the working set for the next build session, kept in the repo so that session inherits it.
