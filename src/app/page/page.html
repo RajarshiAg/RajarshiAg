@@ -1,0 +1,128 @@
+<a class="skip-link" href="#reel">Skip to the work</a>
+
+<app-cursor />
+
+<main class="wrap">
+  <!-- Hero — BRIEF.md §3. Sized to what it holds; never 100vh (§4). -->
+  <header class="hero">
+    <span class="mono eyebrow">{{ profile.identity.credentials }}</span>
+
+    <h1>
+      @for (word of nameLines; track word) {
+        <span class="line"><span>{{ word }}</span></span>
+      }
+    </h1>
+
+    <p class="role"><span>{{ profile.identity.headline }}</span></p>
+    <p class="subhead">{{ profile.identity.subhead }}</p>
+
+    <div class="figs hero-figures">
+      @for (metric of heroFigures; track metric.label) {
+        <app-metric-tile [metric]="metric" />
+      }
+    </div>
+  </header>
+
+  <!-- 00 — How I work -->
+  <section aria-labelledby="s-how">
+    <app-section-rule label="00 / How I work" note="Beliefs, with their evidence" />
+    <h2 id="s-how" class="sr-only">How I work</h2>
+    <div class="creed">
+      @for (belief of beliefs; track belief.claim) {
+        <article class="tenet">
+          <h3>{{ belief.claim }}</h3>
+          <p class="ev">
+            @for (part of belief.evidence; track $index) {
+              @if (part.strong) { <b>{{ part.t }}</b> } @else { {{ part.t }} }
+            }
+          </p>
+        </article>
+      }
+    </div>
+  </section>
+
+  <!-- 01 — the reel -->
+  <section id="reel" aria-labelledby="s-reel">
+    <app-section-rule label="01 / What I did" note="Chronological · seven episodes" />
+    <h2 id="s-reel" class="sr-only">What I did</h2>
+    <app-reel />
+  </section>
+
+  <!-- 02 — the impact -->
+  <section aria-labelledby="s-impact">
+    <app-section-rule label="02 / The impact" note="The reel, resolved" />
+    <h2 id="s-impact" class="sr-only">The impact</h2>
+    <div class="figs">
+      @for (metric of impact; track metric.label) {
+        <app-metric-tile [metric]="metric" />
+      }
+    </div>
+  </section>
+
+  <!-- 03 — About -->
+  <section aria-labelledby="s-about">
+    <app-section-rule label="03 / About" />
+    <h2 id="s-about" class="sr-only">About</h2>
+    <div class="cols">
+      <div class="portrait">
+        <span class="mono">Portrait pending</span>
+      </div>
+      <div class="prose">
+        <p>
+          {{ profile.identity.name }} builds AI systems at ION Group and owns the shared
+          platform they run on. Based in {{ profile.identity.location }}
+          @if (profile.identity.pronouns) { ({{ profile.identity.pronouns }}) }.
+        </p>
+        <p>
+          <b>IIT Kharagpur</b> — Executive Post-Graduate Programme, Generative AI and
+          Agentic AI. May 2026 – February 2027, in progress, alongside full-time work.
+        </p>
+        <p>
+          <b>SRM Institute of Science and Technology</b>, Chennai — B.Tech, Computer
+          Science Engineering, Big Data Analytics. October 2020 – April 2024. Academic
+          Scholar 2020–21; Best Student Award, 2020–2024 batch.
+        </p>
+        <p class="colophon">
+          Colophon: the auctions data microservice — the .NET/C# database access layer and
+          its Swagger surface — is not his. He contributed roughly 20% of it, and it does
+          not get an episode.
+        </p>
+        <a class="cta" [href]="profile.cv" target="_blank" rel="noopener">
+          Download CV (PDF)
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 — Contact -->
+  <section aria-labelledby="s-contact">
+    <app-section-rule label="04 / Contact" note="One clear action" />
+    <h2 id="s-contact" class="sr-only">Contact</h2>
+    <ul class="contact-list">
+      <li>
+        <a [href]="'mailto:' + profile.contact.email">
+          <span class="mono">Email</span><span class="v">{{ profile.contact.email }}</span>
+        </a>
+      </li>
+      <li>
+        <a [href]="'tel:' + profile.contact.phone">
+          <span class="mono">Phone</span><span class="v">{{ profile.contact.phone }}</span>
+        </a>
+      </li>
+      <li>
+        <a [href]="profile.contact.linkedin" target="_blank" rel="noopener">
+          <span class="mono">LinkedIn</span><span class="v">rajarshi-agarwal</span>
+        </a>
+      </li>
+      <li>
+        <a [href]="profile.contact.github" target="_blank" rel="noopener">
+          <span class="mono">GitHub</span><span class="v">RajarshiAg</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap">
+  <app-hud [episodeMark]="episodeMark()" />
+</footer>

@@ -1,0 +1,211 @@
+/* Hero. Sized to what it holds — never 100vh (BRIEF.md §4). */
+.hero {
+  padding: 68px 0 8px;
+}
+
+.hero .eyebrow {
+  display: block;
+  margin-bottom: 22px;
+}
+
+.hero h1 {
+  font-size: clamp(38px, 8vw, 96px);
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.03em;
+  line-height: 0.94;
+  text-transform: uppercase;
+}
+
+.hero .role {
+  font-family: var(--display);
+  font-size: clamp(20px, 3vw, 34px);
+  font-weight: 700;
+  font-stretch: 106%;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--accent);
+  margin: 18px 0 0;
+}
+
+.hero .subhead {
+  max-width: 58ch;
+  color: var(--fg-dim);
+  margin: 18px 0 0;
+  font-size: 16px;
+}
+
+/* One staggered mask-reveal on load, once (BRIEF.md §6, motion 2).
+   The reduced-motion reset collapses it to its final frame. */
+.line {
+  display: block;
+  overflow: hidden;
+}
+
+.line > span {
+  display: block;
+  animation: rise 620ms var(--ease) both;
+}
+
+.line:nth-of-type(2) > span {
+  animation-delay: 90ms;
+}
+
+.hero .role > span {
+  animation-delay: 180ms;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.hero-figures {
+  margin: 40px 0 0;
+}
+
+/* 00 — beliefs */
+.creed {
+  border-top: 1px solid var(--hair);
+}
+
+.tenet {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 34px;
+  padding: 26px 0;
+  border-bottom: 1px solid var(--hair);
+  align-items: start;
+}
+
+.tenet h3 {
+  font-size: clamp(21px, 2.5vw, 29px);
+  font-weight: 700;
+  font-stretch: 106%;
+  letter-spacing: -0.02em;
+  line-height: 1.14;
+  max-width: 22ch;
+}
+
+.tenet .ev {
+  color: var(--fg-dim);
+  font-size: 15px;
+  max-width: 52ch;
+  margin: 0;
+}
+
+.tenet .ev b {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .tenet {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+
+/* 03 / 04 — prose sections, built from the existing primitives only */
+.cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 34px;
+  align-items: start;
+}
+
+@media (max-width: 720px) {
+  .cols {
+    grid-template-columns: 1fr;
+  }
+}
+
+.prose p {
+  margin: 0 0 14px;
+  max-width: 60ch;
+  color: var(--fg-dim);
+  font-size: 15px;
+}
+
+.prose b {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.portrait {
+  border: 1px dashed var(--edge);
+  aspect-ratio: 4 / 5;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  text-align: center;
+  color: var(--fg-dim);
+  max-width: 320px;
+}
+
+.contact-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--hair);
+}
+
+.contact-list li {
+  border-bottom: 1px solid var(--hair);
+}
+
+.contact-list a {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 16px;
+  padding: 16px 0;
+  text-decoration: none;
+  align-items: baseline;
+}
+
+.contact-list a:hover .v {
+  color: var(--accent);
+}
+
+.contact-list .v {
+  font-family: var(--display);
+  font-size: clamp(18px, 2.2vw, 26px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  transition: color 0.2s var(--ease);
+  overflow-wrap: anywhere;
+}
+
+.cta {
+  display: inline-flex;
+  margin: 26px 0 0;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  background: var(--fg);
+  color: var(--ground);
+  padding: 12px 16px;
+  text-decoration: none;
+}
+
+.cta:hover {
+  background: var(--accent);
+}
+
+footer {
+  border-top: 1px solid var(--hair);
+  margin-top: 64px;
+  padding: 20px 0 70px;
+}
+
+.colophon {
+  font-size: 12.5px;
+  color: var(--fg-dim);
+  max-width: 60ch;
+  margin: 22px 0 0;
+}

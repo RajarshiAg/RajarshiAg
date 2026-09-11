@@ -1,0 +1,36 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 30px;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  display: inline-block;
+  margin-right: 7px;
+  vertical-align: middle;
+}
+
+.theme {
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--fg);
+  background: none;
+  border: 1px solid var(--edge);
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.theme:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}

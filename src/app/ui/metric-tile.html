@@ -1,0 +1,9 @@
+<span class="l">{{ metric().label }}</span>
+<span class="n">
+  @if (metric().before !== null) {
+    {{ metric().before }} <small aria-hidden="true">&rarr;</small>
+    <span class="sr-only">to</span>
+  }
+  {{ metric().after }}@if (metric().suffix) {<small>{{ metric().suffix }}</small>}
+</span>
+<span class="c">{{ metric().condition }}</span>

@@ -1,1 +1,167 @@
-/* You can add global styles to this file, and also import other style files */
+/* Global tokens, reset and shared primitives.
+   Palette source: Docs/design/PALETTE.md — one material (bronze), two faces.
+   Three-state theming per BRIEF.md §5: bare :root is light, the guarded
+   prefers-color-scheme block covers the un-stamped system state, and
+   [data-theme="dark"] covers the explicit choice. */
+
+:root {
+  --ground: #e1d9c1;
+  --surface: #ebe8e2;
+  --edge: #7e7468;
+  --fg: #0e0e0e;
+  --fg-dim: #59544a;
+  --accent: #745026;
+  --hair: rgba(14, 14, 14, 0.16);
+  --hair-2: rgba(14, 14, 14, 0.08);
+
+  --display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --body: 'IBM Plex Sans', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --maxw: 1120px;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --dur: 320ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --ground: #0e0e0e;
+    --surface: #17150f;
+    --edge: #70665a;
+    --fg: #ede7d6;
+    --fg-dim: #a29a87;
+    --accent: #cb9c5e;
+    --hair: rgba(237, 231, 214, 0.18);
+    --hair-2: rgba(237, 231, 214, 0.08);
+  }
+}
+
+:root[data-theme='dark'] {
+  --ground: #0e0e0e;
+  --surface: #17150f;
+  --edge: #70665a;
+  --fg: #ede7d6;
+  --fg-dim: #a29a87;
+  --accent: #cb9c5e;
+  --hair: rgba(237, 231, 214, 0.18);
+  --hair-2: rgba(237, 231, 214, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--fg);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--display);
+  text-wrap: balance;
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Shared primitives — used by more than one component, so they live here
+   rather than being duplicated behind view encapsulation. */
+
+.wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+}
+
+/* Metric tile grid. auto-fit with a wide floor so a lone tile never sits
+   alone in a row (BRIEF.md §6). */
+.figs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+  gap: 1px;
+  background: var(--hair-2);
+  border: 1px solid var(--hair-2);
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--surface);
+  color: var(--fg);
+  padding: 10px 14px;
+  z-index: 10;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.skip-link:focus {
+  left: 8px;
+  top: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Visually hidden, still announced. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Section rules draw in as they enter (BRIEF.md §6, motion 5). The collapsed
+   state is applied by the directive at runtime only, so prerendered HTML,
+   JS-off, and reduced-motion all see the finished rule. */
+[data-reveal='pending'] {
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+[data-reveal='in'] {
+  transform: scaleX(1);
+  transition: transform 700ms var(--ease);
+}

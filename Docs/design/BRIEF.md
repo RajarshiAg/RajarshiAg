@@ -70,7 +70,7 @@ Standing content constraints, carried from PRODUCT.md:
 
 ## 4. Scope and boundaries
 
-**In scope:** the single page, all five sections, theme system, motion system, the accent switcher.
+**In scope:** the single page, all five sections, theme system, motion system.
 
 **Out of scope for this pass:** blog, case-study sub-pages, CMS, analytics, contact form backend (contact is direct links, not a form).
 
@@ -92,7 +92,7 @@ Standing content constraints, carried from PRODUCT.md:
 - **Reel states:** collapsed, open, open-with-numbers-revealed. Exactly one episode open at a time; opening one closes the rest.
 - **Copy ranges to survive:** episode titles up to 34 characters, role lines up to 60, figures up to 14 characters including the arrow (`$3k → $24k/mo`).
 - **Theme:** light (default), dark, and the un-stamped system state. All three must resolve correctly.
-- **Accent:** any of the curated set, on either ground.
+- **Accent:** one, bronze, with a light-ground and a dark-ground value (`Docs/design/PALETTE.md`).
 - **No-JS:** every episode renders open. No empty page.
 - **Reduced motion:** every reveal resolves instantly to its final state.
 
@@ -106,11 +106,10 @@ Standing content constraints, carried from PRODUCT.md:
 
 **Footer HUD.** Scroll position, current episode, coordinates, theme state. It lives in the footer *only* — the header does not repeat it. This is the second explicit correction of the named reference.
 
-**Footer controls — theme and accent.**
+**Footer controls — theme.**
 
 - Light/dark toggle, three-state aware: explicit choice persists, otherwise the system setting governs.
-- **Accent switcher.** Every accent-bearing surface reads one token. The control offers a small curated palette plus a randomiser that picks from it.
-- **The randomiser picks from a set, not from the hue wheel.** An arbitrary colour will fail contrast against one ground or the other, and shipping a control that can make your own site inaccessible is the exact failure this site cannot afford. Each candidate accent is verified against both grounds at AA before it enters the set. This is not a compromise on the idea — the visitor still gets a live, surprising colour change; it just cannot land somewhere broken.
+- **No accent switcher.** Cut by the owner after seeing alternative materials rendered: bronze is the world the references pin down, and a colour randomiser on a portfolio is variety, not meaning. Every accent-bearing surface still reads one token — so the page has exactly one pigment to change if that decision is ever revisited.
 - Choice persists in `localStorage`, wrapped so a blocked read still renders the default correctly.
 
 **Motion.** Restrained and orchestrated, not scattered. Five things move, and nothing else does:
@@ -131,11 +130,11 @@ Everything is present at rest. No element sits at `opacity: 0` waiting for an ob
 
 **Platform:** Angular 22, standalone, zoneless, signals. SSR + prerendering to a static document. TypeScript 6.0.x, pnpm, Vitest.
 
-**Accessibility is a product principle, not a checklist.** WCAG 2.2 AA and a clean AXE pass on every theme × accent combination. Keyboard operability of the entire reel. Visible focus throughout. Motion fully defeated by `prefers-reduced-motion`.
+**Accessibility is a product principle, not a checklist.** WCAG 2.2 AA and a clean AXE pass on both themes. Keyboard operability of the entire reel. Visible focus throughout. Motion fully defeated by `prefers-reduced-motion`.
 
-**Reusable pieces the build should establish:** the episode (the only complex component), the metric tile, the section rule, the footer HUD, the theme/accent service. Nothing else needs abstracting.
+**Reusable pieces the build should establish:** the episode (the only complex component), the metric tile, the section rule, the footer HUD, the theme service. Nothing else needs abstracting.
 
-**A builder must not invent:** any figure, any date, any client name, any belief statement, or an accent that hasn't been contrast-checked.
+**A builder must not invent:** any figure, any date, any client name, any belief statement, or an accent value that hasn't been contrast-checked.
 
 **Open, and owned by Rajarshi:**
 

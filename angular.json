@@ -27,6 +27,11 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "Profile.pdf",
+                "input": "Docs",
+                "output": "/"
               }
             ],
             "styles": ["src/styles.scss"],

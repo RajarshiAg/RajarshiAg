@@ -2,10 +2,40 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>RajarshiAg</title>
+    <title>Rajarshi Agarwal</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+    />
+    <script>
+      // Stamps the persisted theme before first paint so a dark choice never
+      // flashes light. Mirrors ThemeService's storage key and contract.
+      (function () {
+        try {
+          var m = localStorage.getItem('theme-mode');
+          if (m === 'light' || m === 'dark') {
+            document.documentElement.setAttribute('data-theme', m);
+          }
+        } catch (e) {
+          /* storage blocked — the system face is the correct fallback */
+        }
+      })();
+    </script>
+    <noscript>
+      <style>
+        /* No JS: every episode renders open, and the controls that need JS go
+           away rather than sitting there inert (BRIEF.md §5). */
+        .ep-body { grid-template-rows: 1fr !important; }
+        .ep-clip { visibility: visible !important; }
+        .ep .numbers { display: block !important; }
+        .ep .skip, .ep .next { display: none !important; }
+      </style>
+    </noscript>
   </head>
   <body>
     <app-root></app-root>

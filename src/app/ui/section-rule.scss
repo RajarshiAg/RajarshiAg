@@ -1,0 +1,19 @@
+/* BRIEF.md §6: a section heading is a rule with a label. It never owns a screen. */
+:host {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 74px 0 26px;
+}
+
+.bar {
+  height: 1px;
+  flex: 1;
+  background: var(--hair);
+}
+
+@media (max-width: 560px) {
+  .note {
+    display: none;
+  }
+}
