@@ -28,6 +28,16 @@ install Node 22+ properly (`nvm install 22`) before resuming.
 
 ---
 
+**Always go through pnpm, never bare `ng`.** `src/app/content/profile.generated.ts`
+is gitignored and absent from a fresh clone; `src/app/page/page.ts` imports it.
+`pnpm build`, `pnpm test` and `pnpm start` regenerate it first via the
+`prebuild`/`pretest`/`prestart` hooks. A direct `ng build` or `ng test` skips
+those hooks and fails with `cannot find module '../content/profile.generated'` —
+that error means the hook was bypassed, not that the file is missing from the
+repo. Recover with `node scripts/build-profile.mjs`.
+
+---
+
 ## Done
 
 | Plan task | Files |
