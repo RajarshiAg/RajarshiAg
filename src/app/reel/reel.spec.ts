@@ -1,19 +1,28 @@
+import { vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Reel } from './reel';
 import { EPISODES } from '../content/reel';
+import { EpisodeFocus } from '../motion/episode-focus';
 
 describe('Reel', () => {
   let fixture: ComponentFixture<Reel>;
   let reel: Reel;
+  let focus: EpisodeFocus;
 
   const host = () => fixture.nativeElement as HTMLElement;
   const heads = () => Array.from(host().querySelectorAll<HTMLButtonElement>('.ep-head'));
   const cards = () => Array.from(host().querySelectorAll<HTMLElement>('.ep'));
 
   beforeEach(async () => {
+    // jsdom implements no scroll APIs. Without this, `next()` throws on every
+    // call — silently, because a throw inside a DOM event handler is reported
+    // to the ErrorHandler rather than failing the test.
+    Element.prototype.scrollIntoView = vi.fn();
+
     await TestBed.configureTestingModule({ imports: [Reel] }).compileComponents();
     fixture = TestBed.createComponent(Reel);
     reel = fixture.componentInstance;
+    focus = TestBed.inject(EpisodeFocus);
     fixture.detectChanges();
   });
 
@@ -72,5 +81,61 @@ describe('Reel', () => {
     expect(reel.mark()).toBe('01 / 07');
     reel.open(6);
     expect(reel.mark()).toBe('07 / 07');
+  });
+
+  describe('auto-open as an episode reaches the focus line (BRIEF.md §6)', () => {
+    const reachFocusLine = (index: number | null) => {
+      focus.index.set(index);
+      fixture.detectChanges();
+    };
+
+    it('opens the episode the reader has scrolled to', () => {
+      reachFocusLine(3);
+
+      expect(reel.openIndex()).toBe(3);
+      expect(heads()[3].getAttribute('aria-expanded')).toBe('true');
+      expect(cards().filter((c) => c.dataset['open'] === 'true')).toHaveLength(1);
+    });
+
+    it('leaves the reel alone when nothing holds the focus line', () => {
+      reachFocusLine(2);
+      reachFocusLine(null);
+
+      expect(reel.openIndex()).toBe(2);
+    });
+
+    it('does not undo a choice the reader made by hand', () => {
+      heads()[5].click();
+      fixture.detectChanges();
+
+      reachFocusLine(1);
+
+      expect(reel.openIndex()).toBe(5);
+      expect(heads()[5].getAttribute('aria-expanded')).toBe('true');
+    });
+
+    it('resumes once the reader reaches the episode they chose', () => {
+      heads()[5].click();
+      fixture.detectChanges();
+
+      reachFocusLine(1);
+      expect(reel.openIndex()).toBe(5);
+
+      // Reaching it is the reader catching up with their own choice, so scroll
+      // is back in charge from here.
+      reachFocusLine(5);
+      reachFocusLine(1);
+
+      expect(reel.openIndex()).toBe(1);
+    });
+
+    it('does not let the scroll it starts itself fight the episode next opened', () => {
+      reel.next(0);
+      fixture.detectChanges();
+
+      reachFocusLine(0);
+
+      expect(reel.openIndex()).toBe(1);
+    });
   });
 });
