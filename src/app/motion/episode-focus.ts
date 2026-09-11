@@ -1,8 +1,9 @@
 import { DestroyRef, Service, signal } from '@angular/core';
 import { prefersReducedMotion } from './reduced-motion';
 
-/** Where the focus line sits, as a percentage of viewport height. */
-const FOCUS_LINE_PCT = 40;
+/** Where the focus line sits, as a percentage of viewport height.
+ * Tuned to 75% so episodes open as their head enters the viewport (W5). */
+const FOCUS_LINE_PCT = 75;
 
 /** How thick the line is. A band, because a zero-height root never intersects. */
 const BAND_PCT = 1;
@@ -26,6 +27,7 @@ export class EpisodeFocus {
    */
   watch(elements: readonly HTMLElement[], destroyRef: DestroyRef): void {
     if (prefersReducedMotion()) return;
+    if (typeof IntersectionObserver === 'undefined') return;
 
     const observer = new IntersectionObserver(
       (entries) => {

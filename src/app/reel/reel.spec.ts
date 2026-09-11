@@ -69,15 +69,10 @@ describe('Reel', () => {
     }
   });
 
-  it("skip reveals that episode's numbers and retires its own control", () => {
+  it("an open episode renders its numbers directly", () => {
     const card = cards()[0];
-    expect(card.dataset['skipped']).toBe('false');
-
-    card.querySelector<HTMLButtonElement>('.skip')!.click();
-    fixture.detectChanges();
-
-    expect(card.dataset['skipped']).toBe('true');
-    expect(cards()[1].dataset['skipped']).toBe('false');
+    expect(card.querySelector('.numbers')).not.toBeNull();
+    expect(card.querySelector('.skip')).toBeNull();
   });
 
   it('next advances one episode', () => {

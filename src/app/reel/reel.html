@@ -4,11 +4,9 @@
     [index]="i"
     [total]="episodes.length"
     [open]="isOpen(i)"
-    [skipped]="skipped().has(i)"
     [last]="last"
     [instant]="instantIndex() === i"
     (headPressed)="chooseEpisode(i)"
-    (skipPressed)="skip(i)"
     (nextPressed)="next(i)"
   />
 }

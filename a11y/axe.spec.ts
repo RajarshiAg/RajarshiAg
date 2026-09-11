@@ -46,19 +46,12 @@ for (const face of FACES) {
       await page.waitForSelector('.ep');
 
       const cards = page.locator('.ep');
-      const found: string[] = [];
-
       for (let i = 0; i < (await cards.count()); i++) {
-        const card = cards.nth(i);
-        await expect(card).toHaveAttribute('data-open', 'true');
-        await card.locator('.skip').click();
-        await expect(card).toHaveAttribute('data-skipped', 'true');
-
-        const { violations } = await scan(page);
-        found.push(...violations.map((v) => `episode ${i + 1} — ${v.id}: ${v.nodes.length}`));
+        await expect(cards.nth(i)).toHaveAttribute('data-open', 'true');
       }
 
-      expect(found).toEqual([]);
+      const { violations } = await scan(page);
+      expect(violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
     });
   });
 }

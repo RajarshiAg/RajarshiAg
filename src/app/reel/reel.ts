@@ -31,7 +31,6 @@ export class Reel {
   /** Exactly one open at a time. Starts at 0 on the server and on the client,
    *  so hydration finds the state it prerendered. */
   readonly openIndex = signal(0);
-  readonly skipped = signal<ReadonlySet<number>>(new Set<number>());
 
   readonly mark = computed(
     () =>
@@ -54,6 +53,7 @@ export class Reel {
   /** The episode collapsing off-screen this pass, which closes without animating. */
   readonly instantIndex = signal<number | null>(null);
 
+  private readonly cardComponents = viewChildren(EpisodeCard);
   private readonly cards = viewChildren<EpisodeCard, ElementRef<HTMLElement>>(EpisodeCard, {
     read: ElementRef,
   });
@@ -101,7 +101,7 @@ export class Reel {
       }
 
       this.focus.watch(
-        this.cards().map((card) => card.nativeElement),
+        this.cardComponents().map((card) => card.marker().nativeElement),
         this.destroyRef,
       );
     });
@@ -143,10 +143,6 @@ export class Reel {
 
     this.chosen.set(index);
     this.showEpisode(index);
-  }
-
-  skip(index: number): void {
-    this.skipped.update((set) => new Set(set).add(index));
   }
 
   next(index: number): void {

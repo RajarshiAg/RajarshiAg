@@ -50,7 +50,6 @@ test.describe('keyboard alone, mouse untouched', () => {
     // which is the point of one-open-at-a-time.
     const heads = [...seen].filter((id) => id.includes('ep-head'));
     expect(heads).toHaveLength(EPISODE_COUNT);
-    expect([...seen].some((id) => id.includes('skip'))).toBe(true);
     expect([...seen].some((id) => id.includes('theme'))).toBe(true);
     expect([...seen].some((id) => id.includes('cta'))).toBe(true);
     expect(unfocusable, 'controls that take focus without showing it').toEqual([]);
@@ -67,10 +66,6 @@ test.describe('keyboard alone, mouse untouched', () => {
     await third.locator('.ep-head').focus();
     await page.keyboard.press('Enter');
     await expect(third).toHaveAttribute('data-open', 'true');
-
-    await third.locator('.skip').focus();
-    await page.keyboard.press('Enter');
-    await expect(third).toHaveAttribute('data-skipped', 'true');
 
     await third.locator('.next button').focus();
     await page.keyboard.press('Enter');
