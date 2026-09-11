@@ -12,6 +12,8 @@ export class PointerTracker {
 
   readonly x = signal(0);
   readonly y = signal(0);
+  readonly nx = signal(0.5);
+  readonly ny = signal(0.5);
   readonly isFine = signal(false);
 
   private started = false;
@@ -39,6 +41,10 @@ export class PointerTracker {
           queued = false;
           this.x.set(Math.round(clientX));
           this.y.set(Math.round(clientY));
+          const w = window.innerWidth || 1;
+          const h = window.innerHeight || 1;
+          this.nx.set(clientX / w);
+          this.ny.set(clientY / h);
         });
       }
     };
