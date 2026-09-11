@@ -100,14 +100,26 @@ a {
   color: var(--fg-dim);
 }
 
-/* Metric tile grid. auto-fit with a wide floor so a lone tile never sits
-   alone in a row (BRIEF.md §6). */
+/* Metric tile grid. auto-fit collapses the tracks it cannot fill, so a two- or
+   three-tile grid stretches to fill its row at most widths (BRIEF.md §6). */
 .figs {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
   gap: 1px;
   background: var(--hair-2);
   border: 1px solid var(--hair-2);
+  container-type: inline-size;
+}
+
+/* The one width band auto-fit gets wrong: three tiles where exactly two columns
+   fit leaves the third alone in a half-empty row — measured at 400px, which is a
+   phone (`/impeccable audit`, P1). Two columns need 337px, three need 506px, and
+   the query reads the grid's own width, so it tracks the real column count
+   rather than guessing at it from the viewport. */
+@container (337px <= width <= 505px) {
+  .figs > app-metric-tile:nth-child(3):last-child {
+    grid-column: 1 / -1;
+  }
 }
 
 .skip-link {

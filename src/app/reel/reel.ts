@@ -71,6 +71,16 @@ export class Reel {
    */
   readonly allOpen = signal(false);
 
+  /**
+   * Episodes the reader has closed by hand while `allOpen` stands.
+   *
+   * Without this a head press could not change anything: every head reported
+   * `aria-expanded="true"` and pressing one was inert (`/impeccable audit`,
+   * P1). The set is consulted only in that mode — with auto-open running,
+   * `openIndex` is still the whole story.
+   */
+  private readonly closed = signal<ReadonlySet<number>>(new Set<number>());
+
   constructor() {
     effect(() => {
       const index = this.focus.index();
@@ -97,8 +107,26 @@ export class Reel {
     });
   }
 
+  /** Is this episode's body revealed? The one answer the template asks for. */
+  isOpen(index: number): boolean {
+    if (this.allOpen()) return !this.closed().has(index);
+    return this.openIndex() === index;
+  }
+
   /** The reader picked this episode: a head press, or the next control. */
   chooseEpisode(index: number): void {
+    // With every episode already open, a press can only mean "close this one" —
+    // and then "open it again". Nothing else moves, so the scroll compensation
+    // below is neither needed nor wanted.
+    if (this.allOpen()) {
+      this.closed.update((set) => {
+        const next = new Set(set);
+        if (!next.delete(index)) next.add(index);
+        return next;
+      });
+      return;
+    }
+
     this.chosen.set(index);
     this.showEpisode(index);
   }

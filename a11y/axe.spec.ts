@@ -35,6 +35,9 @@ for (const face of FACES) {
      * moving, so a click can never satisfy Playwright's "stable" precondition.
      * Nothing axe measures changes: reduced motion gates movement, not colour,
      * roles, names or structure.
+     *
+     * It also opens every episode outright (`/impeccable animate`), so nothing
+     * here presses a head to reveal a body — pressing one now closes it.
      */
     test('no episode hides a violation behind its collapsed body', async ({ page }) => {
       test.slow();
@@ -47,7 +50,6 @@ for (const face of FACES) {
 
       for (let i = 0; i < (await cards.count()); i++) {
         const card = cards.nth(i);
-        await card.locator('.ep-head').click();
         await expect(card).toHaveAttribute('data-open', 'true');
         await card.locator('.skip').click();
         await expect(card).toHaveAttribute('data-skipped', 'true');

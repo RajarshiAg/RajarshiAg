@@ -217,5 +217,25 @@ describe('Reel', () => {
       expect(cards().filter((c) => c.dataset['open'] === 'true')).toHaveLength(EPISODES.length);
       expect(heads().every((h) => h.getAttribute('aria-expanded') === 'true')).toBe(true);
     });
+
+    it('lets a head close its own episode, and only that one', () => {
+      // Otherwise every head reports `aria-expanded="true"` and no press can
+      // change it — an accurate state on an inert control (`/impeccable audit`).
+      setReducedMotion(true);
+      fixture = TestBed.createComponent(Reel);
+      fixture.detectChanges();
+
+      heads()[2].click();
+      fixture.detectChanges();
+
+      expect(cards()[2].dataset['open']).toBe('false');
+      expect(heads()[2].getAttribute('aria-expanded')).toBe('false');
+      expect(cards().filter((c) => c.dataset['open'] === 'true')).toHaveLength(EPISODES.length - 1);
+
+      heads()[2].click();
+      fixture.detectChanges();
+
+      expect(cards()[2].dataset['open']).toBe('true');
+    });
   });
 });

@@ -3,7 +3,7 @@
     [episode]="episode"
     [index]="i"
     [total]="episodes.length"
-    [open]="allOpen() || openIndex() === i"
+    [open]="isOpen(i)"
     [skipped]="skipped().has(i)"
     [last]="last"
     [instant]="instantIndex() === i"
