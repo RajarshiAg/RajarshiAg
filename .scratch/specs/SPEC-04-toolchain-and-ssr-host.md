@@ -14,16 +14,19 @@ Node.js version v22.22.2 detected.
 The Angular CLI requires a minimum Node.js version of v22.22.3 ...
 ```
 
-pnpm already warns (`wanted: {"node":"^22.22.3 || ^24.15.0 || >=26.0.0"}`) because
-a transitive dependency declares it. **The repo itself declares nothing.**
+**Corrected 2026-09-11.** This section was written on a wrong premise. pnpm warns
+(`wanted: {"node":"^22.22.3 || ^24.15.0 || >=26.0.0"}`) because **the repo's own
+`engines` field** already declares it — not a transitive dependency. `.nvmrc`
+already pinned 24.20.0, which satisfies the range. Nothing was missing; the
+machine was on the wrong Node.
 
-Fix:
-- `package.json` → `"engines": { "node": "^22.22.3 || ^24.15.0 || >=26.0.0" }`
-- `.nvmrc` → `22.22.3`
-- One line in `README.md`, next to the existing "always go through pnpm" warning.
+What remained:
+- `@types/node` `^20.17.19` → `^22`, to match the runtime
+- `README.md`, which had no "always go through pnpm" warning to sit next to — it
+  was the stock CLI readme telling the reader to run bare `ng` commands.
 
-The handoff's advice was `nvm install 22` — that is **not sufficient**, it lands
-22.22.2 on some mirrors. Pin the patch.
+Anyone installing the 22 line should note `nvm install 22` can land 22.22.2, one
+patch below the floor.
 
 Also: `@types/node` is `^20.17.19` while the runtime is 22. Bump to `^22` in the
 same commit; it is the same class of drift.

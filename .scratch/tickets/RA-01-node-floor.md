@@ -1,16 +1,23 @@
-# RA-01 — Pin the Node floor
+# RA-01 — Declare the Node floor
 
-**Size** XS · **Spec** `../specs/SPEC-04-toolchain-and-ssr-host.md`
+**Size** XS · **Spec** `../specs/SPEC-04-toolchain-and-ssr-host.md` · **Status** done, premise corrected
 
-`pnpm test` dies before the first test on this machine: Node 22.22.2, Angular CLI
-demands 22.22.3. The repo declares no `engines` and ships no `.nvmrc`, so the
-next person hits the same wall the handoff hit.
+`pnpm test` died before its first test on Node 22.22.2; Angular 22 requires
+22.22.3, 24.15.0 or 26.
 
-- `package.json` → `"engines": { "node": "^22.22.3 || ^24.15.0 || >=26.0.0" }`
-- `.nvmrc` → `22.22.3`
-- `@types/node` `^20.17.19` → `^22`
-- One README line beside the existing pnpm warning
+**This ticket was written on a wrong premise.** It claimed the repo declared no
+floor and shipped no `.nvmrc`. Both already existed: `engines` carried the correct
+range, and `.nvmrc` pinned 24.20.0. The pnpm "Unsupported engine" warning came
+from the repo's own field, not a transitive dependency. The machine was simply on
+the wrong Node.
 
-The handoff said `nvm install 22`. Not enough — that can land 22.22.2. Pin the patch.
+What actually needed doing, and was done:
 
-**Done when:** a clean clone on a correct Node runs `pnpm test` and `pnpm build` with no engine warning.
+- `@types/node` `^20.17.19` → `^22`, to match the runtime
+- The README, which was the stock CLI one and told the reader to run bare
+  `ng serve` / `ng build` / `ng test` — the exact failure mode the handoff warns
+  about, since those skip the hooks that generate `content/profile.generated.ts`.
+  Rewritten around pnpm, the Node floor and where the design contract lives.
+
+`.nvmrc` is left at 24.20.0. It satisfies the range, and pinning down to the bare
+minimum would have been a downgrade of someone's deliberate choice.
