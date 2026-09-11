@@ -1,15 +1,22 @@
-/* BRIEF.md §6: a section heading is a rule with a label. It never owns a screen. */
+/* BRIEF.md §6: a section heading is a rule with a label. It never owns a screen.
+   W13: Sticky pin reveal (Obermann style) creates continuous architectural seam transitions. */
 :host {
   display: flex;
-  gap: 14px;
+  gap: var(--s-2);
   align-items: center;
-  padding: 74px 0 26px;
+  padding: var(--s-3) 0;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--ground) 85%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .bar {
   height: 1px;
   flex: 1;
-  background: var(--hair);
+  background: linear-gradient(90deg, var(--accent) 0%, var(--hair) 20%, var(--hair) 100%);
 }
 
 @media (max-width: 560px) {

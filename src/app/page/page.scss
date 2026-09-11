@@ -436,3 +436,41 @@ h1, h2, h3, h4 {
     gap: 8px;
   }
 }
+
+/* W13: Cross-Seam Scroll-Driven Transitions (Geometry-only transforms preserve full WCAG contrast) */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .tenet,
+    .timeline-item,
+    .contact-list li {
+      animation: seamItemEnter linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 25%;
+    }
+
+    @keyframes seamItemEnter {
+      from {
+        transform: translateY(16px);
+      }
+      to {
+        transform: translateY(0);
+      }
+    }
+
+    .impact-grid {
+      animation: seamImpactEnter linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 30%;
+    }
+
+    @keyframes seamImpactEnter {
+      from {
+        transform: scale(0.97) translateY(20px);
+      }
+      to {
+        transform: scale(1) translateY(0);
+      }
+    }
+  }
+}
+
