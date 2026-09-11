@@ -1,8 +1,9 @@
 # Board — portfolio reel, post-handoff
 
-**Status 2026-09-11.** Done: RA-01, RA-02, RA-03, RA-04, RA-06, RA-07, RA-09,
-and RA-05 bar its screen-reader check, and RA-08's content half. Remaining work
-is blocked on the owner or on impeccable — see `../REVIEW.md` and
+**Status 2026-09-11.** Done: RA-01, RA-02, RA-03, RA-04, RA-06, RA-07, **RA-08**,
+RA-09, and RA-05 bar its screen-reader check. `/impeccable layout` answered §03
+on 2026-09-11 and the band is built, so RA-08 is closed both halves. Remaining
+work is blocked on the owner or on impeccable — see `../REVIEW.md` and
 `../EVIDENCE-a11y.md`.
 
 Branch `claude/nice-fermi-rthx7i`. Specs in `../specs/`. Evidence in `../VERIFICATION-REPORT.md`.
@@ -16,7 +17,7 @@ Branch `claude/nice-fermi-rthx7i`. Specs in `../specs/`. Evidence in `../VERIFIC
 | **RA-05** | Manual a11y matrix + evidence file | SPEC-03 | M | RA-01 | release |
 | **RA-06** | Scroll-driven episode auto-open | SPEC-01 | **L** | `/impeccable animate` on reduced-motion | RA-04, RA-05 |
 | **RA-07** | Record the design-drift verdicts | — | XS | — | — |
-| **RA-08** | §03 About — Samsung + AI SDLC | SPEC-02 | M | `/impeccable layout` | RA-04, RA-05 |
+| **RA-08** | §03 About — Samsung + AI SDLC | SPEC-02 | M | ~~`/impeccable layout`~~ **done** | RA-04, RA-05 |
 | **RA-09** | Episode 06 metrics — honest empty state | — | S | owner figures | — |
 | **RA-10** | Deploy-blocker register | — | S | owner | **deploy** |
 | **RA-11** | Impeccable finish chain | — | M | RA-04…RA-09 | **deploy** |

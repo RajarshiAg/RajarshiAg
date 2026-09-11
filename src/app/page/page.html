@@ -9,11 +9,15 @@
 
     <h1>
       @for (word of nameLines; track word) {
-        <span class="line"><span>{{ word }}</span></span>
+        <span class="line"
+          ><span>{{ word }}</span></span
+        >
       }
     </h1>
 
-    <p class="role"><span>{{ profile.identity.headline }}</span></p>
+    <p class="role">
+      <span>{{ profile.identity.headline }}</span>
+    </p>
     <p class="subhead">{{ profile.identity.subhead }}</p>
 
     <div class="figs hero-figures">
@@ -33,7 +37,11 @@
           <h3>{{ belief.claim }}</h3>
           <p class="ev">
             @for (part of belief.evidence; track $index) {
-              @if (part.strong) { <b>{{ part.t }}</b> } @else { {{ part.t }} }
+              @if (part.strong) {
+                <b>{{ part.t }}</b>
+              } @else {
+                <span>{{ part.t }}</span>
+              }
             }
           </p>
         </article>
@@ -69,29 +77,66 @@
       </div>
       <div class="prose">
         <p>
-          {{ profile.identity.name }} builds AI systems at ION Group and owns the shared
-          platform they run on. Based in {{ profile.identity.location }}
-          @if (profile.identity.pronouns) { ({{ profile.identity.pronouns }}) }.
+          {{ profile.identity.name }}
+          @if (profile.identity.pronouns) {
+            ({{ profile.identity.pronouns }})
+          }
+          builds AI systems at ION Group and owns the shared platform they run on. Based in
+          {{ profile.identity.location }}.
         </p>
         <p>
-          <b>IIT Kharagpur</b> — Executive Post-Graduate Programme, Generative AI and
-          Agentic AI. May 2026 – February 2027, in progress, alongside full-time work.
+          <b>IIT Kharagpur</b> — Executive Post-Graduate Programme, Generative AI and Agentic AI.
+          May 2026 – February 2027, in progress, alongside full-time work.
         </p>
         <p>
-          <b>SRM Institute of Science and Technology</b>, Chennai — B.Tech, Computer
-          Science Engineering, Big Data Analytics. October 2020 – April 2024. Academic
-          Scholar 2020–21; Best Student Award, 2020–2024 batch.
+          <b>SRM Institute of Science and Technology</b>, Chennai — B.Tech, Computer Science
+          Engineering, Big Data Analytics. October 2020 – April 2024. Academic Scholar 2020–21; Best
+          Student Award, 2020–2024 batch.
         </p>
-        <p class="colophon">
-          Colophon: the auctions data microservice — the .NET/C# database access layer and
-          its Swagger surface — is not his. He contributed roughly 20% of it, and it does
-          not get an episode.
-        </p>
-        <a class="cta" [href]="profile.cv" target="_blank" rel="noopener">
-          Download CV (PDF)
-        </a>
+        <a class="cta" [href]="profile.cv" target="_blank" rel="noopener"> Download CV (PDF) </a>
       </div>
     </div>
+
+    <!-- The work that is not in the reel. Placement ruled by /impeccable layout
+         2026-09-11: a second band inside §03, at item weight — the AI SDLC
+         label is on the face of its item, never a footnote (PRODUCT.md). -->
+    <h3 class="band-head mono">Further work</h3>
+    <div class="further">
+      @for (entry of about; track entry.id) {
+        <article class="item">
+          <div class="item-head">
+            <span class="mono item-meta">
+              @if (entry.when) {
+                {{ entry.when }} ·
+              }
+              {{ entry.attribution }}
+            </span>
+            <h4 class="item-title">{{ entry.title }}</h4>
+          </div>
+          <div class="item-body">
+            <p>
+              @for (part of entry.body; track $index) {
+                @if (part.strong) {
+                  <b>{{ part.t }}</b>
+                } @else {
+                  <span>{{ part.t }}</span>
+                }
+              }
+            </p>
+            <div class="figs">
+              @for (metric of entry.metrics; track metric.label) {
+                <app-metric-tile [metric]="metric" />
+              }
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+
+    <p class="colophon">
+      Colophon: the auctions data microservice — the .NET/C# database access layer and its Swagger
+      surface — is not his. He contributed roughly 20% of it, and it does not get an episode.
+    </p>
   </section>
 
   <!-- 04 — Contact -->

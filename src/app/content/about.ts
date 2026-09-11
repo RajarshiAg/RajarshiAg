@@ -5,10 +5,33 @@ import type { AboutEntry } from './types';
  *
  * Placement inside §03 is NOT decided here: BRIEF.md §3 defines the section as
  * portrait, education, resume link and location, and these two widen it. Where
- * they sit is `/impeccable layout`'s call. `about.spec.ts` holds the two
- * constraints PRODUCT.md states outright.
+ * they sit was `/impeccable layout`'s call, answered 2026-09-11: a second band
+ * inside §03, below the portrait. The order here is chronological, matching
+ * §01's reel; the template renders this order and never sorts. `about.spec.ts`
+ * holds the two constraints PRODUCT.md states outright.
  */
 export const ABOUT: readonly AboutEntry[] = [
+  {
+    id: 'samsung-prism',
+    title: 'Samsung R&D Institute India — PRISM Research Intern',
+    when: 'November 2022 – October 2023',
+    attribution: 'Research internship',
+    body: [
+      { t: 'Sequence-to-sequence models and NLP dataset creation: phoneme work for ' },
+      { t: 'English-to-Indian-language translation', strong: true },
+      { t: ', and Indian-language speech-to-text. Built a dataset from scratch, and led four ' },
+      { t: 'peers on the internship programme', strong: true },
+      { t: '.' },
+    ],
+    metrics: [
+      {
+        label: 'Model accuracy',
+        before: '80%',
+        after: '98.6%',
+        condition: 'On the dataset built from scratch for the task.',
+      },
+    ],
+  },
   {
     id: 'ai-sdlc',
     title: 'An AI software development workflow',
@@ -32,27 +55,6 @@ export const ABOUT: readonly AboutEntry[] = [
         after: 'up to 60%',
         suffix: ' lower',
         condition: 'Measured; up to.',
-      },
-    ],
-  },
-  {
-    id: 'samsung-prism',
-    title: 'Samsung R&D Institute India — PRISM Research Intern',
-    when: 'November 2022 – October 2023',
-    attribution: 'Research internship',
-    body: [
-      { t: 'Sequence-to-sequence models and NLP dataset creation: phoneme work for ' },
-      { t: 'English-to-Indian-language translation', strong: true },
-      { t: ', and Indian-language speech-to-text. Built a dataset from scratch, and led four ' },
-      { t: 'peers on the internship programme', strong: true },
-      { t: '.' },
-    ],
-    metrics: [
-      {
-        label: 'Model accuracy',
-        before: '80%',
-        after: '98.6%',
-        condition: 'On the dataset built from scratch for the task.',
       },
     ],
   },

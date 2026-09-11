@@ -9,7 +9,7 @@
 | Half | Owner | State |
 |---|---|---|
 | **Content** — the words, and the labels that must survive | this spec | Ready to write |
-| **Layout** — where in §03 they sit, and what §03 becomes | `/impeccable layout` | **Blocked. Do not invent.** |
+| **Layout** — where in §03 they sit, and what §03 becomes | `/impeccable layout` | **Answered 2026-09-11.** Second band inside §03, below the portrait, chronological. |
 
 `BRIEF.md` §3 defines §03 as four things: *Portrait, education, resume link,
 location*, plus the `.NET` colophon from §65. Adding two career items widens
@@ -73,9 +73,31 @@ with correctness pushed into the first iteration rather than into days of debugg
 
 ## Acceptance
 
-- [ ] Both items read from a typed content file, not template literals
-- [ ] Samsung copy contains no report-management framing
-- [ ] AI SDLC label "personal project, not ION work" is on the item, at item weight
-- [ ] The unmeasured colleague claim appears as no figure anywhere
-- [ ] Dates, not durations
-- [ ] Layout applied only after `/impeccable layout` answers
+- [x] Both items read from a typed content file, not template literals
+- [x] Samsung copy contains no report-management framing
+- [x] AI SDLC label "personal project, not ION work" is on the item, at item weight
+- [x] The unmeasured colleague claim appears as no figure anywhere
+- [x] Dates, not durations
+- [x] Layout applied only after `/impeccable layout` answers
+
+## Layout ruling — `/impeccable layout`, 2026-09-11
+
+§03 gains a **second band inside it**, not a new numbered section: the brief's
+spine is fixed and these two items are About's own hinterland, not a sixth
+section. The band sits below the identity band and above the colophon, under a
+`Further work` head at mono/eyebrow weight.
+
+It reuses §00's `.tenet` row idiom — same hairline rhythm, same title clamp,
+same two-column split collapsing at 720px — so the items read as *items*, not as
+a prose aside. No new component: the existing `app-metric-tile` and the global
+`.figs` auto-fit grid already satisfy BRIEF §5's "never one tile alone in a row"
+(a single tile fills its row at `minmax(168px, 1fr)`; measured at 515px wide).
+
+Order is chronological, matching §01's reel. The template renders `ABOUT`'s
+order and never sorts; the order lives in the content file.
+
+The `Personal project — not ION work` label renders in the item's own meta line,
+beside the date slot — on the face of the item, at item weight, as the spec
+requires. The Samsung item's meta reads `Research internship`, so the framing
+is carried by the layout and not only by the prose.
+

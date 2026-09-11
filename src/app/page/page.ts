@@ -7,6 +7,7 @@ import { Hud } from '../ui/hud';
 import { Cursor } from '../motion/cursor';
 import { initSmoothScroll } from '../motion/smooth-scroll';
 import { ScrollPort } from '../motion/scroll-port';
+import { ABOUT } from '../content/about';
 import { BELIEFS } from '../content/beliefs';
 import { HERO_FIGURES, IMPACT } from '../content/impact';
 import { PROFILE } from '../content/profile.generated';
@@ -20,6 +21,7 @@ import { PROFILE } from '../content/profile.generated';
 export class Page {
   readonly profile = PROFILE;
   readonly beliefs = BELIEFS;
+  readonly about = ABOUT;
   readonly heroFigures = HERO_FIGURES;
   readonly impact = IMPACT;
 

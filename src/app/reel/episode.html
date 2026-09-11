@@ -19,7 +19,8 @@
       <div class="ep-gutter" aria-hidden="true"></div>
       <div>
         <p class="lede">
-          {{ episode().lede.head }}<em>{{ episode().lede.em }}</em>{{ episode().lede.tail }}
+          {{ episode().lede.head }}<em>{{ episode().lede.em }}</em
+          >{{ episode().lede.tail }}
         </p>
 
         <div class="beats">
@@ -31,7 +32,7 @@
                   @if (part.strong) {
                     <b>{{ part.t }}</b>
                   } @else {
-                    {{ part.t }}
+                    <span>{{ part.t }}</span>
                   }
                 }
               </p>
