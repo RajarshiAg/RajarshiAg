@@ -1,5 +1,15 @@
 <a class="skip-link" href="#reel">Skip to the work</a>
 
+<button
+  type="button"
+  class="theme fixed-theme"
+  (click)="cycleTheme()"
+  [attr.aria-label]="'Theme mode: ' + themeLabel() + '. Click to cycle theme.'"
+>
+  <span class="theme-dot" aria-hidden="true"></span>
+  <span class="theme-label">Theme &middot; {{ themeLabel() }}</span>
+</button>
+
 <app-cursor />
 
 <main class="wrap">
@@ -168,6 +178,9 @@
   </section>
 </main>
 
-<footer class="wrap">
-  <app-hud [episodeMark]="episodeMark()" />
+<footer class="hud-footer" role="contentinfo">
+  <div class="wrap hud-wrap">
+    <app-hud />
+  </div>
 </footer>
+

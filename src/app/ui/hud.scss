@@ -1,13 +1,24 @@
 :host {
+  display: block;
+  width: 100%;
+}
+
+.hud-content {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 30px;
+  justify-content: space-between;
+  gap: 8px 24px;
   align-items: center;
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: var(--t-mono);
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--fg-dim);
+}
+
+.hud-item {
+  display: inline-flex;
+  align-items: center;
 }
 
 .dot {
@@ -15,22 +26,6 @@
   height: 6px;
   background: var(--accent);
   display: inline-block;
-  margin-right: 7px;
+  margin-right: 8px;
   vertical-align: middle;
-}
-
-.theme {
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  color: var(--fg);
-  background: none;
-  border: 1px solid var(--edge);
-  padding: 6px 10px;
-  cursor: pointer;
-}
-
-.theme:hover {
-  border-color: var(--accent);
-  color: var(--accent);
 }

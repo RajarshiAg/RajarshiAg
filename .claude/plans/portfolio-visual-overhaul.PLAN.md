@@ -37,7 +37,16 @@ Browser work needs `A11Y_CHROMIUM=$HOME/.cache/ms-playwright/chromium-1217/chrom
 
 ## Non-negotiables — unchanged by this review
 
-These survive every item below. A visual change that breaks one is not done.
+**Rule zero — the owner has the final say.** *"My feedback is the final say …
+there is no ban and no nothing except one rule that you have to build what I want
+you to."* Nothing written in `BRIEF.md`, `DIRECTION.md` or this file outranks a
+direct instruction from him. Those documents are a record of his earlier
+decisions, not a constraint on his later ones: when they disagree with him, they
+are what changes. Do not ask permission to follow an instruction he has already
+given, and do not re-litigate a decision by quoting a document back at him.
+
+The rest survive because they are about truth and reach, not taste. A visual
+change that breaks one is not done.
 
 1. **WCAG 2.2 AA and a clean AXE pass on all four theme faces.** `pnpm a11y`
    stays at zero violations, no baseline file, no allowlist. Every new colour,
@@ -46,7 +55,13 @@ These survive every item below. A visual change that breaks one is not done.
    number traces to `PRODUCT.md`. Where it records none, the field stays `null`.
 3. **The portrait placeholder must not deploy.** The reference image is a
    photograph of a stranger and is referenced nowhere in the app. Keep it that way.
-4. **No WebGL** (BRIEF §4). The background work below is CSS/SVG only.
+4. **Placeholders, always — never a gap and never an invention.** Content that
+   does not exist yet gets a visible, correctly-structured placeholder in the
+   final layout: the real slot, the real spacing, the real type, marked as
+   pending. This is the owner's standing instruction and it has been missed more
+   than once. It is not in tension with rule 2 — *inventing* a figure or a date
+   is forbidden; *leaving a shaped, labelled hole* is required. A field rendering
+   as nothing, or an item silently missing a line its siblings have, is a defect.
 5. **Motion is fully defeated by `prefers-reduced-motion`**, and native scrolling
    and keyboard focus are never broken.
 6. **Lenis owns the scroll position.** Everything that moves the page goes
@@ -66,36 +81,39 @@ code — otherwise the build and the brief disagree again.
 |---|---|---|
 | R1 | Sections may fill the viewport. A section heading still never owns a screen *alone* — it shares the viewport with its content. | `BRIEF.md` §4 anti-goal currently bans a `100vh` hero; §6 says nothing but the hero owns a screen. Rewrite both to the sharper rule: **no element may own a viewport by itself; a section may fill one when its content is in it.** |
 | R2 | The scroll HUD is **fixed** to the viewport, not parked at the page end. The **theme toggle moves to the top-right**, also fixed. | `BRIEF.md` §6 "Footer HUD … lives in the footer *only*" and "Footer controls — theme". The no-duplication rule still holds: the **section indicator** appears on exactly one surface (the HUD). The theme toggle is not an indicator and may sit in the corner. |
-| R3 | Drop the "not ION work" half of the AI SDLC label. "Personal project" alone carries it. | `PRODUCT.md:129` says the label "must be labelled as such wherever it appears", and `about.spec.ts:14` asserts it. **Owner must edit `PRODUCT.md` himself** — an agent may not weaken a content constraint. Until he does, leave the label alone. |
+| R3 | Drop the "not ION work" half of the AI SDLC label. "Personal project" alone carries it. | `PRODUCT.md:129` and `about.spec.ts:14` both enforce the longer label. The owner has ruled, so **update both to match his ruling** and attribute the change to it in the commit. `PRODUCT.md` records his decisions; this is one. |
 | R4 | Headline figures leave the hero; §02 Impact carries the numbers instead. | `BRIEF.md` §3 promises "two or three headline figures so a 40-second reader gets the numbers without scrolling". See **Q1** — this one needs a decision before it is built. |
 | R5 | "Skip to the numbers" goes away; an open episode shows its numbers. | `BRIEF.md` §5 "Reel states: collapsed, open, open-with-numbers-revealed" and §6 "Each open episode offers Skip to the numbers". Reduce to two states. |
 | R6 | The footer reads **SECTION nn · Name**, not `REEL nn / 07`. | `BRIEF.md` §6 "Scroll position, current episode, coordinates, theme state". |
 | R7 | HUD coordinates are **cursor X/Y**, not Delhi's latitude and longitude. | `DIRECTION.md` already records the owner's like as "Juba's `SCRL` / `CRSR` footer coordinates" — CRSR is the cursor. The build misread it. No contract change; this is a straight defect. |
 | R8 | The colophon leaves §03 and belongs with the work, in §01. | `BRIEF.md` §3 places it "in a colophon line under 03". |
+| R9 | **No WebGL, and no bans either.** Build the effects with the lightest thing that does the job — CSS 3D and scroll-driven animation first. Reach for something heavier only when the lighter thing demonstrably cannot do it, and then just do it: this is an engineering order, not a prohibition, and it needs no further permission. | `BRIEF.md` §4's WebGL anti-goal is superseded by this wording. Delete the ban, record the order. |
+| R10 | **Every missing piece of content ships as a structured placeholder**, in the real layout, at the real weight. | New standing rule — non-negotiable 4. |
 
 ---
 
 ## Open questions — answer before building the item that depends on them
 
-- **Q1 — do the hero figures go entirely?** The owner said *"maybe … remove the
-  numbers from the very top part"* and proposed §02 Impact carry
-  `31 → 3.1 min`, the triage LLMs, and spend governance instead. Removing them
-  costs the recruiter the numbers in the first 40 seconds, which is the one job
-  `BRIEF.md` §1 gives that reader. **Recommendation: keep exactly one figure in
-  the hero** (`31 → 3.1 min per item`, the strongest and most legible), move the
-  rest into a properly built §02. Needs a yes/no.
+**None of these block the work.** Build the owner's stated preference, show him
+the result, and change it if he says so. Do not stop and ask.
+
+- **Q1 — the hero figures.** He said *"maybe … remove the numbers from the very
+  top part"*, with §02 Impact carrying `31 → 3.1 min`, the triage models and
+  spend governance instead. **Build it that way.** Worth one sentence when you
+  show him, not a blocking question: the recruiter in `BRIEF.md` §1 gets the
+  numbers in 40 seconds today, and loses that. Keeping a single figure in the
+  hero is the cheap hedge if he wants it back.
 - **Q2 — justified text.** The owner asked for justified body copy. Justification
   without hyphenation opens rivers of whitespace, and WCAG 1.4.8 advises against
   it. **Recommendation: `hyphens: auto` + `text-wrap: pretty` + a tighter measure
   (~62ch) and keep ragged-right**, which reads as "composed" without the rivers.
-  If the owner still wants justify after seeing it, `text-align: justify;
-  hyphens: auto` is a one-line change. Needs a look, not a debate.
-- **Q3 — the reference site URLs are not in this repo.** `DIRECTION.md` has the
-  extracted research (palettes, type scales, motion stacks, the owner's likes and
-  dislikes) but not the links. The six are named: **Parallel Universe, Mauricio
-  Juba, Rishabh Upadhyay, Enzo Casalini, Obermann, Majd.** Ask the owner to
-  re-paste the URLs before the background work (**W10**) — that item is the one
-  that most needs to see the real thing.
+  Ship the hyphenated version, show him both if it is quick; `text-align:
+  justify; hyphens: auto` is a one-line change either way.
+- **Q3 — resolved.** The owner supplied the reference URLs; they are in
+  **Reference sites** below, with what he wants taken from them. `W11` is
+  unblocked, and three new items (`W12`–`W14`) come out of it.
+- **Q5 — withdrawn; it should never have been asked.** The owner had already
+  answered it by asking for the effects. His ruling is **R9**.
 - **Q4 — how much content is coming?** The owner says there is "way too little
   content" and more is coming in the content pass. Sections are being sized to
   fill a viewport; if episode bodies grow substantially, some of that sizing
@@ -317,6 +335,35 @@ format across the website. The personal project doesn't even have a date … it
 doesn't really need a Not ION Work … There is also this colophon. What the heck
 is that?"*
 
+**The point of this item, stated correctly.** An earlier draft of this plan read
+his complaint as "the personal project has no date". That was wrong, and he said
+so: *"my feedback was not about not having a date … It was about lack of
+structure and consistency. Any resume and portfolio website needs some level of
+consistency which is missing in how you have placed the content."*
+
+So the defect is **one format for dated items, applied everywhere** — and it is
+currently four different formats on one page:
+
+| Where | Today |
+|---|---|
+| Reel episode head | date in a 104px mono gutter, left of the title; role line beneath |
+| Further-work item | date and attribution on one mono line *above* the title |
+| Education | run-on prose inside a `<p>`, dates mid-sentence |
+| Hero credential line | mono eyebrow, no date at all |
+
+Pick one and impose it. The reel's head is the strongest candidate — it is the
+most-seen and the best-built. Every dated thing on the site (episodes,
+further-work items, both degrees) should then read as the same kind of object:
+same slot order, same type roles, same rhythm. That, not the missing date, is
+what he is reacting to.
+
+**Placeholders, per non-negotiable 4:** where a slot has no content yet — the AI
+SDLC date (`about.ts:39`, `when: null`, genuinely absent from `PRODUCT.md`) — it
+renders as a **visible, styled placeholder in its proper slot**, not as nothing.
+The item keeps the same shape as its siblings. Do not invent the date; do not let
+the absence collapse the layout either. Same rule for the portrait, the meta
+description, and anything else still pending.
+
 **Structural (this pass):**
 - **Education** is currently two `<p>` tags of run-on prose inside `.prose`
   (`page.html`, §03). Rebuild it as a structured list with consistent slots —
@@ -330,11 +377,10 @@ is that?"*
 - **Colophon** moves to §01 (**R8**) — it is a note about the work, and §01 is
   the work. Delete `.colophon` from §03; place it as a closing line in §01 with
   the same mono/dim register.
-- **AI SDLC date** is genuinely absent: `PRODUCT.md` records none, so
-  `about.ts:39` sets `when: null` deliberately. **Owner must supply the date** —
-  an agent may not invent one. **[needs content]**
-- **"Not ION work"** — do not touch until the owner edits `PRODUCT.md` (**R3**);
-  `about.spec.ts:14` enforces it today and is correct to.
+- **AI SDLC date** — placeholder in the date slot until the owner supplies it
+  (see above). Still **[needs content]**, but it must not look like an omission.
+- **"Not ION work"** — drop it per **R3**; update `PRODUCT.md:129` and
+  `about.spec.ts:14` to match the owner's ruling in the same commit.
 
 **Prose strength** is the content pass. **[needs content]**
 
@@ -392,9 +438,153 @@ numbers) far better than a blurred blob would.
 **Do not** put artwork behind the metric tiles or the HUD without re-running
 contrast on all four faces.
 
-**Blocked on Q3** — ask for the reference URLs first. The owner is explicitly
-comparing against those sites' backgrounds, and building this from memory is how
-we end up rebuilding it twice.
+**Unblocked** — the references are below. Open all six before writing any of
+this; the owner is comparing against them directly, and the gap between "abstract
+and minimal" as a phrase and as a rendered thing is where this item will be won
+or lost. See `W14` for the cursor-reactive half, which he wants on the background
+specifically.
+
+---
+
+---
+
+## Reference sites — the owner's own list, with URLs
+
+Supplied by the owner 2026-09-11. These are the six `DIRECTION.md` was extracted
+from, and the standard the redesign is being measured against.
+
+| Site | URL | Already recorded as liked (`DIRECTION.md`) |
+|---|---|---|
+| Parallel Universe | https://paralleluniverse.com.ua/en/ | Colour and typography. Its type scale is the pinned one: a hard two-tier jump, 164px display then 64/40/32/24, functional sizes 20 and below, nothing in the middle. Brackets its work numbers `[01]`–`[07]`. Runs the full GSAP + ScrollTrigger + SplitText stack. |
+| Mauricio Juba | https://mauriciojuba.com/ | The hero, the theme toggle, the `SCRL` / `CRSR` footer coordinates, and sections 02–05. **`CRSR` is the cursor readout — the origin of R7.** Work cards judged *too cramped*; ours get more air. |
+| Rishabh Upadhyay | https://www.rishabh-upadhyay.com/ | Clean animation. Near-monochrome, and carries **no motion library at all** — the restraint is the technique. |
+| Enzo Casalini | https://www.enzo-casalini.dev/ | The cursor, and **nothing else**. `three.js` + WebGL with a `#F74FA7` scene fog. `DIRECTION.md` rejected copying the implementation: a lerped `translate3d` element reproduces the feel in ~30 lines. |
+| Obermann | https://obermann-webdesign.de/ | The hero motion. SvelteKit + Lenis, no WebGL. Overline, oversized two-line headline with a deliberate break, subline, CTA, scroll cue — the break sets up a per-line reveal. |
+| Majd | https://majd-portfolio.framer.website/ | Minimalism and smoothness. Framer-built, so expect its motion to be expensive to reproduce by hand — match the *feel*, do not chase the implementation. |
+
+### What the owner wants taken from them
+
+In his words: *"you can see that they all have some or other kind of 3d effects.
+The scrolling is not just smooth, it builds an experience of opening and
+revealing section with transitions in which one element from a previous section
+transforms into something else in the next section. Some have an introductory
+loader at the start. Each have some effects in background based on cursor
+position."*
+
+Four cross-cutting techniques, recorded as **his observations of the live sites**
+— the per-site rows above are verified from their stylesheets and bundles, these
+are not, and whoever builds each one should confirm it against the real site
+first:
+
+1. **Depth / 3D.** Present in some form across the set. See `W12` and **Q5**.
+2. **Scroll as a sequence of reveals, with elements carrying across the seam** —
+   a thing in one section becoming a different thing in the next, rather than
+   sections simply stacking. See `W13`. This is the biggest single difference
+   between these sites and ours, and the most valuable thing on this list.
+3. **An introductory loader.** See `W14`.
+4. **Background reacting to cursor position.** See `W15`. Note this is a
+   *different* thing from the cursor follower we already ship, and the two must
+   be designed together or they will fight.
+
+---
+
+### W12 — Depth, without buying a WebGL context
+**Owner:** *"they all have some or other kind of 3d effects."*
+
+**Ruled — build it, no permission needed (R9).** No WebGL. Start with
+`transform: perspective()` plus `translate3d`/`rotate3d` on a small number of
+layers, parallax driven by scroll position, and layered hairlines and grain
+moving at different rates. All composited; nothing that triggers layout or paint.
+
+If CSS 3D genuinely cannot produce an effect the owner wants, escalate to the
+lightest thing that can and build it — say what you reached for and why, but do
+not stop to ask.
+
+CSS 3D transforms and scroll-linked parallax carry most of what reads as "3D" on
+a portfolio at a fraction of the cost, and they degrade to a flat page under
+`prefers-reduced-motion` with a media query rather than a second code path.
+
+**Hard limits:** never move text far enough to hurt legibility mid-scroll; never
+parallax anything a reader is trying to read; keep the compositor at 60fps on a
+laptop — the site's entire claim is smoothness, and a janky 3D effect disproves
+it more loudly than a flat page ever could.
+
+---
+
+### W13 — Scroll transitions that carry an element across the seam
+**Owner:** *"it builds an experience of opening and revealing section with
+transitions in which one element from a previous section transforms into
+something else in the next section."*
+
+This is the item with the most upside and the most ways to go wrong. It is also
+where the current build is weakest: our sections simply stack, and the only
+scroll-linked motion is a hairline drawing in.
+
+**Approach, cheapest rung first:**
+- **CSS scroll-driven animations** (`animation-timeline: view()` /
+  `scroll()`) are native, run off the main thread, need no library, and are
+  exactly this feature. They are the first thing to try.
+- **`view-transition-name`** for an element that genuinely persists across a
+  seam, if a same-document view transition fits the moment.
+- Only if both fail, reach for a library — and note Rishabh's site achieves what
+  the owner calls "clean animation" with *no* motion library at all.
+
+**Candidate seams**, in rough order of how naturally the content supports it:
+the hero's headline figure becoming §02's; an episode's number becoming the next
+section's rule label; the section rule itself extending into the next section's
+divider. **[needs content]** for which seam actually earns it — pick one or two
+and make them excellent rather than animating every boundary.
+
+**Constraints:** everything must be present at rest (`BRIEF.md` §6 — no element
+sits at `opacity: 0` waiting for an observer, so first paint, a shared preview
+and a reduced-motion visitor all see a complete page); it must survive Lenis
+owning the scroll; and it must not re-enter the focus-observer feedback loop
+described in `W6`.
+
+---
+
+### W14 — An introductory loader
+**Owner:** *"Some have an introductory loader at the start."*
+
+**Worth saying plainly before this gets built:** this site is prerendered and
+already paints fast. A loader that delays real content is a cost paid by every
+visitor, and the recruiter in `BRIEF.md` §1 — scanning many tabs, 40 seconds —
+is exactly who pays it. It earns its place only if it *is* the first beat of the
+design rather than a spinner in front of it.
+
+**If it is built:**
+- It must never gate content that has already rendered. Prerendered HTML is in
+  the document; a loader that hides it is removing a working page.
+- Show it once per session at most (`sessionStorage`), never on every navigation.
+- Skipped entirely under `prefers-reduced-motion`.
+- It must not steal or trap focus, must not be announced as a live region
+  repeatedly, and the skip-link must still be the first tab stop after it.
+- Hard ceiling on duration — if assets are slow, it ends anyway.
+
+**Recommendation:** build it last, after `W13`, and only if the page still feels
+like it starts too abruptly once the scroll sequence exists. It may well not.
+
+---
+
+### W15 — Background reacts to cursor position
+**Owner:** *"Each have some effects in background based on cursor position."*
+
+**The ring we already ship is fine and stays** — the owner said so explicitly:
+*"I am fine with cursor ring but what I actually asked for the background
+effects."* This item is not about the ring. It is the **background** responding
+to the pointer: a gradient origin, a parallax offset, a light source, a field
+that deforms near the cursor. Building a nicer ring does not satisfy this item.
+
+Build it on `W11`'s background layer, not as a second system. Reuse the existing
+pointer plumbing rather than adding a second `pointermove` listener: one
+throttled source of cursor position should feed the follower, the HUD's `CRSR`
+readout (`W4`) and this. Three listeners for one pointer is how a smooth site
+stops being smooth.
+
+**Constraints:** `(pointer: fine)` only — nothing here may be required on touch;
+inert under `prefers-reduced-motion`; `transform`/`opacity` only, driven from a
+single `requestAnimationFrame` loop; and it must never change the contrast of
+anything readable, on any of the four theme faces.
 
 ---
 
@@ -409,7 +599,9 @@ requires) and one push. Do not let a batch grow past what a reviewer can hold.
 | 2 | W4 | Self-contained chrome: HUD, theme toggle, section tracking, cursor readout. |
 | 3 | W5, W6 | Both are the reel's scroll behaviour; W6 likely fixes the bug W5 would otherwise have to work around. |
 | 4 | W7, W8, W9, W10 | Section-by-section layout, sharing the W2 tokens. |
-| 5 | W11 | Last, deliberately — artwork over a layout that is still moving is wasted work. |
+| 5 | W11, W12, W15 | The background layer, its depth, and its cursor reactivity are one surface — build them together or they will fight. Last, deliberately: artwork over a layout that is still moving is wasted work. |
+| 6 | W13 | The scroll seams, once the sections they join are final. |
+| 7 | W14 | The loader, only if the page still starts too abruptly after batch 6. |
 
 After the last batch, re-run the finish chain the repo already uses:
 `impeccable detect --json` → `/impeccable audit` → one bounded `/impeccable

@@ -7,6 +7,8 @@ import { Hud } from '../ui/hud';
 import { Cursor } from '../motion/cursor';
 import { initSmoothScroll } from '../motion/smooth-scroll';
 import { ScrollPort } from '../motion/scroll-port';
+import { ThemeService } from '../theme/theme';
+import { SectionTracker } from '../motion/section-tracker';
 import { ABOUT } from '../content/about';
 import { BELIEFS } from '../content/beliefs';
 import { HERO_FIGURES, IMPACT } from '../content/impact';
@@ -30,12 +32,50 @@ export class Page {
   private readonly reel = viewChild.required(Reel);
   readonly episodeMark = computed(() => this.reel().mark());
 
+  private readonly theme = inject(ThemeService);
+  readonly themeLabel = this.theme.label;
+
   constructor() {
     const destroyRef = inject(DestroyRef);
     inject(Title).setTitle(`${PROFILE.identity.name} — ${PROFILE.identity.headline}`);
     inject(Meta).updateTag({ name: 'description', content: PROFILE.meta.description });
 
     const scroll = inject(ScrollPort);
-    afterNextRender(() => initSmoothScroll(destroyRef, scroll));
+    const sectionTracker = inject(SectionTracker);
+
+    afterNextRender(() => {
+      initSmoothScroll(destroyRef, scroll);
+
+      const sections = [
+        { el: document.querySelector('.hero') as HTMLElement, number: '00', name: 'Intro' },
+        {
+          el: document.querySelector('#s-how')?.closest('section') as HTMLElement,
+          number: '00',
+          name: 'How I work',
+        },
+        { el: document.querySelector('#reel') as HTMLElement, number: '01', name: 'What I did' },
+        {
+          el: document.querySelector('#s-impact')?.closest('section') as HTMLElement,
+          number: '02',
+          name: 'The impact',
+        },
+        {
+          el: document.querySelector('#s-about')?.closest('section') as HTMLElement,
+          number: '03',
+          name: 'About',
+        },
+        {
+          el: document.querySelector('#s-contact')?.closest('section') as HTMLElement,
+          number: '04',
+          name: 'Contact',
+        },
+      ].filter((s): s is { el: HTMLElement; number: string; name: string } => !!s.el);
+
+      sectionTracker.watch(sections, destroyRef);
+    });
+  }
+
+  cycleTheme(): void {
+    this.theme.next();
   }
 }
