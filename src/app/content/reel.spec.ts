@@ -1,8 +1,14 @@
 import { EPISODES } from './reel';
 import { HERO_FIGURES, IMPACT } from './impact';
+import { ABOUT } from './about';
 import type { Metric } from './types';
 
-const ALL: Metric[] = [...EPISODES.flatMap((e) => e.metrics), ...HERO_FIGURES, ...IMPACT];
+const ALL: Metric[] = [
+  ...EPISODES.flatMap((e) => e.metrics),
+  ...ABOUT.flatMap((e) => e.metrics),
+  ...HERO_FIGURES,
+  ...IMPACT,
+];
 
 describe('published figures', () => {
   it('every figure states its condition', () => {

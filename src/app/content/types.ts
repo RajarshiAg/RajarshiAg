@@ -47,6 +47,24 @@ export interface Episode {
   metrics: Metric[];
 }
 
+/**
+ * A piece of work in §03 that is not an episode.
+ *
+ * `attribution` is NOT optional. PRODUCT.md requires the AI SDLC workflow to be
+ * labelled a personal project "wherever it appears", and the cost of getting
+ * that wrong is that a reader credits ION with it. Making the field mandatory
+ * means no entry can be published without someone deciding whose work it was.
+ */
+export interface AboutEntry {
+  id: string;
+  title: string;
+  /** Dates, never durations — PRODUCT.md, so the page cannot go stale. */
+  when: string;
+  attribution: string;
+  body: Span[];
+  metrics: Metric[];
+}
+
 export interface Belief {
   claim: string;
   evidence: Span[];
