@@ -3,7 +3,10 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "types": ["node"]
+    "types": ["node"],
+    // Type-check only. Without this, `pnpm typecheck` emits a .js beside every
+    // .ts in src/ — 35 of them were committed before anyone noticed.
+    "noEmit": true
   },
   "include": ["src/**/*.ts"],
   "exclude": ["src/**/*.spec.ts"]

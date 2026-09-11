@@ -50,3 +50,7 @@ Thumbs.db
 /src/app/content/profile.generated.ts
 test-results/
 playwright-report/
+
+# tsc -b type-check emit (tsconfig.*.json set noEmit; belt and braces)
+src/**/*.js
+*.tsbuildinfo
