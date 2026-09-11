@@ -1,0 +1,1 @@
+{"root":["./a11y/axe.spec.ts","./a11y/conformance.spec.ts","./a11y/playwright.config.ts","./a11y/theme.ts"],"version":"6.0.3"}

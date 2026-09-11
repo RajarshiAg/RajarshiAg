@@ -11,7 +11,8 @@
     "prebuild": "node scripts/build-profile.mjs",
     "pretest": "node scripts/build-profile.mjs",
     "prestart": "node scripts/build-profile.mjs",
-    "a11y": "pnpm build && playwright test --config a11y/playwright.config.ts"
+    "a11y": "pnpm build && playwright test --config a11y/playwright.config.ts",
+    "typecheck": "tsc -b tsconfig.app.json tsconfig.spec.json tsconfig.a11y.json"
   },
   "private": true,
   "packageManager": "pnpm@10.33.0",

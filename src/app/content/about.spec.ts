@@ -39,9 +39,13 @@ describe('§03 further work', () => {
 
   it('frames Samsung as research, not engineering leadership', () => {
     // PRODUCT.md: "the reports were peers on an internship programme."
-    const text = JSON.stringify(entry('samsung-prism'));
-    expect(text).not.toMatch(/direct report|managed|line manage|engineering lead/i);
-    expect(text).toMatch(/peer|intern/i);
+    const samsung = entry('samsung-prism');
+    const body = samsung.body.map((p) => p.t).join('');
+
+    expect(body).not.toMatch(/direct report|managed|line manage|engineering lead/i);
+    // Asserted on the body, not the whole entry: the title contains "Intern"
+    // outright, so matching against it would pass no matter what the copy said.
+    expect(body).toMatch(/peer/i);
   });
 
   it('records dates, not durations, and no date at all where PRODUCT.md gives none', () => {

@@ -135,6 +135,11 @@ a {
   *::after {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
+    /* Without this the hero's staggered lines keep their 90ms and 180ms delays,
+       and `animation-fill-mode: both` holds them at the *start* frame until the
+       delay elapses — a reveal that does not resolve instantly, which is what
+       BRIEF.md §5 asks for. */
+    animation-delay: 0ms !important;
     transition: none !important;
     scroll-behavior: auto !important;
   }

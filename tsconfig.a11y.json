@@ -1,0 +1,13 @@
+/* The accessibility suite runs in Node against a real browser, not in the
+   Angular app or the Vitest environment — so it needs its own project. Without
+   one it sat outside every tsconfig and was never type-checked at all. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "noEmit": true
+  },
+  "include": ["a11y/**/*.ts"]
+}

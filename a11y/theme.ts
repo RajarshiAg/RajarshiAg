@@ -20,10 +20,10 @@ const KEY = 'theme-mode';
 export async function wearFace(page: Page, face: Face): Promise<void> {
   await page.emulateMedia({ colorScheme: face.system });
   await page.addInitScript(
-    ([key, stored]) => {
-      if (stored === null) localStorage.removeItem(key as string);
-      else localStorage.setItem(key as string, stored as string);
+    ({ key, stored }: { key: string; stored: string | null }) => {
+      if (stored === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, stored);
     },
-    [KEY, face.stored] as const,
+    { key: KEY, stored: face.stored },
   );
 }

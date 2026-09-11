@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { FACES, wearFace } from './theme';
 
@@ -13,8 +14,7 @@ import { FACES, wearFace } from './theme';
  */
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
-const scan = (page: Parameters<typeof AxeBuilder>[0]['page']) =>
-  new AxeBuilder({ page }).withTags(TAGS).analyze();
+const scan = (page: Page) => new AxeBuilder({ page }).withTags(TAGS).analyze();
 
 for (const face of FACES) {
   test.describe(face.name, () => {

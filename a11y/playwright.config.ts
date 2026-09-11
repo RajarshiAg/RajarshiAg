@@ -25,7 +25,9 @@ export default defineConfig({
     cwd: '..',
     command: 'node dist/RajarshiAg/server/server.mjs',
     url: 'http://localhost:4000/',
-    reuseExistingServer: true,
+    // Locally this keeps the run fast; on CI a leftover server would mean
+    // scanning a build nobody just made.
+    reuseExistingServer: !process.env['CI'],
     timeout: 60_000,
   },
 });
