@@ -87,6 +87,21 @@ date is well-formed. Shape tests do not check provenance.
 | Spec | `EVIDENCE-a11y.md` required by SPEC-03 did not exist | this commit |
 | Spec | Motion 2, the hero reveal, was in the test's name but not its body | `78eacf8` |
 
+## Round 3 — the §03 band, auto-open's feel, and the finish chain
+
+Fixed point: `517b268`. Two sub-agents again, Standards and Spec. Three findings,
+one real.
+
+| Axis | Finding | Outcome |
+|---|---|---|
+| Standards | **HIGH — `next()` collapsed the episode it scrolled to.** Under reduced motion (`allOpen()`), `next` routed through `chooseEpisode`, whose toggle branch *adds* the target to `closed`. | Fixed: `next` now calls `revealEpisode`, which can only open. `chooseEpisode` keeps the press toggle. Regression test in `reel.spec.ts`, mutation-checked (restoring the old call turns it red). |
+| Standards | MEDIUM — `@container (337px <= width <= 505px)` off by 2px; orphan tile said to reproduce at 506–507px. | **Does not reproduce.** Measured in Chromium across 320–560px against the grid's content-box edges: every row fills its width. The probe was itself mutation-checked — narrowing the band to 480px, and deleting the rule, each produce exactly the failures the reviewer predicted. No change. |
+| Spec | `/impeccable animate`'s ruling reached `SPEC-01` but never `BRIEF.md`, so §5's "exactly one episode open at a time" contradicted the build. | Fixed: BRIEF §5 now carries the reduced-motion exception, including that `Next` only reveals. (The finding's other half — that the ruling was self-authored — is wrong: `/impeccable animate` was invoked, and a skill invocation leaves no trace in a diff.) |
+
+The gap that let the defect ship: every `next()` test ran with
+`setReducedMotion(false)`, and the reduced-motion block tested only head presses.
+The two axes never crossed.
+
 ## Open
 
 - **SPEC-03 says "no cursor element in the DOM" under reduced motion.** That was

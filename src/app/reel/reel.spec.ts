@@ -237,5 +237,29 @@ describe('Reel', () => {
 
       expect(cards()[2].dataset['open']).toBe('true');
     });
+
+    it('leaves the episode next scrolls to open, never collapsed', () => {
+      // `next` scrolls the reader to its target, so it may only ever reveal it.
+      // Routed through the head-press toggle it closed the very episode the
+      // reader was being sent to (`/code-review`, Standards).
+      setReducedMotion(true);
+      fixture = TestBed.createComponent(Reel);
+      fixture.detectChanges();
+
+      cards()[1].querySelector<HTMLButtonElement>('.next button')!.click();
+      fixture.detectChanges();
+
+      expect(cards()[2].dataset['open']).toBe('true');
+      expect(heads()[2].getAttribute('aria-expanded')).toBe('true');
+
+      // And it re-opens a target the reader had closed by hand.
+      heads()[2].click();
+      fixture.detectChanges();
+      expect(cards()[2].dataset['open']).toBe('false');
+
+      cards()[1].querySelector<HTMLButtonElement>('.next button')!.click();
+      fixture.detectChanges();
+      expect(cards()[2].dataset['open']).toBe('true');
+    });
   });
 });

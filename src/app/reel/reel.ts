@@ -113,15 +113,29 @@ export class Reel {
     return this.openIndex() === index;
   }
 
-  /** The reader picked this episode: a head press, or the next control. */
+  /** A head press: reveal this episode, or — if it already stands open under
+   *  `allOpen` — close it. Only a press may close; `next` never can. */
   chooseEpisode(index: number): void {
-    // With every episode already open, a press can only mean "close this one" —
-    // and then "open it again". Nothing else moves, so the scroll compensation
-    // below is neither needed nor wanted.
+    // With every episode already open, a press can only mean "close this one".
+    // Nothing else moves, so the scroll compensation below is neither needed
+    // nor wanted.
+    if (this.allOpen() && this.isOpen(index)) {
+      this.closed.update((set) => new Set(set).add(index));
+      return;
+    }
+
+    this.revealEpisode(index);
+  }
+
+  /** Reveal an episode, never close one. Under `allOpen` this is a no-op for an
+   *  episode already open — which is what `next` needs: it scrolls to its
+   *  target, so collapsing that target would strand the reader. */
+  private revealEpisode(index: number): void {
     if (this.allOpen()) {
       this.closed.update((set) => {
+        if (!set.has(index)) return set;
         const next = new Set(set);
-        if (!next.delete(index)) next.add(index);
+        next.delete(index);
         return next;
       });
       return;
@@ -138,7 +152,7 @@ export class Reel {
   next(index: number): void {
     const target = index + 1;
     if (target >= this.episodes.length) return;
-    this.chooseEpisode(target);
+    this.revealEpisode(target);
 
     // Through the port, never straight at the DOM: Lenis owns the scroll
     // position while it runs, and its own `behavior: 'smooth'` would have
