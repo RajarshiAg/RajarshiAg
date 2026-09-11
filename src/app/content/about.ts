@@ -12,7 +12,8 @@ export const ABOUT: readonly AboutEntry[] = [
   {
     id: 'ai-sdlc',
     title: 'An AI software development workflow',
-    when: '2025 – present',
+    // PRODUCT.md records no date for this work. None is invented here.
+    when: null,
     attribution: 'Personal project — not ION work',
     body: [
       { t: 'Designed a workflow that keeps the engineer in the driving seat: ' },
@@ -30,7 +31,7 @@ export const ABOUT: readonly AboutEntry[] = [
         before: null,
         after: 'up to 60%',
         suffix: ' lower',
-        condition: 'Measured, not estimated. "Up to" is the ceiling, not the typical case.',
+        condition: 'Measured; up to.',
       },
     ],
   },

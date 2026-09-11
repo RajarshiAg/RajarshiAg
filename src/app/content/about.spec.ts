@@ -44,11 +44,16 @@ describe('§03 further work', () => {
     expect(text).toMatch(/peer|intern/i);
   });
 
-  it('records dates, not durations, so the page cannot go stale', () => {
+  it('records dates, not durations, and no date at all where PRODUCT.md gives none', () => {
     for (const e of ABOUT) {
+      if (e.when === null) continue;
       expect(e.when).toMatch(/\d{4}/);
       expect(e.when).not.toMatch(/\b\d+\s*(year|month)s?\b/i);
     }
+  });
+
+  it('invents no date for the AI SDLC workflow, because PRODUCT.md gives it none', () => {
+    expect(entry('ai-sdlc').when).toBeNull();
   });
 
   it('states an attribution for every entry, so none can be assumed to be ION work', () => {

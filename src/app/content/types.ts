@@ -58,8 +58,12 @@ export interface Episode {
 export interface AboutEntry {
   id: string;
   title: string;
-  /** Dates, never durations — PRODUCT.md, so the page cannot go stale. */
-  when: string;
+  /**
+   * Dates, never durations — PRODUCT.md, so the page cannot go stale. `null`
+   * where PRODUCT.md records no date: the alternative is inventing one, which
+   * CLAUDE.md forbids outright.
+   */
+  when: string | null;
   attribution: string;
   body: Span[];
   metrics: Metric[];
