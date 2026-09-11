@@ -17,6 +17,7 @@ import { EPISODES } from '../content/reel';
 import { EpisodeFocus } from '../motion/episode-focus';
 import { ScrollPort } from '../motion/scroll-port';
 import { scrollCorrection } from '../motion/scroll-correction';
+import { prefersReducedMotion } from '../motion/reduced-motion';
 
 @Component({
   selector: 'app-reel',
@@ -57,6 +58,19 @@ export class Reel {
     read: ElementRef,
   });
 
+  /**
+   * Every episode open at once, for the reader who asked for less movement
+   * (`/impeccable animate`, 2026-09-11).
+   *
+   * Auto-open used to be switched off under reduced motion, which left that
+   * reader scrolling the whole reel past six collapsed titles — less of the
+   * product, not less of the motion. Opening everything is BRIEF.md §5's own
+   * answer for the reader without JavaScript, and it earns its place here for
+   * the same reason: nothing ever collapses, so nothing ever shifts under them,
+   * and the reel is read end to end by scrolling alone.
+   */
+  readonly allOpen = signal(false);
+
   constructor() {
     effect(() => {
       const index = this.focus.index();
@@ -71,6 +85,11 @@ export class Reel {
     });
 
     afterNextRender(() => {
+      if (prefersReducedMotion()) {
+        this.allOpen.set(true);
+        return;
+      }
+
       this.focus.watch(
         this.cards().map((card) => card.nativeElement),
         this.destroyRef,
@@ -92,7 +111,12 @@ export class Reel {
     const target = index + 1;
     if (target >= this.episodes.length) return;
     this.chooseEpisode(target);
-    this.cards()[target]?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    // Through the port, never straight at the DOM: Lenis owns the scroll
+    // position while it runs, and its own `behavior: 'smooth'` would have
+    // animated straight through the reduced-motion reset.
+    const card = this.cards()[target]?.nativeElement;
+    if (card !== undefined) this.scroll.to(card);
   }
 
   private showEpisode(index: number): void {

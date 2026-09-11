@@ -23,6 +23,25 @@ export class ScrollPort {
   }
 
   /**
+   * Bring `element` to the top of the viewport through whatever owns the scroll.
+   *
+   * With Lenis running that is a smooth glide. Without it the jump is instant —
+   * and "without it" is exactly the reduced-motion case, because
+   * `initSmoothScroll` never constructs Lenis then. Motion follows the reader's
+   * preference here without this method having to ask a second time, and
+   * `scrollIntoView` is left on its default behaviour so the global
+   * `scroll-behavior: auto !important` reset still governs. Passing
+   * `behavior: 'smooth'` would override that reset and animate anyway.
+   */
+  to(element: HTMLElement): void {
+    if (this.lenis === null) {
+      element.scrollIntoView({ block: 'start' });
+      return;
+    }
+    this.lenis.scrollTo(element);
+  }
+
+  /**
    * Shift the page by `delta` pixels without disturbing a scroll in flight —
    * the correction is applied to Lenis's target, so momentum is preserved.
    */

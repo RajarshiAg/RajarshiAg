@@ -150,22 +150,30 @@ test.describe('reduced motion', () => {
     expect(Math.max(...duration)).toBe(0);
   });
 
-  test('auto-open does not move the page under a reader who asked it not to', async ({ page }) => {
+  test('opens every episode, and then never moves the page', async ({ page }) => {
+    // `/impeccable animate`, 2026-09-11: this reader gets the whole reel open
+    // rather than auto-open. Nothing collapses, so nothing shifts under them,
+    // and the reel reads end to end by scrolling alone.
     await page.goto('/');
     await page.waitForSelector('.ep');
+    await expect(page.locator('.ep[data-open="true"]')).toHaveCount(EPISODE_COUNT);
+
+    // State, not CSS: a screen reader has to hear it too.
+    const expanded = await page
+      .locator('.ep-head')
+      .evaluateAll((els) => els.map((el) => el.getAttribute('aria-expanded')));
+    expect(expanded).toEqual(Array(EPISODE_COUNT).fill('true'));
 
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
     // Let layout settle before taking the reading: fonts and late layout shift
     // the position on their own, which has nothing to do with auto-open.
     await page.waitForTimeout(500);
     const settled = await page.evaluate(() => window.scrollY);
-    const openBefore = await page.locator('.ep[data-open="true"]').first().getAttribute('id');
 
     await page.waitForTimeout(500);
 
     expect(await page.evaluate(() => window.scrollY)).toBe(settled);
-    expect(await page.locator('.ep[data-open="true"]').count()).toBe(1);
-    expect(await page.locator('.ep[data-open="true"]').first().getAttribute('id')).toBe(openBefore);
+    expect(await page.locator('.ep[data-open="true"]')).toHaveCount(EPISODE_COUNT);
   });
 });
 

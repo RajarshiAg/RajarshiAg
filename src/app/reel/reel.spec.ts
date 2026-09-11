@@ -15,7 +15,19 @@ describe('Reel', () => {
   const cards = () => Array.from(host().querySelectorAll<HTMLElement>('.ep'));
   const scrollable = () => Element.prototype as { scrollIntoView?: () => void };
 
+  // jsdom has no matchMedia either, and `prefersReducedMotion` calls it from
+  // `afterNextRender`. Left unstubbed it throws into the ErrorHandler, where a
+  // green suite hides it.
+  const setReducedMotion = (reduce: boolean) => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn((query: string) => ({ matches: reduce && query.includes('reduce'), media: query })),
+    );
+  };
+
   beforeEach(async () => {
+    setReducedMotion(false);
+
     // jsdom implements no scroll APIs. Without this, `next()` throws on every
     // call — silently, because a throw inside a DOM event handler is reported
     // to the ErrorHandler rather than failing the test. It cannot be spied on,
@@ -31,6 +43,7 @@ describe('Reel', () => {
 
   afterEach(() => {
     delete scrollable().scrollIntoView;
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
@@ -176,6 +189,33 @@ describe('Reel', () => {
       reachFocusLine(0);
 
       expect(reel.openIndex()).toBe(1);
+    });
+
+    it('advances through the port rather than scrolling the DOM itself', () => {
+      // Lenis owns the scroll position while it runs, so a bare `scrollIntoView`
+      // here desyncs it (handoff trap #5). That is invisible to a test which only
+      // asserts `openIndex`, so assert the route. `scroll-port.spec.ts` owns what
+      // the port then does with it.
+      const to = vi.spyOn(TestBed.inject(ScrollPort), 'to').mockImplementation(() => {});
+
+      reel.next(0);
+      fixture.detectChanges();
+
+      expect(to).toHaveBeenCalledWith(cards()[1]);
+    });
+  });
+
+  describe('reduced motion', () => {
+    it('opens every episode instead of leaving the reader with one', () => {
+      // Auto-open is off for this reader. Without this they scroll the whole reel
+      // past collapsed titles — less product, not less motion. Opening everything
+      // is the state BRIEF.md §5 already ships to the reader without JavaScript.
+      setReducedMotion(true);
+      fixture = TestBed.createComponent(Reel);
+      fixture.detectChanges();
+
+      expect(cards().filter((c) => c.dataset['open'] === 'true')).toHaveLength(EPISODES.length);
+      expect(heads().every((h) => h.getAttribute('aria-expanded') === 'true')).toBe(true);
     });
   });
 });
