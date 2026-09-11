@@ -13,18 +13,25 @@ describe('Reel', () => {
   const host = () => fixture.nativeElement as HTMLElement;
   const heads = () => Array.from(host().querySelectorAll<HTMLButtonElement>('.ep-head'));
   const cards = () => Array.from(host().querySelectorAll<HTMLElement>('.ep'));
+  const scrollable = () => Element.prototype as { scrollIntoView?: () => void };
 
   beforeEach(async () => {
     // jsdom implements no scroll APIs. Without this, `next()` throws on every
     // call — silently, because a throw inside a DOM event handler is reported
-    // to the ErrorHandler rather than failing the test.
-    Element.prototype.scrollIntoView = vi.fn();
+    // to the ErrorHandler rather than failing the test. It cannot be spied on,
+    // because it does not exist to spy on; afterEach puts the prototype back.
+    scrollable().scrollIntoView = vi.fn();
 
     await TestBed.configureTestingModule({ imports: [Reel] }).compileComponents();
     fixture = TestBed.createComponent(Reel);
     reel = fixture.componentInstance;
     focus = TestBed.inject(EpisodeFocus);
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    delete scrollable().scrollIntoView;
+    vi.restoreAllMocks();
   });
 
   it('opens exactly one episode, the first', () => {
