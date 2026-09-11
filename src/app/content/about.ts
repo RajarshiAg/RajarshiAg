@@ -37,7 +37,7 @@ export const ABOUT: readonly AboutEntry[] = [
     title: 'An AI software development workflow',
     // PRODUCT.md records no date for this work. None is invented here.
     when: null,
-    attribution: 'Personal project — not ION work',
+    attribution: 'Personal project',
     body: [
       { t: 'Designed a workflow that keeps the engineer in the driving seat: ' },
       {

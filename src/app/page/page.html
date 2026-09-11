@@ -29,12 +29,6 @@
       <span>{{ profile.identity.headline }}</span>
     </p>
     <p class="subhead">{{ profile.identity.subhead }}</p>
-
-    <div class="figs hero-figures">
-      @for (metric of heroFigures; track metric.label) {
-        <app-metric-tile [metric]="metric" />
-      }
-    </div>
   </header>
 
   <!-- 00 — How I work -->
@@ -64,13 +58,17 @@
     <app-section-rule label="01 / What I did" note="Chronological · seven episodes" />
     <h2 id="s-reel" class="sr-only">What I did</h2>
     <app-reel />
+    <p class="colophon">
+      Colophon: the auctions data microservice — the .NET/C# database access layer and its Swagger
+      surface — is not his. He contributed roughly 20% of it, and it does not get an episode.
+    </p>
   </section>
 
   <!-- 02 — the impact -->
   <section aria-labelledby="s-impact">
     <app-section-rule label="02 / The impact" note="The reel, resolved" />
     <h2 id="s-impact" class="sr-only">The impact</h2>
-    <div class="figs">
+    <div class="figs impact-grid">
       @for (metric of impact; track metric.label) {
         <app-metric-tile [metric]="metric" />
       }
@@ -79,14 +77,14 @@
 
   <!-- 03 — About -->
   <section aria-labelledby="s-about">
-    <app-section-rule label="03 / About" />
+    <app-section-rule label="03 / About" note="Background · Education · Further work" />
     <h2 id="s-about" class="sr-only">About</h2>
     <div class="cols">
       <div class="portrait">
         <span class="mono">Portrait pending</span>
       </div>
       <div class="prose">
-        <p>
+        <p class="about-bio">
           {{ profile.identity.name }}
           @if (profile.identity.pronouns) {
             ({{ profile.identity.pronouns }})
@@ -94,59 +92,59 @@
           builds AI systems at ION Group and owns the shared platform they run on. Based in
           {{ profile.identity.location }}.
         </p>
-        <p>
-          <b>IIT Kharagpur</b> — Executive Post-Graduate Programme, Generative AI and Agentic AI.
-          May 2026 – February 2027, in progress, alongside full-time work.
-        </p>
-        <p>
-          <b>SRM Institute of Science and Technology</b>, Chennai — B.Tech, Computer Science
-          Engineering, Big Data Analytics. October 2020 – April 2024. Academic Scholar 2020–21; Best
-          Student Award, 2020–2024 batch.
-        </p>
+
+        <h3 class="band-head mono">Education</h3>
+        <div class="timeline-list">
+          @for (edu of education; track edu.institution) {
+            <div class="timeline-item">
+              <span class="mono timeline-gutter">{{ edu.when }}</span>
+              <div class="timeline-main">
+                <h4 class="timeline-title">{{ edu.institution }}</h4>
+                <span class="mono timeline-role">{{ edu.degree }}</span>
+                <p class="timeline-detail">{{ edu.detail }}</p>
+              </div>
+            </div>
+          }
+        </div>
+
         <a class="cta" [href]="profile.cv" target="_blank" rel="noopener"> Download CV (PDF) </a>
       </div>
     </div>
 
-    <!-- The work that is not in the reel. Placement ruled by /impeccable layout
-         2026-09-11: a second band inside §03, at item weight — the AI SDLC
-         label is on the face of its item, never a footnote (PRODUCT.md). -->
     <h3 class="band-head mono">Further work</h3>
-    <div class="further">
+    <div class="further timeline-list">
       @for (entry of about; track entry.id) {
-        <article class="item">
-          <div class="item-head">
-            <span class="mono item-meta">
-              @if (entry.when) {
-                {{ entry.when }} ·
-              }
-              {{ entry.attribution }}
-            </span>
-            <h4 class="item-title">{{ entry.title }}</h4>
-          </div>
-          <div class="item-body">
-            <p>
-              @for (part of entry.body; track $index) {
-                @if (part.strong) {
-                  <b>{{ part.t }}</b>
-                } @else {
-                  <span>{{ part.t }}</span>
+        <article class="timeline-item further-item">
+          <span class="mono timeline-gutter">
+            @if (entry.when) {
+              {{ entry.when }}
+            } @else {
+              <span class="pending-badge">[PENDING]</span>
+            }
+          </span>
+          <div class="timeline-main">
+            <h4 class="timeline-title">{{ entry.title }}</h4>
+            <span class="mono timeline-role">{{ entry.attribution }}</span>
+            <div class="item-body">
+              <p>
+                @for (part of entry.body; track $index) {
+                  @if (part.strong) {
+                    <b>{{ part.t }}</b>
+                  } @else {
+                    <span>{{ part.t }}</span>
+                  }
                 }
-              }
-            </p>
-            <div class="figs">
-              @for (metric of entry.metrics; track metric.label) {
-                <app-metric-tile [metric]="metric" />
-              }
+              </p>
+              <div class="figs">
+                @for (metric of entry.metrics; track metric.label) {
+                  <app-metric-tile [metric]="metric" />
+                }
+              </div>
             </div>
           </div>
         </article>
       }
     </div>
-
-    <p class="colophon">
-      Colophon: the auctions data microservice — the .NET/C# database access layer and its Swagger
-      surface — is not his. He contributed roughly 20% of it, and it does not get an episode.
-    </p>
   </section>
 
   <!-- 04 — Contact -->
@@ -156,22 +154,30 @@
     <ul class="contact-list">
       <li>
         <a [href]="'mailto:' + profile.contact.email">
-          <span class="mono">Email</span><span class="v">{{ profile.contact.email }}</span>
+          <span class="mono contact-label">Email</span>
+          <span class="v">{{ profile.contact.email }}</span>
+          <span class="arrow" aria-hidden="true">&nearr;</span>
         </a>
       </li>
       <li>
         <a [href]="'tel:' + profile.contact.phone">
-          <span class="mono">Phone</span><span class="v">{{ profile.contact.phone }}</span>
+          <span class="mono contact-label">Phone</span>
+          <span class="v">{{ profile.contact.phone }}</span>
+          <span class="arrow" aria-hidden="true">&nearr;</span>
         </a>
       </li>
       <li>
         <a [href]="profile.contact.linkedin" target="_blank" rel="noopener">
-          <span class="mono">LinkedIn</span><span class="v">rajarshi-agarwal</span>
+          <span class="mono contact-label">LinkedIn</span>
+          <span class="v">rajarshi-agarwal</span>
+          <span class="arrow" aria-hidden="true">&nearr;</span>
         </a>
       </li>
       <li>
         <a [href]="profile.contact.github" target="_blank" rel="noopener">
-          <span class="mono">GitHub</span><span class="v">RajarshiAg</span>
+          <span class="mono contact-label">GitHub</span>
+          <span class="v">RajarshiAg</span>
+          <span class="arrow" aria-hidden="true">&nearr;</span>
         </a>
       </li>
     </ul>

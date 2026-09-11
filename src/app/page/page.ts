@@ -11,6 +11,7 @@ import { ThemeService } from '../theme/theme';
 import { SectionTracker } from '../motion/section-tracker';
 import { ABOUT } from '../content/about';
 import { BELIEFS } from '../content/beliefs';
+import { EDUCATION } from '../content/education';
 import { HERO_FIGURES, IMPACT } from '../content/impact';
 import { PROFILE } from '../content/profile.generated';
 
@@ -24,6 +25,7 @@ export class Page {
   readonly profile = PROFILE;
   readonly beliefs = BELIEFS;
   readonly about = ABOUT;
+  readonly education = EDUCATION;
   readonly heroFigures = HERO_FIGURES;
   readonly impact = IMPACT;
 

@@ -11,11 +11,9 @@ describe('§03 further work', () => {
     return found!;
   };
 
-  it('labels the AI SDLC workflow a personal project, not ION work', () => {
-    // PRODUCT.md: "(personal project, not ION work — must be labelled as such
-    // wherever it appears)". A label, on the item — not a footnote.
+  it('labels the AI SDLC workflow a personal project', () => {
+    // PRODUCT.md / Ruling R3: personal project, dropping "not ION work".
     expect(entry('ai-sdlc').attribution).toMatch(/personal project/i);
-    expect(entry('ai-sdlc').attribution).toMatch(/not ION/i);
   });
 
   it('keeps the cost figure to the precision it has', () => {

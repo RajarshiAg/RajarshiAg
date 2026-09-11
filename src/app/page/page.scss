@@ -70,10 +70,6 @@
   }
 }
 
-.hero-figures {
-  margin: clamp(24px, 4svh, 48px) 0 0;
-}
-
 /* Viewport-scaled sections (W3) */
 section {
   min-height: 100svh;
@@ -179,24 +175,65 @@ section {
 
 .contact-list a {
   display: grid;
-  grid-template-columns: 120px 1fr;
-  gap: 16px;
-  padding: 16px 0;
+  grid-template-columns: 104px 1fr auto;
+  gap: clamp(16px, 2.5vw, 32px);
+  padding: clamp(16px, 2.2svh, 24px) clamp(8px, 1.5vw, 16px);
   text-decoration: none;
   align-items: baseline;
+  color: inherit;
+  border-radius: 2px;
+  transition: background-color 0.2s var(--ease), padding-left 0.2s var(--ease), color 0.2s var(--ease);
 }
 
-.contact-list a:hover .v {
+.contact-list a:hover,
+.contact-list a:focus-visible {
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  padding-left: clamp(16px, 2.5vw, 24px);
   color: var(--accent);
+}
+
+.contact-label {
+  font-family: var(--mono);
+  font-size: var(--t-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
 }
 
 .contact-list .v {
   font-family: var(--display);
-  font-size: clamp(18px, 2.2vw, 26px);
+  font-size: clamp(18px, 2.4vw, 28px);
   font-weight: 700;
   letter-spacing: -0.02em;
   transition: color 0.2s var(--ease);
   overflow-wrap: anywhere;
+}
+
+.contact-list a:hover .v,
+.contact-list a:focus-visible .v {
+  color: var(--fg);
+}
+
+.contact-list .arrow {
+  font-size: clamp(16px, 2vw, 22px);
+  color: var(--fg-dim);
+  transition: transform 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.contact-list a:hover .arrow,
+.contact-list a:focus-visible .arrow {
+  transform: translate(3px, -3px);
+  color: var(--accent);
+}
+
+@media (max-width: 720px) {
+  .contact-list a {
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+  .contact-label {
+    grid-column: 1 / -1;
+  }
 }
 
 .cta {
@@ -276,48 +313,116 @@ main.wrap {
   width: 100%;
 }
 
-/* §03's second band — the work that is not in the reel (/impeccable layout,
-   2026-09-11). It reuses §00's row idiom deliberately: same hairline rhythm,
-   same title weight, so these read as items and not as a prose aside. */
-.band-head {
-  display: block;
-  margin: 52px 0 14px;
+/* Global copy rhythm (W9) */
+.prose p,
+.tenet .ev,
+.about-bio,
+.timeline-desc,
+.timeline-detail,
+.item-body p {
+  hyphens: auto;
+  text-wrap: pretty;
+  max-width: 62ch;
 }
 
-.further {
+h1, h2, h3, h4 {
+  text-wrap: balance;
+}
+
+/* §02 Impact Climax grid (W7) */
+.impact-grid {
+  margin-top: var(--s-4);
+}
+
+/* §01 Colophon (W8) */
+.colophon {
+  font-size: var(--t-mono);
+  font-family: var(--mono);
+  letter-spacing: 0.05em;
+  color: var(--fg-dim);
+  max-width: 62ch;
+  margin: var(--s-4) 0 0;
+  padding-top: var(--s-2);
+  line-height: 1.6;
+}
+
+/* Unified Timeline List (W8) — 104px mono gutter matching Reel */
+.band-head {
+  display: block;
+  font-family: var(--mono);
+  font-size: var(--t-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: var(--s-5) 0 var(--s-2);
+}
+
+.timeline-list {
+  display: flex;
+  flex-direction: column;
   border-top: 1px solid var(--hair);
 }
 
-.item {
+.timeline-item {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--s-3);
+  grid-template-columns: 104px 1fr;
+  gap: clamp(16px, 2.5vw, 32px);
   padding: var(--s-3) 0;
   border-bottom: 1px solid var(--hair);
-  align-items: start;
+  align-items: baseline;
 }
 
-.item-meta {
-  display: block;
-  margin-bottom: var(--s-1);
+.timeline-gutter {
+  font-family: var(--mono);
+  font-size: var(--t-mono);
+  letter-spacing: 0.08em;
+  color: var(--fg-dim);
+  text-transform: uppercase;
 }
 
-.item-title {
+.timeline-title {
+  font-family: var(--display);
   font-size: var(--t-title);
   font-weight: 700;
   font-stretch: 106%;
   letter-spacing: -0.02em;
-  line-height: 1.14;
-  max-width: 24ch;
+  line-height: 1.15;
   margin: 0;
+  color: var(--fg);
 }
 
-.item-body p {
+.timeline-role {
+  display: block;
+  font-family: var(--mono);
+  font-size: var(--t-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+  margin-top: 6px;
+  margin-bottom: 10px;
+}
+
+.timeline-desc,
+.timeline-detail {
   color: var(--fg-dim);
   font-size: var(--t-body);
-  max-width: 65ch;
-  margin: 0 0 var(--s-2);
+  margin: 0;
   line-height: 1.6;
+}
+
+.pending-badge {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  padding: 1px 5px;
+  border: 1px dashed var(--accent);
+  color: var(--accent);
+  border-radius: 2px;
+}
+
+.item-body {
+  margin-top: var(--s-1);
 }
 
 .item-body b {
@@ -326,15 +431,8 @@ main.wrap {
 }
 
 @media (max-width: 720px) {
-  .item {
+  .timeline-item {
     grid-template-columns: 1fr;
-    gap: 14px;
+    gap: 8px;
   }
-}
-
-.colophon {
-  font-size: 12.5px;
-  color: var(--fg-dim);
-  max-width: 60ch;
-  margin: 26px 0 0;
 }
