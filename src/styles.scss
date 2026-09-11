@@ -165,3 +165,29 @@ a {
   transform: scaleX(1);
   transition: transform 700ms var(--ease);
 }
+
+/* No JS: every episode renders open, and the controls that need JS go away
+   rather than sitting there inert (BRIEF.md §5, "every episode renders open").
+
+   Keyed off the class the head script adds, not off <noscript>. The build
+   escapes a <style> inside <noscript> into literal text, so the rules that lived
+   there never applied to anything — the page shipped with one episode readable
+   and six collapsed for any reader without scripting. */
+html:not(.js) {
+  .ep-body {
+    grid-template-rows: 1fr !important;
+  }
+
+  .ep-clip {
+    visibility: visible !important;
+  }
+
+  .ep .numbers {
+    display: block !important;
+  }
+
+  .ep .skip,
+  .ep .next {
+    display: none !important;
+  }
+}

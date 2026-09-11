@@ -18,6 +18,10 @@
       // Stamps the persisted theme before first paint so a dark choice never
       // flashes light. Mirrors ThemeService's storage key and contract.
       (function () {
+        // Marks that scripting is alive. The no-JS rules in styles.scss hang off
+        // the absence of this class: a <style> inside <noscript> is escaped by the
+        // build into literal text and never applies.
+        document.documentElement.classList.add('js');
         try {
           var m = localStorage.getItem('theme-mode');
           if (m === 'light' || m === 'dark') {
@@ -28,16 +32,6 @@
         }
       })();
     </script>
-    <noscript>
-      <style>
-        /* No JS: every episode renders open, and the controls that need JS go
-           away rather than sitting there inert (BRIEF.md §5). */
-        .ep-body { grid-template-rows: 1fr !important; }
-        .ep-clip { visibility: visible !important; }
-        .ep .numbers { display: block !important; }
-        .ep .skip, .ep .next { display: none !important; }
-      </style>
-    </noscript>
   </head>
   <body>
     <app-root></app-root>
