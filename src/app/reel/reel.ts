@@ -64,7 +64,7 @@ export class Reel {
 
       const chosen = this.chosen();
       if (chosen === null) {
-        this.reveal(index);
+        this.showEpisode(index);
       } else if (index === chosen) {
         this.chosen.set(null);
       }
@@ -78,9 +78,10 @@ export class Reel {
     });
   }
 
-  open(index: number): void {
+  /** The reader picked this episode: a head press, or the next control. */
+  chooseEpisode(index: number): void {
     this.chosen.set(index);
-    this.reveal(index);
+    this.showEpisode(index);
   }
 
   skip(index: number): void {
@@ -90,11 +91,11 @@ export class Reel {
   next(index: number): void {
     const target = index + 1;
     if (target >= this.episodes.length) return;
-    this.open(target);
+    this.chooseEpisode(target);
     this.cards()[target]?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  private reveal(index: number): void {
+  private showEpisode(index: number): void {
     const closing = this.openIndex();
     if (index === closing) return;
 
@@ -109,8 +110,7 @@ export class Reel {
     // Only a collapse the reader cannot see is corrected for. One they can see,
     // they watch happen — moving the page under a visible animation would be the
     // jolt this exists to prevent.
-    const offScreen =
-      closingCard !== undefined && closingCard.getBoundingClientRect().bottom <= 0;
+    const offScreen = closingCard !== undefined && closingCard.getBoundingClientRect().bottom <= 0;
 
     if (anchor === undefined || !offScreen) {
       this.instantIndex.set(null);

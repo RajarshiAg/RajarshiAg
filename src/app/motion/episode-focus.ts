@@ -1,8 +1,11 @@
 import { DestroyRef, Service, signal } from '@angular/core';
 import { prefersReducedMotion } from './reduced-motion';
 
-/** Where the focus line sits, as a fraction of viewport height. */
-const FOCUS_LINE = 0.4;
+/** Where the focus line sits, as a percentage of viewport height. */
+const FOCUS_LINE_PCT = 40;
+
+/** How thick the line is. A band, because a zero-height root never intersects. */
+const BAND_PCT = 1;
 
 /**
  * Reports which episode currently holds the reader's attention, so the reel can
@@ -24,7 +27,6 @@ export class EpisodeFocus {
   watch(elements: readonly HTMLElement[], destroyRef: DestroyRef): void {
     if (prefersReducedMotion()) return;
 
-    const top = Math.round(FOCUS_LINE * 100);
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -33,7 +35,7 @@ export class EpisodeFocus {
           if (index !== -1) this.index.set(index);
         }
       },
-      { rootMargin: `-${top}% 0px -${100 - top - 1}% 0px` },
+      { rootMargin: `-${FOCUS_LINE_PCT}% 0px -${100 - FOCUS_LINE_PCT - BAND_PCT}% 0px` },
     );
 
     for (const element of elements) observer.observe(element);

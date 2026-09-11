@@ -30,9 +30,7 @@ export class Page {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
-    inject(Title).setTitle(
-      `${PROFILE.identity.name} — ${PROFILE.identity.headline}`,
-    );
+    inject(Title).setTitle(`${PROFILE.identity.name} — ${PROFILE.identity.headline}`);
     inject(Meta).updateTag({ name: 'description', content: PROFILE.meta.description });
 
     const scroll = inject(ScrollPort);

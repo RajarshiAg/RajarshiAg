@@ -56,7 +56,7 @@ describe('Reel', () => {
     }
   });
 
-  it('skip reveals that episode\'s numbers and retires its own control', () => {
+  it("skip reveals that episode's numbers and retires its own control", () => {
     const card = cards()[0];
     expect(card.dataset['skipped']).toBe('false');
 
@@ -75,7 +75,7 @@ describe('Reel', () => {
 
   it('stops at the last episode, whose control is disabled', () => {
     const last = EPISODES.length - 1;
-    reel.open(last);
+    reel.chooseEpisode(last);
     fixture.detectChanges();
 
     const button = cards()[last].querySelector<HTMLButtonElement>('.next button')!;
@@ -87,7 +87,7 @@ describe('Reel', () => {
 
   it('marks the open episode for the HUD', () => {
     expect(reel.mark()).toBe('01 / 07');
-    reel.open(6);
+    reel.chooseEpisode(6);
     expect(reel.mark()).toBe('07 / 07');
   });
 
