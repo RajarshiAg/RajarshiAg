@@ -87,6 +87,29 @@ export class Page {
       ].filter((s): s is { el: HTMLElement; number: string; name: string } => !!s.el);
 
       sectionTracker.watch(sections, destroyRef);
+
+      // Lazy reveal / render on scroll
+      if (typeof IntersectionObserver !== 'undefined' && !prefersReducedMotion()) {
+        const revealObserver = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.setAttribute('data-in-view', 'true');
+              }
+            }
+          },
+          { rootMargin: '0px 0px -40px 0px', threshold: 0.05 },
+        );
+
+        const targets = document.querySelectorAll(
+          '.tenet, .timeline-item, .contact-list li, .impact-grid > *',
+        );
+        for (const target of targets) {
+          revealObserver.observe(target);
+        }
+
+        destroyRef.onDestroy(() => revealObserver.disconnect());
+      }
     });
   }
 

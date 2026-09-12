@@ -2,8 +2,9 @@ import { DestroyRef, Service, signal } from '@angular/core';
 import { prefersReducedMotion } from './reduced-motion';
 
 /** Where the focus line sits, as a percentage of viewport height.
- * Tuned to 75% so episodes open as their head enters the viewport (W5). */
-const FOCUS_LINE_PCT = 75;
+ * Tuned to 35% so episodes remain open and stable as the reader scrolls through them,
+ * only advancing when the next episode header reaches the reading line. */
+const FOCUS_LINE_PCT = 35;
 
 /** How thick the line is. A band, because a zero-height root never intersects. */
 const BAND_PCT = 1;

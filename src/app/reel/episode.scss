@@ -16,8 +16,8 @@
 
 .ep-head {
   position: sticky;
-  top: 0;
-  z-index: 10;
+  top: clamp(40px, 6vh, 46px);
+  z-index: 20;
   background: color-mix(in srgb, var(--ground) 85%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -227,23 +227,28 @@
 
 .next button {
   font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.13em;
+  font-size: 11px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  background: var(--fg);
-  color: var(--ground);
-  border: 0;
-  padding: 10px 15px;
+  background: transparent;
+  color: var(--fg-dim);
+  border: 1px solid var(--hair);
+  padding: 8px 18px;
+  border-radius: 2px;
   cursor: pointer;
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease), background-color 0.2s var(--ease);
 }
 
 .next button:hover:not(:disabled) {
-  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
 .next button:disabled {
   cursor: default;
-  opacity: 0.55;
+  opacity: 0.4;
+  border-color: transparent;
 }
 
 @media (max-width: 720px) {
@@ -262,6 +267,74 @@
 
   .ep-gutter {
     display: none;
+  }
+}
+
+/* Directional fly-in choreography for open episode content (Obermann style) */
+:host([data-open="true"]) {
+  .lede {
+    animation: epLedeReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .beat:nth-child(odd) {
+    animation: epBeatLeft 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .beat:nth-child(even) {
+    animation: epBeatRight 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .chip {
+    animation: epChipPop 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .numbers {
+    animation: epNumbersUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@keyframes epLedeReveal {
+  from {
+    transform: translateY(24px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes epBeatLeft {
+  from {
+    transform: translateX(-30px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes epBeatRight {
+  from {
+    transform: translateX(30px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes epChipPop {
+  from {
+    transform: scale(0.88);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes epNumbersUp {
+  from {
+    transform: translateY(28px);
+  }
+  to {
+    transform: translateY(0);
   }
 }
 
@@ -286,8 +359,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :host {
+  :host,
+  :host([data-open="true"]) .lede,
+  :host([data-open="true"]) .beat,
+  :host([data-open="true"]) .chip,
+  :host([data-open="true"]) .numbers {
     animation: none !important;
     transform: none !important;
+    filter: none !important;
   }
 }

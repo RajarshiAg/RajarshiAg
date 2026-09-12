@@ -19,26 +19,73 @@ export class SectionTracker {
     sections: readonly { el: HTMLElement; number: string; name: string }[],
     destroyRef: DestroyRef,
   ): void {
-    if (!this.isBrowser || typeof IntersectionObserver === 'undefined') return;
+    if (!this.isBrowser) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const match = sections.find((s) => s.el === entry.target);
-            if (match) {
-              this.current.set({ number: match.number, name: match.name });
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const readingLine = window.innerHeight * 0.35;
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 50;
+
+      let active = sections[0];
+
+      if (atBottom) {
+        // At the very bottom of the page, the last section is active
+        active = sections[sections.length - 1];
+      } else {
+        for (const s of sections) {
+          const rect = s.el.getBoundingClientRect();
+          if (rect.top <= readingLine && rect.bottom > 0) {
+            active = s;
+          }
+        }
+      }
+
+      if (active) {
+        // When inside the reel section, track the individual active episode
+        if (active.el.id === 'reel') {
+          const openEp = active.el.querySelector<HTMLElement>('.ep[data-open="true"]');
+          if (openEp) {
+            const titleEl = openEp.querySelector<HTMLElement>('.ep-title');
+            const markEl = openEp.querySelector<HTMLElement>('.ep-mark');
+            const epTitle = titleEl?.textContent?.trim();
+            const markText = markEl?.textContent?.trim()?.split('/')[0]?.trim();
+            if (epTitle) {
+              this.current.set({
+                number: markText ? `01.${markText}` : '01',
+                name: epTitle,
+              });
+              return;
             }
           }
         }
-      },
-      { rootMargin: '-15% 0px -65% 0px' },
-    );
 
-    for (const s of sections) {
-      observer.observe(s.el);
+        this.current.set({ number: active.number, name: active.name });
+      }
+    };
+
+    const onScroll = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    // Also observe DOM changes within reel to catch episode transitions
+    const reelEl = sections.find((s) => s.el.id === 'reel')?.el;
+    let mutObserver: MutationObserver | null = null;
+    if (reelEl && typeof MutationObserver !== 'undefined') {
+      mutObserver = new MutationObserver(() => update());
+      mutObserver.observe(reelEl, { attributes: true, subtree: true, attributeFilter: ['data-open'] });
     }
 
-    destroyRef.onDestroy(() => observer.disconnect());
+    destroyRef.onDestroy(() => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (mutObserver) mutObserver.disconnect();
+    });
   }
 }

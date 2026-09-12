@@ -84,9 +84,9 @@ describe('EpisodeFocus', () => {
 
     focus.watch([document.createElement('div')], destroyRef);
 
-    // 75% down, and a band one percent tall: without the bottom inset the
+    // 35% down, and a band one percent tall: without the bottom inset the
     // observer fires for anything below the line, which is most of the reel.
-    expect(options?.rootMargin).toBe('-75% 0px -24% 0px');
+    expect(options?.rootMargin).toBe('-35% 0px -64% 0px');
   });
 
   it('builds no observer at all under reduced motion', () => {

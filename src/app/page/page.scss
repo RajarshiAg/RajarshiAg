@@ -208,6 +208,8 @@ section {
 }
 
 .portrait {
+  position: sticky;
+  top: clamp(64px, 10vh, 96px);
   border: 1px dashed var(--edge);
   aspect-ratio: 4 / 5;
   display: grid;
@@ -216,6 +218,8 @@ section {
   text-align: center;
   color: var(--fg-dim);
   max-width: 320px;
+  width: 100%;
+  backdrop-filter: blur(8px);
 }
 
 .contact-list {
@@ -507,43 +511,80 @@ h1, h2, h3, h4 {
   }
 }
 
-/* Scroll as a timeline — Cards & sections zoom in from bottom as you scroll (Obermann style) */
+/* Multi-directional fly-in and lazy transition choreography (Obermann style) */
+@keyframes flyInLeft {
+  from {
+    transform: translate3d(-36px, 28px, 0) scale(0.96);
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes flyInRight {
+  from {
+    transform: translate3d(36px, 28px, 0) scale(0.96);
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes flyInUp {
+  from {
+    transform: translate3d(0, 48px, 0) scale(0.92);
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
 @supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .tenet:nth-child(odd),
+    .timeline-item:nth-child(odd),
+    .contact-list li:nth-child(odd),
+    .impact-grid > *:nth-child(1) {
+      animation: flyInLeft linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 36%;
+    }
+
+    .tenet:nth-child(even),
+    .timeline-item:nth-child(even),
+    .contact-list li:nth-child(even),
+    .impact-grid > *:nth-child(3) {
+      animation: flyInRight linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 36%;
+    }
+
+    .impact-grid > *:nth-child(2),
+    .about-bio,
+    .cta {
+      animation: flyInUp linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 36%;
+    }
+  }
+}
+
+/* Fallback lazy load & smooth reveal for viewports without animation-timeline */
+@supports not (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .tenet,
     .timeline-item,
-    .contact-list li {
-      animation: timelineCardZoom linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 35%;
+    .contact-list li,
+    .impact-grid > * {
+      transform: translateY(30px);
+      transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    @keyframes timelineCardZoom {
-      from {
-        transform: translateY(75px) scale(0.92);
-        transform-origin: center bottom;
-      }
-      to {
-        transform: translateY(0) scale(1);
-        transform-origin: center bottom;
-      }
-    }
-
-    .impact-grid {
-      animation: timelineImpactZoom linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 38%;
-    }
-
-    @keyframes timelineImpactZoom {
-      from {
-        transform: translateY(90px) scale(0.90);
-        transform-origin: center bottom;
-      }
-      to {
-        transform: translateY(0) scale(1);
-        transform-origin: center bottom;
-      }
+    .tenet[data-in-view="true"],
+    .timeline-item[data-in-view="true"],
+    .contact-list li[data-in-view="true"],
+    .impact-grid > *[data-in-view="true"] {
+      transform: translateY(0);
     }
   }
 }
