@@ -241,3 +241,45 @@ Following the owner's review, the entire experience was analyzed via automated P
 - Global easing updated to `cubic-bezier(0.16, 1, 0.3, 1)`.
 - Global accordion and layout duration `--dur` doubled to `650ms`.
 
+---
+
+## 9. Owner Review Pass 2 (2026-09-12): Footer Section Tracking, Card Focus Pacing, Multi-Directional Fly-Ins & Sticky Mechanics
+
+Following the owner's second round of feedback, the following core interaction and animation systems were upgraded and verified:
+
+### 1. Fixed Real-Time Footer HUD Section & Episode Tracking
+- **Issue:** Section indicator in footer HUD was stagnant because a narrow 20% IntersectionObserver root margin failed during rapid scrolling or large scroll travel inside Section 01 (`#reel`).
+- **Fix in `SectionTracker` (`src/app/motion/section-tracker.ts`):**
+  - Upgraded to continuous rAF-driven viewport geometry calculation.
+  - Dynamically computes reading line (`35%` from viewport top).
+  - Inside `#reel`, dynamically detects open episode via `.ep[data-open="true"]` and updates HUD with episode mark and title (e.g. `SECTION 01.01 · LEARNING THE DOMAIN`, `SECTION 01.02 · AUCTIONS CMS`).
+  - Automatically identifies bottom-of-page contact section (`SECTION 04 · CONTACT`).
+
+### 2. Deliberate Card Focus Pacing in Section 01
+- **Issue:** Cards opened prematurely at the bottom of the screen (trigger line at 75%), causing the previous card to close almost immediately before the user could finish reading it.
+- **Fix in `EpisodeFocus` (`src/app/motion/episode-focus.ts`):**
+  - Shifted `FOCUS_LINE_PCT` from `75%` to `35%` (right below sticky headers).
+  - Cards now stay open and stable through their entire scroll runway. A new card only opens when its header reaches the actual reading zone.
+  - Updated unit test in `episode-focus.spec.ts` (`-35% 0px -64% 0px`).
+
+### 3. Reliable Next Episode Action & Architectural Outline Styling
+- **Issue:** Next button skipped or overshot due to synchronous DOM height shifts while scroll was in flight.
+- **Fix:**
+  - `Reel.next(target)` synchronously opens the target episode and coordinates scroll cleanly.
+  - Redesigned `.next button` in `episode.scss` from a solid block to an understated, refined outline button (`border: 1px solid var(--hair); border-radius: 2px;`) with smooth accent hover.
+  - Verified 100% reliable opening of next cards and keyboard Enter conformance (`a11y/conformance.spec.ts`).
+
+### 4. Multi-Directional Fly-In Transitions & Lazy Rendering (Obermann Style)
+- **Implemented multi-directional spatial entry:**
+  - **Tenets (`.tenet`):** Alternating entry — odd tenets fly in from bottom-left (`translate3d(-36px, 28px, 0) scale(0.96)`), even tenets from bottom-right (`translate3d(36px, 28px, 0) scale(0.96)`).
+  - **Impact Grid (`.impact-grid`):** 3-way directional entrance (Tile 1 from left, Tile 2 from center-bottom, Tile 3 from right).
+  - **Episode Cards:** In-card elements choreograph upon reveal — `.lede` rises smoothly, beats glide alternately from left and right, chips pop with scale, and metrics glide from bottom.
+  - **About & Contact:** Timeline items alternate left/right fly-in; contact links slide alternately from left/right.
+  - **Lazy Rendering Fallback:** Added `IntersectionObserver` in `page.ts` marking `[data-in-view="true"]` for seamless lazy loading on viewports without CSS `animation-timeline`.
+  - **100% WCAG Contrast:** Formulated with pure geometry transforms, guaranteeing zero contrast degradation across all 4 theme faces.
+
+### 5. Sticky Scroll Distance Mechanics (Obermann / Juba Style)
+- **Sticky Section Rules:** `app-section-rule` has `position: sticky; top: 0; z-index: 25;` with frosted glass backdrop (`backdrop-filter: blur(12px)`). Sticks for the full scroll duration of each section.
+- **Sticky Stacking Episode Headers:** `.ep-head` is `position: sticky; top: clamp(40px, 6vh, 46px); z-index: 20;` stacking neatly below the sticky section rule.
+- **Sticky Portrait Column:** `.portrait` in Section 03 has `position: sticky; top: clamp(64px, 10vh, 96px); align-self: start;` sticking on desktop for the entire scroll length of the bio, education, and further work sections.
+
