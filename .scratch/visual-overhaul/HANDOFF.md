@@ -188,4 +188,46 @@ When reviewing the site tomorrow, here are the key configurable levers ready to 
 * **Reel Stacking Deck:** [`src/app/reel/episode.scss`](file:///home/ra/RajarshiAg/src/app/reel/episode.scss), [`src/app/reel/reel.component.ts`](file:///home/ra/RajarshiAg/src/app/reel/reel.component.ts)
 * **Ambient Background Layer:** [`src/app/ui/ambient-layer.ts`](file:///home/ra/RajarshiAg/src/app/ui/ambient-layer.ts), [`src/app/ui/ambient-layer.scss`](file:///home/ra/RajarshiAg/src/app/ui/ambient-layer.scss)
 * **Introductory Loader:** [`src/app/ui/intro-loader.ts`](file:///home/ra/RajarshiAg/src/app/ui/intro-loader.ts), [`src/app/ui/intro-loader.scss`](file:///home/ra/RajarshiAg/src/app/ui/intro-loader.scss)
+* **Hero Centerpiece:** [`src/app/ui/hero-centerpiece.ts`](file:///home/ra/RajarshiAg/src/app/ui/hero-centerpiece.ts), [`src/app/ui/hero-centerpiece.scss`](file:///home/ra/RajarshiAg/src/app/ui/hero-centerpiece.scss)
 * **Fixed Telemetry HUD:** [`src/app/hud/hud.component.ts`](file:///home/ra/RajarshiAg/src/app/hud/hud.component.ts)
+
+---
+
+## 8. Owner Review Pass (2026-09-12): Animation Timing, Pacing, Theme & Reference Effects
+
+Following the owner's review, the entire experience was analyzed via automated Playwright visual inspection scripts (`.scratch/visual-overhaul/inspect_review.mjs`), with all reported defects resolved:
+
+### 1. Introductory Loader Timing & Single Hero Entrance Reveal
+- **Defect Diagnosed:** Prerendered SSR HTML rendered the page at millisecond 0, client hydration then mounted the loader abruptly (covering the rendered page), and when the loader finished, the hero name animation triggered a second time.
+- **Resolution:**
+  - Loader curtain is active from frame 0 in the initial DOM (zero initial flash of content).
+  - Pacing upgraded to a slow, luxurious, deliberate 2.2s progress curve (Rishabh-inspired) with live phase status readouts (`SYS // INITIALIZING CORE`, `GEO // CALIBRATING FLUID MATRIX`, `TLM // SYNCHRONIZING TIMELINE`, `STG // COMPOSING VIEWPORT`, `RENDER // OPERATIONAL`).
+  - At 100%, the curtain sweeps upward (`transform: translateY(-100%)`) with `cubic-bezier(0.85, 0, 0.15, 1)`.
+  - The hero name reveal is synchronized to the curtain sweep via `(ready)` event, executing **EXACTLY ONCE** with a slow, silky 1200ms cubic-bezier curve.
+
+### 2. Strictly Two Theme Modes (Dark & Light Only, Fixed Size)
+- **Defect Diagnosed:** Theme cycled between `auto`, `light`, `dark` (3 states), and switching to `LIGHT` widened the button by ~8px because the text label changed length without a fixed container width.
+- **Resolution:**
+  - Removed `auto`/`null` mode completely in `src/app/theme/theme.ts`. The theme strictly toggles between `'dark'` and `'light'`.
+  - Locked `.fixed-theme` width to an exact `148px` and height to `32px` (`box-sizing: border-box; justify-content: center;`). Verified via Playwright: bounding box is `{ width: 148, height: 32 }` in both Dark and Light modes with zero subpixel geometry shift.
+
+### 3. Kinetic Telemetry Centerpiece (Rishabh Style)
+- Created `HeroCenterpiece` (`app-hero-centerpiece`) in `src/app/ui/hero-centerpiece.ts`.
+- Features gyroscopic outer orbit ring with degree ticks (`00°`, `90°`, `180°`, `270°`), counter-rotating orbit with glowing satellites, central breathing holographic core, live coordinate chips (`LAT 28.61° N`, `RAD // 360° ACTIVE`), and real-time 3D cursor tilt reactivity.
+- Commands the negative space in the Hero section, creating an award-winning creative technologist presence.
+
+### 4. Dynamic Moving Ambient Background (Mauricio Juba Style)
+- Replaced static blur circles in `AmbientLayer` with 3 organic undulating chromatic orbs drifting on continuous 16s–28s floating cycles.
+- Added an interactive cursor aura that glides smoothly under the pointer.
+- Calibrated undulation paths to stay strictly within viewport bounds, passing 320px and 400px reflow checks.
+
+### 5. Scroll as a Timeline — Cards Zoom In from Bottom (Obermann Style)
+- Implemented CSS scroll-driven animations (`@supports (animation-timeline: view())`):
+  - `.episode`: Zooms in from `scale(0.93) translateY(70px)` to `scale(1) translateY(0)` across `entry 0% cover 35%`.
+  - `.tenet`, `.timeline-item`, `.impact-grid`: Zoom in smoothly from the bottom as the user scrubs the scroll timeline.
+  - Geometry-only transforms preserve 100% WCAG color contrast; fully defeated under `prefers-reduced-motion: reduce`.
+
+### 6. Slower, Silky Global Pacing
+- Global easing updated to `cubic-bezier(0.16, 1, 0.3, 1)`.
+- Global accordion and layout duration `--dur` doubled to `650ms`.
+
