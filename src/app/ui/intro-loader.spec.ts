@@ -35,10 +35,15 @@ describe('IntroLoader', () => {
     expect(fixture.nativeElement.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('bypasses loader under reduced motion', () => {
+  it('bypasses loader under reduced motion and emits ready', () => {
     setReducedMotion(true);
     const fixture2 = TestBed.createComponent(IntroLoader);
+    let readyEmitted = false;
+    fixture2.componentInstance.ready.subscribe(() => {
+      readyEmitted = true;
+    });
     fixture2.detectChanges();
     expect(fixture2.componentInstance.active()).toBe(false);
+    expect(readyEmitted).toBe(true);
   });
 });

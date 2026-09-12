@@ -20,26 +20,31 @@ export class AmbientLayer {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly tracker = inject(PointerTracker);
 
+  readonly cursorAuraTransform = computed(() => {
+    if (!this.isBrowser || prefersReducedMotion() || !this.tracker.isFine()) return 'none';
+    return `translate3d(${this.tracker.x()}px, ${this.tracker.y()}px, 0)`;
+  });
+
   readonly mesh1Transform = computed(() => {
     if (!this.isBrowser || prefersReducedMotion() || !this.tracker.isFine()) return 'none';
-    const dx = Math.round((this.tracker.nx() - 0.5) * 60);
-    const dy = Math.round((this.tracker.ny() - 0.5) * 60);
+    const dx = Math.round((this.tracker.nx() - 0.5) * 80);
+    const dy = Math.round((this.tracker.ny() - 0.5) * 80);
     return `translate3d(${dx}px, ${dy}px, 0)`;
   });
 
   readonly mesh2Transform = computed(() => {
     if (!this.isBrowser || prefersReducedMotion() || !this.tracker.isFine()) return 'none';
-    const dx = Math.round((0.5 - this.tracker.nx()) * 40);
-    const dy = Math.round((0.5 - this.tracker.ny()) * 40);
+    const dx = Math.round((0.5 - this.tracker.nx()) * 60);
+    const dy = Math.round((0.5 - this.tracker.ny()) * 60);
     return `translate3d(${dx}px, ${dy}px, 0)`;
   });
 
   readonly gridTransform = computed(() => {
     if (!this.isBrowser || prefersReducedMotion() || !this.tracker.isFine()) return 'none';
-    const rotX = ((this.tracker.ny() - 0.5) * -3).toFixed(2);
-    const rotY = ((this.tracker.nx() - 0.5) * 3).toFixed(2);
-    const dx = Math.round((this.tracker.nx() - 0.5) * 15);
-    const dy = Math.round((this.tracker.ny() - 0.5) * 15);
+    const rotX = ((this.tracker.ny() - 0.5) * -4).toFixed(2);
+    const rotY = ((this.tracker.nx() - 0.5) * 4).toFixed(2);
+    const dx = Math.round((this.tracker.nx() - 0.5) * 20);
+    const dy = Math.round((this.tracker.ny() - 0.5) * 20);
     return `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) translate3d(${dx}px, ${dy}px, 0)`;
   });
 }

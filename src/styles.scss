@@ -19,8 +19,8 @@
   --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --maxw: min(1680px, 92vw);
-  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --dur: 320ms;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur: 650ms;
 
   /* Fluid typography scale (two-tier jump: display & functional) */
   --t-display: clamp(2.5rem, 0.8rem + 7.5vw, 7rem);

@@ -3,14 +3,64 @@
   min-height: calc(100svh - 48px);
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: clamp(48px, 6svh, 80px) 0 clamp(20px, 3svh, 40px);
+  justify-content: space-between;
+  padding: clamp(36px, 4svh, 64px) 0 clamp(20px, 3svh, 40px);
   box-sizing: border-box;
+}
+
+.hero-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: clamp(140px, 14vw, 175px);
+  margin-bottom: clamp(14px, 2svh, 24px);
 }
 
 .hero .eyebrow {
   display: block;
-  margin-bottom: clamp(14px, 2svh, 24px);
+}
+
+.hero-telemetry {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--t-mono);
+  letter-spacing: 0.12em;
+  color: var(--fg-dim);
+}
+
+.pulse-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  animation: pulse-glow 2.5s ease-in-out infinite alternate;
+}
+
+@keyframes pulse-glow {
+  0% { opacity: 0.4; }
+  100% { opacity: 1; }
+}
+
+.hero-stage {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: clamp(24px, 4vw, 64px);
+  align-items: center;
+}
+
+@media (max-width: 960px) {
+  .hero-stage {
+    grid-template-columns: 1fr;
+    gap: clamp(20px, 3svh, 40px);
+  }
+}
+
+.hero-centerpiece-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .hero h1 {
@@ -41,24 +91,22 @@
   line-height: 1.5;
 }
 
-/* One staggered mask-reveal on load, once (BRIEF.md §6, motion 2).
-   The reduced-motion reset collapses it to its final frame. */
+/* Staggered mask-reveal, triggered once on load (BRIEF.md §6, motion 2).
+   Synchronized to intro-loader dismissal; slow and silky (1200ms). */
 .line {
   display: block;
   overflow: hidden;
 }
 
-.line > span {
-  display: block;
-  animation: rise 620ms var(--ease) both;
-}
-
-.line:nth-of-type(2) > span {
-  animation-delay: 90ms;
-}
-
+.line > span,
 .hero .role > span {
-  animation-delay: 180ms;
+  display: block;
+  transform: translateY(105%);
+}
+
+.line.revealed > span,
+.hero .role.revealed > span {
+  animation: rise 1200ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes rise {
@@ -67,6 +115,14 @@
   }
   to {
     transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line > span,
+  .hero .role > span {
+    transform: none !important;
+    animation: none !important;
   }
 }
 
@@ -260,10 +316,12 @@ section {
   z-index: 50;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  min-height: 28px;
-  min-width: 28px;
+  width: 148px;
+  min-height: 32px;
   padding: 6px 12px;
+  box-sizing: border-box;
   font-family: var(--mono);
   font-size: var(--t-mono);
   letter-spacing: 0.13em;
@@ -437,38 +495,42 @@ h1, h2, h3, h4 {
   }
 }
 
-/* W13: Cross-Seam Scroll-Driven Transitions (Geometry-only transforms preserve full WCAG contrast) */
+/* Scroll as a timeline — Cards & sections zoom in from bottom as you scroll (Obermann style) */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .tenet,
     .timeline-item,
     .contact-list li {
-      animation: seamItemEnter linear both;
+      animation: timelineCardZoom linear both;
       animation-timeline: view();
-      animation-range: entry 5% cover 25%;
+      animation-range: entry 0% cover 35%;
     }
 
-    @keyframes seamItemEnter {
+    @keyframes timelineCardZoom {
       from {
-        transform: translateY(16px);
+        transform: translateY(75px) scale(0.92);
+        transform-origin: center bottom;
       }
       to {
-        transform: translateY(0);
+        transform: translateY(0) scale(1);
+        transform-origin: center bottom;
       }
     }
 
     .impact-grid {
-      animation: seamImpactEnter linear both;
+      animation: timelineImpactZoom linear both;
       animation-timeline: view();
-      animation-range: entry 10% cover 30%;
+      animation-range: entry 0% cover 38%;
     }
 
-    @keyframes seamImpactEnter {
+    @keyframes timelineImpactZoom {
       from {
-        transform: scale(0.97) translateY(20px);
+        transform: translateY(90px) scale(0.90);
+        transform-origin: center bottom;
       }
       to {
-        transform: scale(1) translateY(0);
+        transform: translateY(0) scale(1);
+        transform-origin: center bottom;
       }
     }
   }

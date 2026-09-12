@@ -1,4 +1,5 @@
-import { Component, DestroyRef, afterNextRender, computed, inject, viewChild } from '@angular/core';
+import { Component, DestroyRef, PLATFORM_ID, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
 import { Reel } from '../reel/reel';
 import { SectionRule } from '../ui/section-rule';
@@ -7,10 +8,12 @@ import { Hud } from '../ui/hud';
 import { Cursor } from '../motion/cursor';
 import { AmbientLayer } from '../ui/ambient-layer';
 import { IntroLoader } from '../ui/intro-loader';
+import { HeroCenterpiece } from '../ui/hero-centerpiece';
 import { initSmoothScroll } from '../motion/smooth-scroll';
 import { ScrollPort } from '../motion/scroll-port';
 import { ThemeService } from '../theme/theme';
 import { SectionTracker } from '../motion/section-tracker';
+import { prefersReducedMotion } from '../motion/reduced-motion';
 import { ABOUT } from '../content/about';
 import { BELIEFS } from '../content/beliefs';
 import { EDUCATION } from '../content/education';
@@ -19,7 +22,7 @@ import { PROFILE } from '../content/profile.generated';
 
 @Component({
   selector: 'app-page',
-  imports: [IntroLoader, AmbientLayer, Reel, SectionRule, MetricTile, Hud, Cursor],
+  imports: [IntroLoader, AmbientLayer, Reel, SectionRule, MetricTile, Hud, Cursor, HeroCenterpiece],
   templateUrl: './page.html',
   styleUrl: './page.scss',
 })
@@ -39,7 +42,14 @@ export class Page {
   private readonly theme = inject(ThemeService);
   readonly themeLabel = this.theme.label;
 
+  readonly pageRevealed = signal(false);
+
   constructor() {
+    const isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+    if (!isBrowser || prefersReducedMotion()) {
+      this.pageRevealed.set(true);
+    }
+
     const destroyRef = inject(DestroyRef);
     inject(Title).setTitle(`${PROFILE.identity.name} — ${PROFILE.identity.headline}`);
     inject(Meta).updateTag({ name: 'description', content: PROFILE.meta.description });
@@ -81,5 +91,9 @@ export class Page {
 
   cycleTheme(): void {
     this.theme.next();
+  }
+
+  onLoaderReady(): void {
+    this.pageRevealed.set(true);
   }
 }

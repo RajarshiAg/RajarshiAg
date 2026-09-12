@@ -10,27 +10,38 @@
   <span class="theme-label">Theme &middot; {{ themeLabel() }}</span>
 </button>
 
-<app-intro-loader />
+<app-intro-loader (ready)="onLoaderReady()" />
 <app-ambient-layer />
 <app-cursor />
 
 <main class="wrap">
-  <!-- Hero — BRIEF.md §3. Sized to what it holds; never 100vh (§4). -->
+  <!-- Hero — BRIEF.md §3 & Owner Review (Rishabh/Juba centerpiece + synchronized reveal) -->
   <header class="hero">
-    <span class="mono eyebrow">{{ profile.identity.credentials }}</span>
+    <div class="hero-top-row">
+      <span class="mono eyebrow">{{ profile.identity.credentials }}</span>
+      <span class="mono hero-telemetry"><span class="pulse-dot"></span>SYS // ONLINE</span>
+    </div>
 
-    <h1>
-      @for (word of nameLines; track word) {
-        <span class="line"
-          ><span>{{ word }}</span></span
-        >
-      }
-    </h1>
+    <div class="hero-stage">
+      <div class="hero-typography">
+        <h1>
+          @for (word of nameLines; track word; let i = $index) {
+            <span class="line" [class.revealed]="pageRevealed()">
+              <span [style.animation-delay.ms]="i * 180">{{ word }}</span>
+            </span>
+          }
+        </h1>
 
-    <p class="role">
-      <span>{{ profile.identity.headline }}</span>
-    </p>
-    <p class="subhead">{{ profile.identity.subhead }}</p>
+        <p class="role" [class.revealed]="pageRevealed()">
+          <span [style.animation-delay.ms]="nameLines.length * 180">{{ profile.identity.headline }}</span>
+        </p>
+        <p class="subhead">{{ profile.identity.subhead }}</p>
+      </div>
+
+      <div class="hero-centerpiece-container">
+        <app-hero-centerpiece />
+      </div>
+    </div>
   </header>
 
   <!-- 00 — How I work -->

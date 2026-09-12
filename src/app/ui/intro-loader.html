@@ -9,7 +9,7 @@
         <div class="loader-bar" [style.width.%]="percent()"></div>
       </div>
       <div class="loader-status mono">
-        <span>INITIALIZING</span>
+        <span class="status-msg">{{ statusText() }}</span>
         <span class="count">{{ percent() }}%</span>
       </div>
     </div>

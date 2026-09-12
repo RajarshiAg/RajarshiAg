@@ -1,11 +1,11 @@
 import { DOCUMENT, PLATFORM_ID, Service, effect, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 
-/** `null` is the un-stamped system state — the document carries no data-theme. */
-export type ThemeMode = 'light' | 'dark' | null;
+/** Strictly two theme modes per owner instruction: dark and light (no auto). */
+export type ThemeMode = 'light' | 'dark';
 
 const KEY = 'theme-mode';
-const CYCLE: ThemeMode[] = [null, 'light', 'dark'];
+const CYCLE: ThemeMode[] = ['light', 'dark'];
 
 @Service()
 export class ThemeService {
@@ -14,25 +14,26 @@ export class ThemeService {
 
   readonly mode = signal<ThemeMode>(this.read());
 
-  /** 'AUTO' | 'LIGHT' | 'DARK' — what the footer HUD prints. */
-  readonly label = () => (this.mode() ?? 'auto').toUpperCase();
+  /** 'LIGHT' | 'DARK' — what the footer HUD and toggle print. */
+  readonly label = () => this.mode().toUpperCase();
 
   constructor() {
     effect(() => this.apply(this.mode()));
   }
 
   next(): void {
-    this.mode.set(CYCLE[(CYCLE.indexOf(this.mode()) + 1) % CYCLE.length]);
+    const current = this.mode();
+    this.mode.set(current === 'dark' ? 'light' : 'dark');
   }
 
   private read(): ThemeMode {
-    if (!this.isBrowser) return null;
+    if (!this.isBrowser) return 'dark';
     try {
       const v = localStorage.getItem(KEY);
-      return v === 'light' || v === 'dark' ? v : null;
+      return v === 'light' || v === 'dark' ? v : 'dark';
     } catch {
-      // Storage blocked. The system face is the correct fallback.
-      return null;
+      // Storage blocked. Dark face is the default fallback.
+      return 'dark';
     }
   }
 
