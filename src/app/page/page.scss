@@ -311,40 +311,52 @@ section {
 
 .fixed-theme {
   position: fixed;
-  top: clamp(12px, 2svh, 24px);
+  top: clamp(14px, 2.5svh, 28px);
   right: clamp(16px, 3vw, 40px);
   z-index: 50;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  width: 148px;
-  min-height: 32px;
-  padding: 6px 12px;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: 50%;
   box-sizing: border-box;
-  font-family: var(--mono);
-  font-size: var(--t-mono);
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
   color: var(--fg);
   background: color-mix(in srgb, var(--surface) 88%, transparent);
   border: 1px solid var(--edge);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   cursor: pointer;
-  transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.fixed-theme::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
 }
 
 .fixed-theme:hover {
   border-color: var(--accent);
   color: var(--accent);
+  transform: scale(1.08);
 }
 
-.theme-dot {
-  width: 6px;
-  height: 6px;
-  background: var(--accent);
-  display: inline-block;
+.theme-icon {
+  width: 22px;
+  height: 22px;
+  display: block;
+  stroke: currentColor;
+  pointer-events: none;
+  transition: transform 0.3s var(--ease);
+}
+
+.fixed-theme:hover .theme-icon {
+  transform: rotate(15deg);
 }
 
 main.wrap {

@@ -41,6 +41,7 @@ export class Page {
 
   private readonly theme = inject(ThemeService);
   readonly themeLabel = this.theme.label;
+  readonly themeMode = this.theme.mode;
 
   readonly pageRevealed = signal(false);
 
