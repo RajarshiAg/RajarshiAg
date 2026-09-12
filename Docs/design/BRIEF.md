@@ -89,12 +89,17 @@ Standing content constraints, carried from PRODUCT.md:
 
 - **Episode count:** five. Each narrative is three beats; a beat is one to three lines. If a beat needs a fourth, the episode is over-scoped.
 - **Metric tiles:** two to three per episode; three in section 02. Every tile that has a truthful "before" shows it as `before → after`. Where no honest baseline exists (recall/precision — nothing was automated), the tile says so rather than inventing one.
-- **Reel states:** collapsed, open, open-with-numbers-revealed. Exactly one episode open at a time; opening one closes the rest.
+- **Reel states:** collapsed, open, open-with-numbers-revealed. Exactly one episode open at a time; opening one closes the rest — **except under reduced motion** (below), where every episode opens and a head press closes its own.
 - **Copy ranges to survive:** episode titles up to 34 characters, role lines up to 60, figures up to 14 characters including the arrow (`$3k → $24k/mo`).
 - **Theme:** light (default), dark, and the un-stamped system state. All three must resolve correctly.
 - **Accent:** one, bronze, with a light-ground and a dark-ground value (`Docs/design/PALETTE.md`).
 - **No-JS:** every episode renders open. No empty page.
-- **Reduced motion:** every reveal resolves instantly to its final state.
+- **Reduced motion:** every reveal resolves instantly to its final state. Auto-open
+  does not run for this reader, so the reel opens **every** episode rather than
+  leaving them scrolling past collapsed titles — the same state the no-JS reader
+  gets. A head press still closes its own episode, so `aria-expanded` stays a
+  control and not a label; **Next** only ever reveals its target, never closes it.
+  (`/impeccable animate`, 2026-09-11; recorded in `.scratch/specs/SPEC-01-scroll-auto-open.md`.)
 
 ---
 
@@ -150,6 +155,14 @@ Everything is present at rest. No element sits at `opacity: 0` waiting for an ob
 
 ## Mocks
 
-- Structure, approved: https://claude.ai/code/artifact/f01848c9-50d4-4a9d-b97d-2abac3528000
+- Structure, **superseded**: https://claude.ai/code/artifact/f01848c9-50d4-4a9d-b97d-2abac3528000
 - Centrepiece exploration, superseded: https://claude.ai/code/artifact/b83cf644-70fa-4552-8b7a-628d3f3e4001
+
+**Do not diff the build against the Structure mock.** Checked 2026-09-11: it
+still shows **six** episodes in the pre-reorder sequence, and still carries the
+three palette tokens that failed AA (`#A77D49`, `#C3BBA3`, `#302C24`). Both were
+superseded by owner decisions recorded in
+`.claude/plans/portfolio-reel-build.plan.md` — seven episodes in the owner's
+order, and the corrected tokens in `Docs/design/PALETTE.md`. The mock is kept
+only as a record of the approved *shape*.
 - Visual research and sources: `Docs/reference/DIRECTION.md`

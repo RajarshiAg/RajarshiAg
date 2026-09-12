@@ -3,11 +3,10 @@
     [episode]="episode"
     [index]="i"
     [total]="episodes.length"
-    [open]="openIndex() === i"
-    [skipped]="skipped().has(i)"
+    [open]="isOpen(i)"
     [last]="last"
-    (headPressed)="open(i)"
-    (skipPressed)="skip(i)"
+    [instant]="instantIndex() === i"
+    (headPressed)="chooseEpisode(i)"
     (nextPressed)="next(i)"
   />
 }

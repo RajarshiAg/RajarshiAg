@@ -1,3 +1,4 @@
+<span #marker class="ep-trigger" aria-hidden="true"></span>
 <button
   type="button"
   class="ep-head"
@@ -19,7 +20,8 @@
       <div class="ep-gutter" aria-hidden="true"></div>
       <div>
         <p class="lede">
-          {{ episode().lede.head }}<em>{{ episode().lede.em }}</em>{{ episode().lede.tail }}
+          {{ episode().lede.head }}<em>{{ episode().lede.em }}</em
+          >{{ episode().lede.tail }}
         </p>
 
         <div class="beats">
@@ -31,7 +33,7 @@
                   @if (part.strong) {
                     <b>{{ part.t }}</b>
                   } @else {
-                    {{ part.t }}
+                    <span>{{ part.t }}</span>
                   }
                 }
               </p>
@@ -46,10 +48,6 @@
             }
           </ul>
         }
-
-        <button type="button" class="skip" (click)="skipPressed.emit()">
-          Skip to the numbers &darr;
-        </button>
 
         <div class="numbers">
           <div class="cap">What this stage was worth</div>

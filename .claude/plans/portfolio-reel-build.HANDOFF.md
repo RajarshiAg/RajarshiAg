@@ -1,3 +1,7 @@
+> **SUPERSEDED 2026-09-11.** Every open item in this document is now closed.
+> The current handoff is `portfolio-reel-verification.HANDOFF.md` — read that
+> instead. This is kept as the record of the build phase.
+
 # Handoff — portfolio reel build
 
 **Plan:** `.claude/plans/portfolio-reel-build.plan.md` (approved, "go ahead")
@@ -101,25 +105,16 @@ condition is asserted never to state a reason.
 - Outside this repo: the CV still says 31 → 11 minutes; LinkedIn still says
   97%/95%, "94% of data triage", and carries two conflicting email addresses.
 
-## Late note — all three pinned design artifacts moved
+## Late note — resolved 2026-09-11
 
-On 2026-09-07, after this handoff was written, **every artifact the design docs
-pin was republished from outside this session.** The build was written against
-their previous versions. Re-read each (Artifact tool, `action: "read"`, the URL)
-and diff before assuming the code still matches what was approved:
+All three pinned artifacts were republished after this handoff was written, and
+the concern was that the build no longer matched them. Both readable ones have
+now been checked by hand.
 
-| Artifact | Pinned by | New version | Diff against |
-|---|---|---|---|
-| Structure, approved | `BRIEF.md` §Mocks | `1788725330-ad1f` | `BRIEF.md` §3, `Docs/design/mocks/reel.html` |
-| Reel Palette Specimen | `PALETTE.md` | `1788807225-97a1` | `PALETTE.md` tokens, `src/app/theme/palette.ts`, `src/styles.scss` |
-| Centrepiece Comparison | `BRIEF.md` §Mocks (superseded) | `1788725071-2993` | nothing — marked superseded; ignore unless it was un-superseded |
+| Artifact | Verdict |
+|---|---|
+| Reel Palette Specimen | **No drift.** All twelve hexes on both faces match `PALETTE.md`, `theme/palette.ts` and `styles.scss` exactly. This was the load-bearing check. |
+| Structure, approved | **Stale, and now marked superseded in `BRIEF.md` §Mocks.** Still six episodes, still the pre-correction failing tokens. Owner ruling: the plan wins. |
+| Centrepiece Comparison | Superseded. Not read. |
 
-**The palette one is the load-bearing check.** `PALETTE.md` is the source
-`src/app/theme/palette.ts` is typed from, `src/styles.scss` hard-codes the same
-six tokens per face, and `palette.spec.ts` asserts their contrast ratios. If the
-specimen's values moved, all three drift together and the spec will keep passing
-against the *old* numbers — it verifies ratios, not that the values still match
-the source. Diff the hexes by hand.
-
-If any of them changed, that is a design change and belongs to impeccable
-(`/impeccable colorize` for the palette), not to the build.
+Nothing to do. Evidence in `.scratch/VERIFICATION-REPORT.md`.

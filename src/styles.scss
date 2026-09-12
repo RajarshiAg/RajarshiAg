@@ -18,9 +18,26 @@
   --body: 'IBM Plex Sans', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --maxw: 1120px;
-  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --dur: 320ms;
+  --maxw: min(1680px, 92vw);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur: 650ms;
+
+  /* Fluid typography scale (two-tier jump: display & functional) */
+  --t-display: clamp(2.5rem, 0.8rem + 7.5vw, 7rem);
+  --t-headline: clamp(1.85rem, 0.7rem + 4vw, 3.75rem);
+  --t-title: clamp(1.35rem, 0.5rem + 2.2vw, 2.25rem);
+  --t-lede: clamp(1.05rem, 0.3rem + 1vw, 1.35rem);
+  --t-body: clamp(1rem, 0.15rem + 0.75vw, 1.125rem);
+  --t-small: clamp(0.85rem, 0.1rem + 0.55vw, 0.95rem);
+  --t-mono: clamp(0.7rem, 0.05rem + 0.45vw, 0.82rem);
+
+  /* Fluid spacing tokens */
+  --s-1: clamp(0.5rem, 0.2rem + 0.8vw, 0.75rem);
+  --s-2: clamp(0.875rem, 0.4rem + 1.2vw, 1.35rem);
+  --s-3: clamp(1.5rem, 0.7rem + 2vw, 2.25rem);
+  --s-4: clamp(2.5rem, 1.2rem + 3.2vw, 4rem);
+  --s-5: clamp(3.5rem, 1.8rem + 4.5vw, 6rem);
+  --s-6: clamp(5rem, 2.5rem + 6.5vw, 8.5rem);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -56,7 +73,7 @@ body {
   background: var(--ground);
   color: var(--fg);
   font-family: var(--body);
-  font-size: 16px;
+  font-size: var(--t-body);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
@@ -89,25 +106,37 @@ a {
 .wrap {
   max-width: var(--maxw);
   margin: 0 auto;
-  padding: 0 28px;
+  padding: 0 clamp(20px, 3.5vw, 64px);
 }
 
 .mono {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--t-mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--fg-dim);
 }
 
-/* Metric tile grid. auto-fit with a wide floor so a lone tile never sits
-   alone in a row (BRIEF.md §6). */
+/* Metric tile grid. auto-fit collapses the tracks it cannot fill, so a two- or
+   three-tile grid stretches to fill its row at most widths (BRIEF.md §6). */
 .figs {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
   gap: 1px;
   background: var(--hair-2);
   border: 1px solid var(--hair-2);
+  container-type: inline-size;
+}
+
+/* The one width band auto-fit gets wrong: three tiles where exactly two columns
+   fit leaves the third alone in a half-empty row — measured at 400px, which is a
+   phone (`/impeccable audit`, P1). Two columns need 337px, three need 506px, and
+   the query reads the grid's own width, so it tracks the real column count
+   rather than guessing at it from the viewport. */
+@container (337px <= width <= 505px) {
+  .figs > app-metric-tile:nth-child(3):last-child {
+    grid-column: 1 / -1;
+  }
 }
 
 .skip-link {
@@ -119,7 +148,7 @@ a {
   padding: 10px 14px;
   z-index: 10;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--t-mono);
   letter-spacing: 0.13em;
   text-transform: uppercase;
 }
@@ -135,6 +164,11 @@ a {
   *::after {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
+    /* Without this the hero's staggered lines keep their 90ms and 180ms delays,
+       and `animation-fill-mode: both` holds them at the *start* frame until the
+       delay elapses — a reveal that does not resolve instantly, which is what
+       BRIEF.md §5 asks for. */
+    animation-delay: 0ms !important;
     transition: none !important;
     scroll-behavior: auto !important;
   }
@@ -164,4 +198,30 @@ a {
 [data-reveal='in'] {
   transform: scaleX(1);
   transition: transform 700ms var(--ease);
+}
+
+/* No JS: every episode renders open, and the controls that need JS go away
+   rather than sitting there inert (BRIEF.md §5, "every episode renders open").
+
+   Keyed off the class the head script adds, not off <noscript>. The build
+   escapes a <style> inside <noscript> into literal text, so the rules that lived
+   there never applied to anything — the page shipped with one episode readable
+   and six collapsed for any reader without scripting. */
+html:not(.js) {
+  .ep-body {
+    grid-template-rows: 1fr !important;
+  }
+
+  .ep-clip {
+    visibility: visible !important;
+  }
+
+  .ep .numbers {
+    display: block !important;
+  }
+
+  .ep .next,
+  app-intro-loader {
+    display: none !important;
+  }
 }

@@ -4,14 +4,29 @@
   position: relative;
 }
 
+.ep-trigger {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .ep-head {
+  position: sticky;
+  top: clamp(40px, 6vh, 46px);
+  z-index: 20;
+  background: color-mix(in srgb, var(--ground) 85%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   display: grid;
   grid-template-columns: 104px 1fr auto;
   gap: 24px;
   align-items: baseline;
   width: 100%;
   text-align: left;
-  background: none;
   border: 0;
   padding: 26px 0;
   cursor: pointer;
@@ -94,6 +109,15 @@
   transition-delay: 0s;
 }
 
+/* Closing an episode that sits above the reader shifts everything below it. The
+   shift is corrected by measuring, and a 320ms animation cannot be measured in
+   one frame — so a collapse that happens off-screen happens at once instead.
+   Nothing is lost: the reader is not looking at it. */
+:host([data-instant='true']) .ep-body,
+:host([data-instant='true']) .ep-clip {
+  transition: none;
+}
+
 .ep-inner {
   display: grid;
   grid-template-columns: 104px 1fr;
@@ -101,14 +125,18 @@
   padding: 0 0 34px;
 }
 
+:host([data-open='true']) .ep-inner {
+  min-height: min(70svh, 720px);
+}
+
 .lede {
   font-family: var(--display);
-  font-size: clamp(22px, 2.9vw, 32px);
+  font-size: var(--t-headline, clamp(22px, 2.9vw, 36px));
   font-weight: 700;
   font-stretch: 106%;
   letter-spacing: -0.022em;
   line-height: 1.14;
-  max-width: 24ch;
+  max-width: 32ch;
   margin: 0 0 18px;
 }
 
@@ -169,39 +197,10 @@
   color: var(--fg-dim);
 }
 
-.skip {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin: 26px 0 0;
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  background: none;
-  border: 1px solid var(--edge);
-  color: var(--fg);
-  padding: 9px 14px;
-  cursor: pointer;
-}
-
-.skip:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-:host([data-skipped='true']) .skip {
-  display: none;
-}
-
 .numbers {
-  display: none;
+  display: block;
   margin: 28px 0 0;
   border-top: 1px solid var(--hair);
-}
-
-:host([data-skipped='true']) .numbers {
-  display: block;
 }
 
 .numbers .cap {
@@ -228,23 +227,28 @@
 
 .next button {
   font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.13em;
+  font-size: 11px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  background: var(--fg);
-  color: var(--ground);
-  border: 0;
-  padding: 10px 15px;
+  background: transparent;
+  color: var(--fg-dim);
+  border: 1px solid var(--hair);
+  padding: 8px 18px;
+  border-radius: 2px;
   cursor: pointer;
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease), background-color 0.2s var(--ease);
 }
 
 .next button:hover:not(:disabled) {
-  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
 .next button:disabled {
   cursor: default;
-  opacity: 0.55;
+  opacity: 0.4;
+  border-color: transparent;
 }
 
 @media (max-width: 720px) {
@@ -263,5 +267,105 @@
 
   .ep-gutter {
     display: none;
+  }
+}
+
+/* Directional fly-in choreography for open episode content (Obermann style) */
+:host([data-open="true"]) {
+  .lede {
+    animation: epLedeReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .beat:nth-child(odd) {
+    animation: epBeatLeft 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .beat:nth-child(even) {
+    animation: epBeatRight 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .chip {
+    animation: epChipPop 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .numbers {
+    animation: epNumbersUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@keyframes epLedeReveal {
+  from {
+    transform: translateY(24px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes epBeatLeft {
+  from {
+    transform: translateX(-30px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes epBeatRight {
+  from {
+    transform: translateX(30px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes epChipPop {
+  from {
+    transform: scale(0.88);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes epNumbersUp {
+  from {
+    transform: translateY(28px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* Scroll timeline effect — Cards zoom smoothly from the bottom as you scroll (Obermann style) */
+@supports (animation-timeline: view()) {
+  :host {
+    animation: episode-timeline-entry linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 35%;
+  }
+
+  @keyframes episode-timeline-entry {
+    from {
+      transform: translateY(70px) scale(0.93);
+      transform-origin: center bottom;
+    }
+    to {
+      transform: translateY(0) scale(1);
+      transform-origin: center bottom;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host,
+  :host([data-open="true"]) .lede,
+  :host([data-open="true"]) .beat,
+  :host([data-open="true"]) .chip,
+  :host([data-open="true"]) .numbers {
+    animation: none !important;
+    transform: none !important;
+    filter: none !important;
   }
 }

@@ -258,10 +258,10 @@ export const EPISODES: Episode[] = [
     ],
     stack: ['LangGraph', 'TypeScript'],
     metrics: [
-      // TODO(owner): PRODUCT.md records "~90% reduction in time to complete" once,
-      // under the auctions outcomes. It is placed here rather than on Financial
-      // extraction. If it belongs to both pipelines, or to the other one, say so —
-      // it is not duplicated and no second figure has been invented.
+      // Owner ruling, 2026-09-11: PRODUCT.md records "~90% reduction in time to
+      // complete" once, under the auctions outcomes, and it stays here. Financial
+      // extraction gets its own figures when they are measured; until then it says
+      // so rather than borrowing this one.
       {
         label: 'Time to complete',
         before: null,
@@ -326,6 +326,13 @@ export const EPISODES: Episode[] = [
         before: null,
         after: 'Multi-domain',
         condition: 'Built for one remit; now serving other domains and products company-wide.',
+      },
+      {
+        label: 'Time saved',
+        before: null,
+        after: 'Not measured',
+        condition:
+          'This pipeline has no separate baseline of its own. Rather than borrow the auction pipeline\u2019s figure, it publishes none.',
       },
     ],
   },

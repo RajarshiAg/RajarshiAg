@@ -1,4 +1,5 @@
 import { Component, DestroyRef, ElementRef, afterNextRender, inject } from '@angular/core';
+import { prefersReducedMotion } from './reduced-motion';
 
 /**
  * Lerped pointer follower (BRIEF.md §6, motion 4). `(pointer: fine)` only, never
@@ -19,7 +20,7 @@ export class Cursor {
     afterNextRender(() => {
       if (
         !matchMedia('(pointer: fine)').matches ||
-        matchMedia('(prefers-reduced-motion: reduce)').matches
+        prefersReducedMotion()
       ) {
         return;
       }

@@ -1,8 +1,10 @@
-import { Component, DestroyRef, afterNextRender, inject, input, signal } from '@angular/core';
-import { ThemeService } from '../theme/theme';
+import { Component, DestroyRef, afterNextRender, computed, inject, signal } from '@angular/core';
+import { PointerTracker } from '../motion/pointer-tracker';
+import { SectionTracker } from '../motion/section-tracker';
 
 /**
- * Footer HUD (BRIEF.md §6). Footer only — the header never repeats it.
+ * Fixed Viewport HUD (BRIEF.md §6, R2, R6, R7, W4).
+ * Shows scroll depth (SCRL), live cursor coordinates (CRSR), and active section name.
  */
 @Component({
   selector: 'app-hud',
@@ -10,18 +12,24 @@ import { ThemeService } from '../theme/theme';
   styleUrl: './hud.scss',
 })
 export class Hud {
-  readonly episodeMark = input.required<string>();
+  private readonly pointer = inject(PointerTracker);
+  private readonly sectionTracker = inject(SectionTracker);
 
-  private readonly theme = inject(ThemeService);
-  readonly themeLabel = this.theme.label;
   readonly scroll = signal(0);
+  readonly cursorX = this.pointer.x;
+  readonly cursorY = this.pointer.y;
+  readonly isFinePointer = this.pointer.isFine;
+
+  readonly sectionNumber = computed(() => this.sectionTracker.current().number);
+  readonly sectionName = computed(() => this.sectionTracker.current().name);
 
   constructor() {
     const destroyRef = inject(DestroyRef);
 
     afterNextRender(() => {
-      let queued = false;
+      this.pointer.init(destroyRef);
 
+      let queued = false;
       const measure = () => {
         queued = false;
         const max = document.documentElement.scrollHeight - innerHeight;
@@ -42,9 +50,5 @@ export class Hud {
         removeEventListener('resize', onScroll);
       });
     });
-  }
-
-  cycleTheme(): void {
-    this.theme.next();
   }
 }
