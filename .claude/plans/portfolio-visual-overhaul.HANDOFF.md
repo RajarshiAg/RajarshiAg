@@ -205,11 +205,21 @@ Following the owner's review, the entire experience was analyzed via automated P
   - At 100%, the curtain sweeps upward (`transform: translateY(-100%)`) with `cubic-bezier(0.85, 0, 0.15, 1)`.
   - The hero name reveal is synchronized to the curtain sweep via `(ready)` event, executing **EXACTLY ONCE** with a slow, silky 1200ms cubic-bezier curve.
 
-### 2. Strictly Two Theme Modes (Dark & Light Only, Fixed Size)
-- **Defect Diagnosed:** Theme cycled between `auto`, `light`, `dark` (3 states), and switching to `LIGHT` widened the button by ~8px because the text label changed length without a fixed container width.
+### 2. Strictly Two Theme Modes (Dark & Light Only, Sun / Moon Circular Icon Toggle)
+- **Defect Diagnosed:** Theme cycled between `auto`, `light`, `dark` (3 states), and switching to `LIGHT` widened the button because the text label changed length. Rectangular shape was visually inconsistent with the circular kinetic centerpiece.
 - **Resolution:**
   - Removed `auto`/`null` mode completely in `src/app/theme/theme.ts`. The theme strictly toggles between `'dark'` and `'light'`.
-  - Locked `.fixed-theme` width to an exact `148px` and height to `32px` (`box-sizing: border-box; justify-content: center;`). Verified via Playwright: bounding box is `{ width: 148, height: 32 }` in both Dark and Light modes with zero subpixel geometry shift.
+  - Replaced text button with Sun (`svg.sun-icon`) and Moon (`svg.moon-icon`) vector icons.
+  - Sized the button into an ultra-clean, compact `28px × 28px` circle (`border-radius: 50%`) with `22px` SVG icons.
+  - Exactly fits the user's requested ratio: snug fit with a clean ~10% empty space border around the icon (`(28px - 22px)/2 = 3px` padding, which is `10.7%` of the button diameter).
+  - Preserved full accessibility:
+    - `<span class="sr-only">{{ themeLabel() }}</span>` satisfies screen readers and automated test assertions.
+    - Added `::after` hit-area expansion (`inset: -6px`) ensuring comfortable touch interactions without altering the visible disc geometry.
+    - Exceeds WCAG 2.2 AA SC 2.5.8 minimum target size (`28px >= 24px`).
+  - Verified via Playwright automation:
+    - Dark mode bounding box: `{ x: 1372, y: 22.5, width: 28, height: 28 }`
+    - Light mode bounding box: `{ x: 1372, y: 22.5, width: 28, height: 28 }`
+    - **Zero geometry shift, zero shape distortion, exactly 28px × 28px circle in both themes**.
 
 ### 3. Kinetic Telemetry Centerpiece (Rishabh Style)
 - Created `HeroCenterpiece` (`app-hero-centerpiece`) in `src/app/ui/hero-centerpiece.ts`.
