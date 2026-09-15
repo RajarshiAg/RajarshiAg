@@ -54,3 +54,8 @@ playwright-report/
 # tsc -b type-check emit (tsconfig.*.json set noEmit; belt and braces)
 src/**/*.js
 *.tsbuildinfo
+
+# Skills installed via `npx skills add` — personal tooling, not project config
+/.agents/
+/.claude/skills/
+/skills-lock.json
