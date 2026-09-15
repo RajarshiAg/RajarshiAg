@@ -24,7 +24,7 @@ pnpm install
 
 ## Always go through pnpm, never bare `ng`
 
-`src/app/content/profile.generated.ts` is generated from `profile.yaml` and is
+`src/app/content/profile.generated.content.ts` is generated from `profile.yaml` and is
 not in the repo. The `prebuild` / `pretest` / `prestart` hooks regenerate it.
 
 A bare `ng build` or `ng test` skips those hooks and dies with `cannot find

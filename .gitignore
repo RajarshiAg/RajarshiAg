@@ -47,7 +47,7 @@ Thumbs.db
 .claude/settings.local.json
 
 # Generated from profile.yaml by scripts/build-profile.mjs
-/src/app/content/profile.generated.ts
+/src/app/content/profile.generated.content.ts
 test-results/
 playwright-report/
 

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-import { EPISODES } from '../src/app/content/reel';
+import { EPISODES } from '../src/app/content/reel.content';
 
 /** The reel's length belongs to the content, not to a number retyped in a test. */
 const EPISODE_COUNT = EPISODES.length;
