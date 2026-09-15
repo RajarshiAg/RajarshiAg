@@ -1,0 +1,376 @@
+@use '../../styles/mixins' as *;
+
+:host {
+  display: block;
+  border-bottom: 1px solid var(--hair);
+  position: relative;
+}
+
+.ep-trigger {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ep-head {
+  position: sticky;
+  top: clamp(40px, 6vh, 46px);
+  z-index: 20;
+  background: color-mix(in srgb, var(--ground) 85%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: grid;
+  grid-template-columns: 104px 1fr auto;
+  gap: 24px;
+  align-items: baseline;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  padding: 26px 0;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+
+.ep-head:hover .ep-title {
+  color: var(--accent);
+}
+
+.ep-when {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--fg-dim);
+  text-transform: uppercase;
+}
+
+.ep-name {
+  display: block;
+}
+
+.ep-title {
+  display: block;
+  font-family: var(--display);
+  font-size: clamp(24px, 3.4vw, 40px);
+  font-weight: 800;
+  font-stretch: 108%;
+  letter-spacing: -0.028em;
+  line-height: 1.02;
+  transition: color 0.2s var(--ease);
+}
+
+.ep-role {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+  margin-top: 9px;
+}
+
+.ep-mark {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--fg-dim);
+  white-space: nowrap;
+  padding-top: 6px;
+}
+
+:host([data-open='true']) .ep-mark,
+:host([data-open='true']) .ep-title {
+  color: var(--accent);
+}
+
+/* The signature move: 0fr -> 1fr, so nothing has to measure a height.
+   The content stays in the served DOM either way; visibility is what hides it
+   from assistive technology while collapsed. */
+.ep-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur) var(--ease);
+}
+
+.ep-clip {
+  overflow: hidden;
+  visibility: hidden;
+  transition: visibility 0s linear var(--dur);
+}
+
+:host([data-open='true']) .ep-body {
+  grid-template-rows: 1fr;
+}
+
+:host([data-open='true']) .ep-clip {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+/* Closing an episode that sits above the reader shifts everything below it. The
+   shift is corrected by measuring, and a 320ms animation cannot be measured in
+   one frame — so a collapse that happens off-screen happens at once instead.
+   Nothing is lost: the reader is not looking at it. */
+:host([data-instant='true']) .ep-body,
+:host([data-instant='true']) .ep-clip {
+  transition: none;
+}
+
+.ep-inner {
+  display: grid;
+  grid-template-columns: 104px 1fr;
+  gap: 24px;
+  padding: 0 0 34px;
+}
+
+:host([data-open='true']) .ep-inner {
+  min-height: min(70svh, 720px);
+}
+
+.lede {
+  font-family: var(--display);
+  font-size: var(--t-headline, clamp(22px, 2.9vw, 36px));
+  font-weight: 700;
+  font-stretch: 106%;
+  letter-spacing: -0.022em;
+  line-height: 1.14;
+  max-width: 32ch;
+  margin: 0 0 18px;
+}
+
+.lede em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.beats {
+  border-top: 1px solid var(--hair-2);
+  max-width: 66ch;
+}
+
+.beat {
+  display: grid;
+  grid-template-columns: 82px 1fr;
+  gap: 20px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--hair-2);
+  align-items: start;
+}
+
+.beat .k {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  padding-top: 4px;
+}
+
+.beat p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--fg-dim);
+}
+
+.beat p b {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  border: 1px solid var(--edge);
+  padding: 3px 7px;
+  color: var(--fg-dim);
+}
+
+.numbers {
+  display: block;
+  margin: 28px 0 0;
+  border-top: 1px solid var(--hair);
+}
+
+.numbers .cap {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+  padding: 14px 0 16px;
+}
+
+.next {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 0 0;
+}
+
+.next .bar {
+  height: 1px;
+  flex: 1;
+  background: var(--hair);
+}
+
+.next button {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: transparent;
+  color: var(--fg-dim);
+  border: 1px solid var(--hair);
+  padding: 8px 18px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s var(--ease),
+    color 0.2s var(--ease),
+    background-color 0.2s var(--ease);
+}
+
+.next button:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.next button:disabled {
+  cursor: default;
+  opacity: 0.4;
+  border-color: transparent;
+}
+
+@include mobile {
+  .ep-head {
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+
+  .ep-when {
+    grid-column: 1 / -1;
+  }
+
+  .ep-inner {
+    grid-template-columns: 1fr;
+  }
+
+  .ep-gutter {
+    display: none;
+  }
+}
+
+/* Directional fly-in choreography for open episode content (Obermann style) */
+:host([data-open='true']) {
+  .lede {
+    animation: epLedeReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .beat:nth-child(odd) {
+    animation: epBeatLeft 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .beat:nth-child(even) {
+    animation: epBeatRight 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .chip {
+    animation: epChipPop 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .numbers {
+    animation: epNumbersUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@keyframes epLedeReveal {
+  from {
+    transform: translateY(24px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes epBeatLeft {
+  from {
+    transform: translateX(-30px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes epBeatRight {
+  from {
+    transform: translateX(30px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes epChipPop {
+  from {
+    transform: scale(0.88);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes epNumbersUp {
+  from {
+    transform: translateY(28px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* Scroll timeline effect — Cards zoom smoothly from the bottom as you scroll (Obermann style) */
+@supports (animation-timeline: view()) {
+  :host {
+    animation: episode-timeline-entry linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 35%;
+  }
+
+  @keyframes episode-timeline-entry {
+    from {
+      transform: translateY(70px) scale(0.93);
+      transform-origin: center bottom;
+    }
+    to {
+      transform: translateY(0) scale(1);
+      transform-origin: center bottom;
+    }
+  }
+}
+
+@include reduced-motion {
+  :host,
+  :host([data-open='true']) .lede,
+  :host([data-open='true']) .beat,
+  :host([data-open='true']) .chip,
+  :host([data-open='true']) .numbers {
+    animation: none !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}

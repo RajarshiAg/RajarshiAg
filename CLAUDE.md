@@ -11,6 +11,35 @@ This repository holds the source for the owner's personal portfolio web applicat
 - Package manager: pnpm
 - Test runner: Vitest (via `ng test`)
 
+## Project structure
+
+Everything under `src/app` lives in one of these directories. Put new code in the
+one that matches, and follow the file-naming pattern — the suffix is how the kind
+of a file is read at a glance.
+
+- `components/` — reusable components, one directory each, four files:
+  `<name>.component.ts`, `.html`, `.scss`, `.spec.ts`. The template and the
+  stylesheet are always separate files, never inline.
+- `containers/` — the page that composes the components. `<name>.container.*`,
+  same four files.
+- `directives/` — attribute directives, `<name>.directive.ts` (+ spec).
+- `helpers/` — pure functions usable from more than one place,
+  `<name>.helper.ts` (+ spec). No DI, no state.
+- `interfaces/` — one shape per file, `<name>.interface.ts`, re-exported from
+  `interfaces/index.ts` so a consumer needing several writes one import.
+- `types/` — type declarations only, `<name>.d.ts`.
+- `services/` — injectables, `<name>.service.ts` (+ spec), `@Service()`.
+- `content/` — the site's copy and figures as typed constants,
+  `<name>.content.ts`. Data, not logic; PRODUCT.md governs the values.
+- `styles/` — the global stylesheets. `colors.scss` holds every colour and
+  `variables.scss` every other token; both are declarations, so they are loaded
+  exactly once from `src/styles.scss` and reached everywhere else through
+  `var(--token)`. `_mixins.scss` holds breakpoints and media-query mixins, emits
+  nothing, and is the one file a component `@use`s.
+
+Component stylesheets must not `@use` `colors.scss` or `variables.scss` — that
+copies the `:root` blocks into every component's stylesheet. Use `var(--token)`.
+
 ## Common commands
 
 - `pnpm start` / `ng serve` — run the dev server (http://localhost:4200)

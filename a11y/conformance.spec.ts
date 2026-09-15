@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-import { EPISODES } from '../src/app/content/reel';
+import { EPISODES } from '../src/app/content/reel.content';
 
 /** The reel's length belongs to the content, not to a number retyped in a test. */
 const EPISODE_COUNT = EPISODES.length;
@@ -168,7 +168,7 @@ test.describe('reduced motion', () => {
     await page.waitForTimeout(500);
 
     expect(await page.evaluate(() => window.scrollY)).toBe(settled);
-    expect(await page.locator('.ep[data-open="true"]')).toHaveCount(EPISODE_COUNT);
+    await expect(page.locator('.ep[data-open="true"]')).toHaveCount(EPISODE_COUNT);
   });
 });
 
