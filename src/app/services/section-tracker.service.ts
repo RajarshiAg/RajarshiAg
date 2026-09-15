@@ -21,7 +21,8 @@ export class SectionTracker {
     const update = () => {
       queued = false;
       const readingLine = window.innerHeight * 0.35;
-      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 50;
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 50;
 
       let active = sections[0];
 
@@ -75,7 +76,11 @@ export class SectionTracker {
     let mutObserver: MutationObserver | null = null;
     if (reelEl && typeof MutationObserver !== 'undefined') {
       mutObserver = new MutationObserver(() => update());
-      mutObserver.observe(reelEl, { attributes: true, subtree: true, attributeFilter: ['data-open'] });
+      mutObserver.observe(reelEl, {
+        attributes: true,
+        subtree: true,
+        attributeFilter: ['data-open'],
+      });
     }
 
     destroyRef.onDestroy(() => {

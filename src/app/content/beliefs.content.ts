@@ -9,7 +9,9 @@ export const BELIEFS: Belief[] = [
   {
     claim: 'Do the job by hand before you automate it.',
     evidence: [
-      { t: 'I structured auction records manually before writing a line of pipeline. That is how I found the bottleneck was ' },
+      {
+        t: 'I structured auction records manually before writing a line of pipeline. That is how I found the bottleneck was ',
+      },
       { t: 'triage, not writing', strong: true },
       { t: ' — which is not where anyone assumed it was.' },
     ],
@@ -27,13 +29,17 @@ export const BELIEFS: Belief[] = [
     evidence: [
       { t: 'Every number I publish is analyst time. ' },
       { t: 'AI processing is excluded', strong: true },
-      { t: ' — counting it would flatter the result and tell you nothing about whether the job got easier.' },
+      {
+        t: ' — counting it would flatter the result and tell you nothing about whether the job got easier.',
+      },
     ],
   },
   {
     claim: 'A model you cannot swap out is a model you are stuck with.',
     evidence: [
-      { t: 'Teams could not move to better models because nothing had an evaluation pipeline. I made one ' },
+      {
+        t: 'Teams could not move to better models because nothing had an evaluation pipeline. I made one ',
+      },
       { t: 'a condition of onboarding', strong: true },
       { t: ' to the platform I run.' },
     ],

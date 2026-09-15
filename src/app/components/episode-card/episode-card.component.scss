@@ -238,7 +238,10 @@
   padding: 8px 18px;
   border-radius: 2px;
   cursor: pointer;
-  transition: border-color 0.2s var(--ease), color 0.2s var(--ease), background-color 0.2s var(--ease);
+  transition:
+    border-color 0.2s var(--ease),
+    color 0.2s var(--ease),
+    background-color 0.2s var(--ease);
 }
 
 .next button:hover:not(:disabled) {
@@ -273,7 +276,7 @@
 }
 
 /* Directional fly-in choreography for open episode content (Obermann style) */
-:host([data-open="true"]) {
+:host([data-open='true']) {
   .lede {
     animation: epLedeReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
@@ -362,10 +365,10 @@
 
 @include reduced-motion {
   :host,
-  :host([data-open="true"]) .lede,
-  :host([data-open="true"]) .beat,
-  :host([data-open="true"]) .chip,
-  :host([data-open="true"]) .numbers {
+  :host([data-open='true']) .lede,
+  :host([data-open='true']) .beat,
+  :host([data-open='true']) .chip,
+  :host([data-open='true']) .numbers {
     animation: none !important;
     transform: none !important;
     filter: none !important;

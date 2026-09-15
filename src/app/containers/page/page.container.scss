@@ -41,8 +41,12 @@
 }
 
 @keyframes pulse-glow {
-  0% { opacity: 0.4; }
-  100% { opacity: 1; }
+  0% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 1;
+  }
 }
 
 .hero-stage {
@@ -244,7 +248,10 @@ section {
   align-items: baseline;
   color: inherit;
   border-radius: 2px;
-  transition: background-color 0.2s var(--ease), padding-left 0.2s var(--ease), color 0.2s var(--ease);
+  transition:
+    background-color 0.2s var(--ease),
+    padding-left 0.2s var(--ease),
+    color 0.2s var(--ease);
 }
 
 .contact-list a:hover,
@@ -279,7 +286,9 @@ section {
 .contact-list .arrow {
   font-size: clamp(16px, 2vw, 22px);
   color: var(--fg-dim);
-  transition: transform 0.2s var(--ease), color 0.2s var(--ease);
+  transition:
+    transform 0.2s var(--ease),
+    color 0.2s var(--ease);
 }
 
 .contact-list a:hover .arrow,
@@ -336,7 +345,10 @@ section {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   cursor: pointer;
-  transition: border-color 0.2s var(--ease), color 0.2s var(--ease), transform 0.2s var(--ease);
+  transition:
+    border-color 0.2s var(--ease),
+    color 0.2s var(--ease),
+    transform 0.2s var(--ease);
 }
 
 .fixed-theme::after {
@@ -401,7 +413,10 @@ main.wrap {
   max-width: 62ch;
 }
 
-h1, h2, h3, h4 {
+h1,
+h2,
+h3,
+h4 {
   text-wrap: balance;
 }
 
@@ -582,12 +597,11 @@ h1, h2, h3, h4 {
       transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .tenet[data-in-view="true"],
-    .timeline-item[data-in-view="true"],
-    .contact-list li[data-in-view="true"],
-    .impact-grid > *[data-in-view="true"] {
+    .tenet[data-in-view='true'],
+    .timeline-item[data-in-view='true'],
+    .contact-list li[data-in-view='true'],
+    .impact-grid > *[data-in-view='true'] {
       transform: translateY(0);
     }
   }
 }
-

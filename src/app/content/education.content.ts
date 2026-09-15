@@ -15,6 +15,7 @@ export const EDUCATION: readonly EducationEntry[] = [
     institution: 'SRM Institute of Science and Technology, Chennai',
     degree: 'B.Tech · Computer Science Engineering, Big Data Analytics',
     when: '2020 – 2024',
-    detail: 'October 2020 – April 2024 · Academic Scholar 2020–21 · Best Student Award, 2020–2024 batch.',
+    detail:
+      'October 2020 – April 2024 · Academic Scholar 2020–21 · Best Student Award, 2020–2024 batch.',
   },
 ];

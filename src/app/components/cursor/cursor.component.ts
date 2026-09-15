@@ -18,10 +18,7 @@ export class Cursor {
     const destroyRef = inject(DestroyRef);
 
     afterNextRender(() => {
-      if (
-        !matchMedia('(pointer: fine)').matches ||
-        prefersReducedMotion()
-      ) {
+      if (!matchMedia('(pointer: fine)').matches || prefersReducedMotion()) {
         return;
       }
 
@@ -37,9 +34,8 @@ export class Cursor {
       const move = (e: PointerEvent) => {
         tx = e.clientX;
         ty = e.clientY;
-        node.dataset['over'] = e.target instanceof Element && e.target.closest('a,button')
-          ? 'true'
-          : 'false';
+        node.dataset['over'] =
+          e.target instanceof Element && e.target.closest('a,button') ? 'true' : 'false';
       };
 
       const tick = () => {

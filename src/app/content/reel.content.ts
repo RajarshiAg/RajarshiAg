@@ -242,7 +242,9 @@ export const EPISODES: Episode[] = [
       {
         key: 'What broke',
         parts: [
-          { t: 'Prompt and context engineering hit a ceiling that was the model, not the instruction. It would ' },
+          {
+            t: 'Prompt and context engineering hit a ceiling that was the model, not the instruction. It would ',
+          },
           { t: 'lose track of a decision it had itself made', strong: true },
           { t: ' before producing output, or read a negation as an assertion.' },
         ],

@@ -25,7 +25,7 @@ export class HeroCenterpiece {
   readonly reducedMotion = signal(
     this.isBrowser && typeof window !== 'undefined' && typeof window.matchMedia === 'function'
       ? prefersReducedMotion()
-      : false
+      : false,
   );
 
   // Subtle 3D tilt calculated from cursor position (-8deg to +8deg)
@@ -46,7 +46,11 @@ export class HeroCenterpiece {
   });
 
   constructor() {
-    if (this.isBrowser && typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    if (
+      this.isBrowser &&
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function'
+    ) {
       const destroyRef = inject(DestroyRef);
       const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
       const listener = (e: MediaQueryListEvent) => this.reducedMotion.set(e.matches);

@@ -13,7 +13,10 @@
   border: 1px solid var(--accent);
   border-radius: 50%;
   pointer-events: none;
-  transition: width 180ms var(--ease), height 180ms var(--ease), background 180ms var(--ease);
+  transition:
+    width 180ms var(--ease),
+    height 180ms var(--ease),
+    background 180ms var(--ease);
 }
 
 :host([data-over='true']) {

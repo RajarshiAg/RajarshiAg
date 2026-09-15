@@ -168,7 +168,7 @@ test.describe('reduced motion', () => {
     await page.waitForTimeout(500);
 
     expect(await page.evaluate(() => window.scrollY)).toBe(settled);
-    expect(await page.locator('.ep[data-open="true"]')).toHaveCount(EPISODE_COUNT);
+    await expect(page.locator('.ep[data-open="true"]')).toHaveCount(EPISODE_COUNT);
   });
 });
 

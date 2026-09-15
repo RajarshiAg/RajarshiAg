@@ -69,7 +69,7 @@ describe('Reel', () => {
     }
   });
 
-  it("an open episode renders its numbers directly", () => {
+  it('an open episode renders its numbers directly', () => {
     const card = cards()[0];
     expect(card.querySelector('.numbers')).not.toBeNull();
     expect(card.querySelector('.skip')).toBeNull();
