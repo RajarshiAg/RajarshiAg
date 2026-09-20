@@ -3,61 +3,27 @@
 /* Hero. Sized to occupy the first screen with next section's rule visible below (W3). */
 .hero {
   position: relative;
+  width: 100%;
   min-height: calc(100svh - 48px);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: clamp(36px, 4svh, 64px) 0 clamp(20px, 3svh, 40px);
+  overflow: hidden;
   box-sizing: border-box;
 }
 
-/* Above the dithered field. */
-.hero-top-row,
+.hero-inner {
+  position: relative;
+  z-index: 1;
+  min-height: calc(100svh - 48px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: clamp(48px, 6svh, 80px);
+  padding-bottom: clamp(32px, 4svh, 48px);
+  box-sizing: border-box;
+}
+
 .hero-stage {
   position: relative;
   z-index: 1;
-}
-
-.hero-top-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-right: clamp(140px, 14vw, 175px);
-  margin-bottom: clamp(14px, 2svh, 24px);
-}
-
-.hero .eyebrow {
-  display: block;
-}
-
-.hero-telemetry {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--t-mono);
-  letter-spacing: 0.12em;
-  color: var(--fg-dim);
-}
-
-.pulse-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 8px var(--accent);
-  animation: pulse-glow 2.5s ease-in-out infinite alternate;
-}
-
-@keyframes pulse-glow {
-  0% {
-    opacity: 0.4;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
-.hero-stage {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -73,6 +39,13 @@
   text-transform: uppercase;
 }
 
+.hero-role-group {
+  margin: clamp(14px, 2svh, 24px) 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1svh, 10px);
+}
+
 .hero .role {
   font-family: var(--display);
   font-size: var(--t-title);
@@ -81,32 +54,48 @@
   letter-spacing: -0.02em;
   line-height: 1.1;
   color: var(--accent);
-  margin: clamp(14px, 2svh, 24px) 0 0;
+  margin: 0;
+}
+
+.hero .credentials {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: var(--t-mono);
+  letter-spacing: 0.12em;
+  color: var(--fg-dim);
+  text-transform: uppercase;
+  margin: 0;
 }
 
 .hero .subhead {
   max-width: 65ch;
   color: var(--fg-dim);
-  margin: clamp(14px, 2svh, 24px) 0 0;
+  margin: clamp(16px, 2.2svh, 28px) 0 0;
   font-size: var(--t-lede);
   line-height: 1.5;
 }
 
 /* Staggered mask-reveal, triggered once on load (BRIEF.md §6, motion 2).
    Synchronized to intro-loader dismissal; slow and silky (1200ms). */
-.line {
+.line,
+.hero .role,
+.hero .credentials {
   display: block;
   overflow: hidden;
 }
 
 .line > span,
-.hero .role > span {
+.hero .role > span,
+.hero .credentials > span {
   display: block;
   transform: translateY(105%);
 }
 
 .line.revealed > span,
-.hero .role.revealed > span {
+.hero .role.revealed > span,
+.hero .credentials.revealed > span {
   animation: rise 1200ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
@@ -121,7 +110,8 @@
 
 @include reduced-motion {
   .line > span,
-  .hero .role > span {
+  .hero .role > span,
+  .hero .credentials > span {
     transform: none !important;
     animation: none !important;
   }

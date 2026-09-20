@@ -7,7 +7,15 @@ import { defineConfig, devices } from '@playwright/test';
  * Chromium is preinstalled in this environment at a revision Playwright does not
  * expect, so the binary is named outright rather than downloaded.
  */
-const CHROMIUM = process.env['A11Y_CHROMIUM'] ?? '/opt/pw-browsers/chromium';
+import fs from 'node:fs';
+
+const DEFAULT_CHROMIUM_PATHS = [
+  process.env['A11Y_CHROMIUM'],
+  '/opt/pw-browsers/chromium',
+  `${process.env['HOME']}/.cache/ms-playwright/chromium-1217/chrome-linux64/chrome`,
+].filter((p): p is string => Boolean(p) && fs.existsSync(p));
+
+const CHROMIUM = DEFAULT_CHROMIUM_PATHS[0] ?? '/opt/pw-browsers/chromium';
 
 export default defineConfig({
   testDir: '.',

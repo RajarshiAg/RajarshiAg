@@ -61,16 +61,10 @@
 <app-ambient-layer />
 <app-cursor />
 
-<main class="wrap">
-  <!-- Hero — BRIEF.md §3 & Owner Review (Rishabh/Juba centerpiece + synchronized reveal) -->
-  <header class="hero">
-    <app-hero-dither />
+<header class="hero">
+  <app-hero-dither />
 
-    <div class="hero-top-row">
-      <span class="mono eyebrow">{{ profile.identity.credentials }}</span>
-      <span class="mono hero-telemetry"><span class="pulse-dot"></span>SYS // ONLINE</span>
-    </div>
-
+  <div class="wrap hero-inner">
     <div class="hero-stage">
       <div class="hero-typography">
         <h1>
@@ -81,16 +75,26 @@
           }
         </h1>
 
-        <p class="role" [class.revealed]="pageRevealed()">
-          <span [style.animation-delay.ms]="nameLines.length * 180">{{
-            profile.identity.headline
-          }}</span>
-        </p>
+        <div class="hero-role-group">
+          <p class="role" [class.revealed]="pageRevealed()">
+            <span [style.animation-delay.ms]="nameLines.length * 180">{{
+              profile.identity.headline
+            }}</span>
+          </p>
+          <p class="credentials mono" [class.revealed]="pageRevealed()">
+            <span [style.animation-delay.ms]="(nameLines.length + 1) * 180">{{
+              profile.identity.credentials
+            }}</span>
+          </p>
+        </div>
+
         <p class="subhead">{{ profile.identity.subhead }}</p>
       </div>
     </div>
-  </header>
+  </div>
+</header>
 
+<main class="wrap">
   <!-- 00 — How I work -->
   <section aria-labelledby="s-how">
     <app-section-rule label="00 / How I work" note="Beliefs, with their evidence" />

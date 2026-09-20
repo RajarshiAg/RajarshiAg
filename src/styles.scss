@@ -15,8 +15,13 @@
   box-sizing: border-box;
 }
 
+html {
+  overflow-x: clip;
+}
+
 body {
   margin: 0;
+  overflow-x: clip;
   background: var(--ground);
   color: var(--fg);
   font-family: var(--body);
