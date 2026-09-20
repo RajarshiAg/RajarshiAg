@@ -64,6 +64,8 @@
 <main class="wrap">
   <!-- Hero — BRIEF.md §3 & Owner Review (Rishabh/Juba centerpiece + synchronized reveal) -->
   <header class="hero">
+    <app-hero-dither />
+
     <div class="hero-top-row">
       <span class="mono eyebrow">{{ profile.identity.credentials }}</span>
       <span class="mono hero-telemetry"><span class="pulse-dot"></span>SYS // ONLINE</span>
@@ -85,10 +87,6 @@
           }}</span>
         </p>
         <p class="subhead">{{ profile.identity.subhead }}</p>
-      </div>
-
-      <div class="hero-centerpiece-container">
-        <app-hero-centerpiece />
       </div>
     </div>
   </header>

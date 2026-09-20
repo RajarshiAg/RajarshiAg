@@ -312,6 +312,10 @@ a 18% accent wash, not a floated object.
 page, give it `--surface`, a hairline, or space — in that order. Adding a shadow
 is a design change, not a polish.
 
+**Exception, scoped:** the hero canvas translates layers on Z inside one declared
+`perspective` container. That is parallax, not elevation — no shadow is added and
+nothing outside the hero floats. See _Visual Mechanics Reference → Hero canvas_.
+
 ## Shapes
 
 Zero radius, everywhere. Buttons, chips, tiles, the theme toggle and the skip
@@ -343,13 +347,16 @@ The system has no card. The metric tile is the only bounded container:
 `--surface` background, `18px 16px` padding, square, no border of its own — the
 1px grid gap over a hairline background draws its edges. Inside: a mono label, a
 figure (bronze when the tile is marked accented), and a condition line pinned to
-the bottom with `margin-top: auto`.
+the bottom with `margin-top: auto`. How the tile and the other full-width rows
+raise and reveal is fixed in _Visual Mechanics Reference → Elevation on reveal_.
 
 ### Navigation
 
 There is none, by thesis. The page's only persistent controls are a skip link
 (off-screen until focused, then pinned 8px from the top-left over `--surface`) and
-the footer HUD.
+the footer HUD. A thin auto-hiding header is permitted under the constraints in
+_Visual Mechanics Reference → Navigation flow_; it carries no section list and no
+scroll readout, so the One-Surface HUD Rule is unaffected.
 
 ### Episode (signature component)
 
@@ -392,3 +399,160 @@ coordinates, and the theme toggle. It is the only place any of those appear.
 - **Don't** build a project gallery, a card grid, or a `100vh` hero.
 - **Don't** reach for WebGL. The cursor is a lerped `translate3d` element on `(pointer: fine)` and nothing more.
 - **Don't** invent a figure, a date, a client name, or a belief statement. `PRODUCT.md` is the only source, and where it records none the field stays `null`.
+
+# Visual Mechanics Reference
+
+The sections above define the material. This one defines the **mechanics**: the
+specific interactions the site targets, written as numbers a reviewer can check
+rather than as links to sites we admired. Every value here is a constraint, not
+a suggestion. Where a mechanic narrows or overrides a rule stated earlier in this
+document, the override is named in place — nothing in this file is left holding
+two answers.
+
+## Shared motion constants
+
+These already exist in the codebase and are the only values a new mechanic may use.
+
+| Constant         | Value                                                 | Where it lives                            |
+| ---------------- | ----------------------------------------------------- | ----------------------------------------- |
+| Easing           | `cubic-bezier(0.16, 1, 0.3, 1)`                       | every transition in the system            |
+| Damping factor   | `0.16` per frame                                      | `cursor.component.ts`, the reference lerp |
+| Perspective      | `1200px`                                              | `ambient-layer.component.ts`              |
+| Episode duration | `320ms`                                               | `--dur`                                   |
+| Reveal duration  | `650ms`                                               | reveal choreography                       |
+| Pointer source   | `PointerTracker.nx()` / `.ny()`, normalised `0..1`    | one rAF-throttled `pointermove`           |
+| Scroll source    | `ScrollPort` signals, fed by one `lenis.on('scroll')` | `scroll-port.service.ts`                  |
+
+**The One-Clock Rule.** No mechanic in this section may open a `scroll`,
+`resize`, or `pointermove` listener, or start a `requestAnimationFrame` loop of
+its own. Pointer-driven mechanics read `PointerTracker`; scroll-driven mechanics
+read `ScrollPort`. Two readers on two clocks disagree for a frame around every
+correction, and that disagreement is visible as jitter — it was the defect that
+produced this rule.
+
+## Hero canvas — layered SVG in 3D
+
+Layered vector geometry set over the portrait (`Docs/photo.jpg`), moving on the
+pointer as a set of planes at different depths rather than as one image.
+
+**Construction**
+
+- The hero is one stacking container: `perspective: 1200px` on the wrapper,
+  `transform-style: preserve-3d` on the layer group. Perspective is declared
+  once, on the wrapper — never repeated per layer, which flattens the group back
+  into independent 2D transforms.
+- Geometry ships as inline SVG in the served DOM. No `<canvas>`, no WebGL, no
+  runtime geometry generation. The portrait is the rearmost layer; the vector
+  layers sit in front of it.
+- Depth is assigned in three discrete steps and no more: `translateZ(-40px)`,
+  `0`, `translateZ(40px)`. Parallax amplitude is proportional to the step, so
+  the front layer travels furthest.
+- Per-layer transform is a single composited string, matching the existing
+  ambient layer:
+  `translate3d(<dx>px, <dy>px, <z>px) rotateX(<rx>deg) rotateY(<ry>deg)`.
+  Translation, rotation, opacity only — nothing that triggers layout or paint.
+
+**Damping**
+
+- Pointer target comes from `PointerTracker.nx()/.ny()`, recentred to `-0.5..0.5`.
+- The rendered value approaches the target by `0.16` per frame — the same
+  damping as the cursor, so the two do not read as two different systems.
+- Rotation is clamped to **±6°** on each axis; translation to **±24px** on the
+  furthest layer. Above that the portrait shears and stops reading as a face.
+
+**Scope and limits**
+
+- The hero remains under a full viewport. The `100vh` hero is a recorded
+  anti-reference (Overview) and 3D does not exempt it.
+- Depth here is **parallax, not elevation**. The Flat-Paper Rule still holds:
+  no `box-shadow` appears, and no layer is separated from the page by a float.
+  Z-translation inside one declared perspective container is the single
+  exception to "nothing floats", and it is confined to the hero.
+- `(pointer: fine)` only. On touch and under `prefers-reduced-motion` the group
+  renders at its rest transform — layered, still, and legible. The portrait and
+  every vector layer are in the DOM either way.
+- The hero is prerendered. It must be correct in the SSR output with no pointer
+  ever having moved.
+
+## Navigation flow — blurred header, velocity-driven
+
+**This narrows "### Navigation — there is none, by thesis."** A header is
+permitted only as a thin, auto-hiding bar. It carries no section list, no scroll
+readout, and no episode mark: the One-Surface HUD Rule is unchanged, and
+duplicating the footer HUD in the header remains a recorded anti-reference.
+
+- Surface: `background: color-mix(in srgb, var(--ground) 85%, transparent)` with
+  `backdrop-filter: blur(12px)` and the `-webkit-` prefix — the identical recipe
+  the sticky `.ep-head` already uses. One blur value in the system.
+- Separation is a `1px solid var(--hair)` bottom rule. No shadow, no radius.
+- Hide/show is driven by **Lenis velocity**, read from `ScrollPort`, never from
+  a `scroll` listener and never by differencing `window.scrollY` between frames:
+
+  | Condition                         | State                                      |
+  | --------------------------------- | ------------------------------------------ |
+  | `velocity > 0.5` (scrolling down) | hidden — `translate3d(0, -100%, 0)`        |
+  | `velocity < -0.5` (scrolling up)  | shown — `translate3d(0, 0, 0)`             |
+  | `\|velocity\| <= 0.5`             | unchanged — the dead band prevents flicker |
+  | `ScrollPort.y() < 64`             | always shown, regardless of velocity       |
+
+- Transition: `transform 320ms cubic-bezier(0.16, 1, 0.3, 1)`. Transform only —
+  never `height`, `top`, or `display`.
+- The bar never hides while it holds focus, and never hides under
+  `prefers-reduced-motion`. A control the keyboard can reach must not leave the
+  screen on a scroll the keyboard caused.
+- **Not yet implemented:** `ScrollPort` publishes `y` and `progress`. This
+  mechanic requires a `velocity` signal on the same subscription. It is the one
+  addition this section authorises.
+
+## Elevation on reveal — GPU transforms, tonal contrast
+
+**This scopes "### Cards / Containers — the system has no card."** No card is
+introduced. The mechanic applies to the surfaces that already exist: metric
+tiles, episode rows, tenets, timeline items, contact rows.
+
+- Every state change is a compositor transform. The permitted properties are
+  `transform` (`translate3d` / `scale3d`), `opacity`, and colour tokens.
+  `top`, `left`, `width`, `height`, `margin`, and `filter` are forbidden in a
+  transition — each one puts the change back on the main thread.
+- "Elevation" is expressed as **contrast, not shadow**: on raise, `--surface`
+  steps off `--ground`, and the bounding hairline goes `--hair-2` → `--hair` →
+  `--edge`. `box-shadow` remains undeclared anywhere in the system.
+- Rest → raised: `translate3d(0, -2px, 0)` with the border step, `200ms`.
+  A raise larger than 4px reads as a floating card and is out.
+- Scroll-entry reveal is `translate3d(±32px, 24px, 0)` → `translate3d(0, 0, 0)`
+  over `650ms`, triggered by the single `IntersectionObserver` in
+  `page.container.ts` setting `data-in-view="true"`.
+- **Never `animation-timeline: view()`.** A view() timeline samples the native
+  scroll offset while Lenis interpolates the page towards it; the two disagree
+  for a frame around every correction the reel makes. Scroll-bound motion is
+  driven by the observer or by `ScrollPort`, and by nothing else.
+- No pre-state carries `opacity: 0`. An offset element with JS disabled is
+  readable; an invisible one is lost.
+- `@include reduced-motion` resolves every one of these to the final state
+  instantly.
+
+## Forbidden defaults — Taste enforcement
+
+These are rejections, checked before anything ships. They are in addition to the
+Don'ts above, not a restatement of them.
+
+- **No generic hero card.** No centred rounded panel, no avatar-above-name-above-
+  role stack, no floating glass tile over a gradient. The hero is type, rules,
+  and the layered portrait.
+- **No system sans stack.** `system-ui`, `-apple-system`, `Segoe UI`, `Roboto`,
+  and bare `Inter` are forbidden as a primary face. Display is Archivo at
+  700–900 with widened `font-stretch` and negative tracking; body is IBM Plex
+  Sans; labels are IBM Plex Mono. System faces appear only as the last fallback
+  after a named family.
+- **No flat two-tone badge lists.** Chips are transparent with a 1px `--edge`
+  border and `--fg-dim` text. No filled pills, no coloured category tags, no
+  radius, no second accent. Chips list a stack; they are not filters and have no
+  selected state.
+- **No purple/cyan gradient, anywhere.** One pigment — bronze. A gradient that
+  introduces a hue the palette does not contain is a palette change, and
+  `Docs/design/PALETTE.md` plus `palette.spec.ts` are where that is argued.
+- **No arbitrary rounded rectangle.** Zero radius everywhere; the cursor ring at
+  `50%` is the only curve in the system.
+- **No card grid or project gallery.** `PRODUCT.md` records no public projects.
+  A gallery would be a grid of absences.
+- **No counting-up figures and no WebGL.** Both are recorded anti-references.

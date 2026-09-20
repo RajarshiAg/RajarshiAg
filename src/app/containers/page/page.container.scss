@@ -2,12 +2,20 @@
 
 /* Hero. Sized to occupy the first screen with next section's rule visible below (W3). */
 .hero {
+  position: relative;
   min-height: calc(100svh - 48px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   padding: clamp(36px, 4svh, 64px) 0 clamp(20px, 3svh, 40px);
   box-sizing: border-box;
+}
+
+/* Above the dithered field. */
+.hero-top-row,
+.hero-stage {
+  position: relative;
+  z-index: 1;
 }
 
 .hero-top-row {
@@ -50,23 +58,10 @@
 }
 
 .hero-stage {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: clamp(24px, 4vw, 64px);
-  align-items: center;
-}
-
-@include wide {
-  .hero-stage {
-    grid-template-columns: 1fr;
-    gap: clamp(20px, 3svh, 40px);
-  }
-}
-
-.hero-centerpiece-container {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   justify-content: center;
+  max-width: 68ch;
 }
 
 .hero h1 {
@@ -247,7 +242,6 @@ section {
   text-decoration: none;
   align-items: baseline;
   color: inherit;
-  border-radius: 2px;
   transition:
     background-color 0.2s var(--ease),
     padding-left 0.2s var(--ease),
@@ -271,7 +265,7 @@ section {
 
 .contact-list .v {
   font-family: var(--display);
-  font-size: clamp(18px, 2.4vw, 28px);
+  font-size: clamp(21px, 2.5vw, 29px);
   font-weight: 700;
   letter-spacing: -0.02em;
   transition: color 0.2s var(--ease);
@@ -509,7 +503,6 @@ h4 {
   padding: 1px 5px;
   border: 1px dashed var(--accent);
   color: var(--accent);
-  border-radius: 2px;
 }
 
 .item-body {
@@ -522,86 +515,64 @@ h4 {
 }
 
 @include mobile {
+  .hero-top-row {
+    padding-right: 48px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
   .timeline-item {
     grid-template-columns: 1fr;
     gap: 8px;
   }
 }
 
-/* Multi-directional fly-in and lazy transition choreography (Obermann style) */
-@keyframes flyInLeft {
-  from {
-    transform: translate3d(-36px, 28px, 0) scale(0.96);
-  }
-  to {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
+/* Reveal choreography. Driven by the single IntersectionObserver in
+   `page.container.ts` — never by `animation-timeline: view()`. A view() timeline
+   samples the *native* scroll offset while Lenis interpolates the page towards
+   it and the reel writes instant corrections into it; the two offsets disagree
+   for a frame around every correction, and that shows as cards snapping. Same
+   distances and easing as before, one clock.
 
-@keyframes flyInRight {
-  from {
-    transform: translate3d(36px, 28px, 0) scale(0.96);
+   The pre-state carries no `opacity: 0`: if JS never runs, the copy is offset
+   but readable — the same contract `reveal.directive.ts` keeps. */
+@include allows-motion {
+  .tenet,
+  .timeline-item,
+  .contact-list li,
+  .impact-grid > *,
+  .about-bio,
+  .cta {
+    transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  to {
-    transform: translate3d(0, 0, 0) scale(1);
+
+  .tenet:nth-child(odd),
+  .timeline-item:nth-child(odd),
+  .contact-list li:nth-child(odd),
+  .impact-grid > *:nth-child(1) {
+    transform: translate3d(-32px, 24px, 0);
   }
-}
 
-@keyframes flyInUp {
-  from {
-    transform: translate3d(0, 48px, 0) scale(0.92);
+  .tenet:nth-child(even),
+  .timeline-item:nth-child(even),
+  .contact-list li:nth-child(even),
+  .impact-grid > *:nth-child(3) {
+    transform: translate3d(32px, 24px, 0);
   }
-  to {
-    transform: translate3d(0, 0, 0) scale(1);
+
+  .impact-grid > *:nth-child(2),
+  .about-bio,
+  .cta {
+    transform: translate3d(0, 30px, 0);
   }
-}
 
-@supports (animation-timeline: view()) {
-  @include allows-motion {
-    .tenet:nth-child(odd),
-    .timeline-item:nth-child(odd),
-    .contact-list li:nth-child(odd),
-    .impact-grid > *:nth-child(1) {
-      animation: flyInLeft linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 36%;
-    }
-
-    .tenet:nth-child(even),
-    .timeline-item:nth-child(even),
-    .contact-list li:nth-child(even),
-    .impact-grid > *:nth-child(3) {
-      animation: flyInRight linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 36%;
-    }
-
-    .impact-grid > *:nth-child(2),
-    .about-bio,
-    .cta {
-      animation: flyInUp linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 36%;
-    }
-  }
-}
-
-/* Fallback lazy load & smooth reveal for viewports without animation-timeline */
-@supports not (animation-timeline: view()) {
-  @include allows-motion {
-    .tenet,
-    .timeline-item,
-    .contact-list li,
-    .impact-grid > * {
-      transform: translateY(30px);
-      transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .tenet[data-in-view='true'],
-    .timeline-item[data-in-view='true'],
-    .contact-list li[data-in-view='true'],
-    .impact-grid > *[data-in-view='true'] {
-      transform: translateY(0);
-    }
+  .tenet[data-in-view='true'],
+  .timeline-item[data-in-view='true'],
+  .contact-list li[data-in-view='true'],
+  .impact-grid > *[data-in-view='true'],
+  .about-bio[data-in-view='true'],
+  .cta[data-in-view='true'] {
+    transform: translate3d(0, 0, 0);
   }
 }

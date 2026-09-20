@@ -343,26 +343,6 @@
   }
 }
 
-/* Scroll timeline effect — Cards zoom smoothly from the bottom as you scroll (Obermann style) */
-@supports (animation-timeline: view()) {
-  :host {
-    animation: episode-timeline-entry linear both;
-    animation-timeline: view();
-    animation-range: entry 0% cover 35%;
-  }
-
-  @keyframes episode-timeline-entry {
-    from {
-      transform: translateY(70px) scale(0.93);
-      transform-origin: center bottom;
-    }
-    to {
-      transform: translateY(0) scale(1);
-      transform-origin: center bottom;
-    }
-  }
-}
-
 @include reduced-motion {
   :host,
   :host([data-open='true']) .lede,

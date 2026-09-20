@@ -165,3 +165,27 @@ build, tests, review, and verification — they do NOT re-derive design.
 5. After the build lands, hand back to impeccable for finish:
    `impeccable detect --json <targets>` → `/impeccable audit` → one bounded
    `/impeccable polish` → `/impeccable document` (writes `DESIGN.md`).
+
+# Skill & Agent Hierarchy
+
+## Role boundaries & authority
+
+- **ECC (Everything Claude Code)** — scope is limited to file generation, build
+  integrity, dependency checks, and environment setup. ECC is FORBIDDEN from
+  deciding visual styling, typography, component layout, or animation
+  architecture.
+- **Impeccable** — the SOLE authority for frontend UI, CSS layout, spacing
+  tokens, micro-interactions, and visual structure. Every frontend modification
+  adheres strictly to `DESIGN.md` and uses Impeccable's design primitives.
+- **Taste skill** — the active negative-constraint filter. It automatically
+  rejects generic AI defaults: stock Inter, purple/cyan gradients, centered
+  generic card grids, arbitrary rounded rectangles, and uninspired hero
+  patterns.
+
+## Conflict resolution
+
+- When an ECC workflow or automated test pattern conflicts with an Impeccable
+  aesthetic decision or a Taste constraint, **Impeccable + Taste take absolute
+  precedence**.
+- Do not create boilerplate abstraction layers or test suites around simple CSS
+  components unless explicitly commanded.

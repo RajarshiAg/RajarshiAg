@@ -1,7 +1,4 @@
 {
-  "enabledPlugins": {
-    "ecc@ecc": true
-  },
   "permissions": {
     "allow": [
       "Bash(pnpm install)",
@@ -22,12 +19,15 @@
       "Bash(git log:*)",
       "Bash(git show:*)"
     ],
-    "ask": [
-      "Bash(git push:*)"
-    ],
     "deny": [
       "Read(./.env)",
       "Read(./.env.*)"
+    ],
+    "ask": [
+      "Bash(git push:*)"
     ]
+  },
+  "enabledPlugins": {
+    "ecc@ecc": false
   }
 }

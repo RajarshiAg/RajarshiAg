@@ -1,13 +1,20 @@
-import { DestroyRef, PLATFORM_ID, Service, inject, signal } from '@angular/core';
+import { DestroyRef, Injector, PLATFORM_ID, Service, effect, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { ScrollPort } from './scroll-port.service';
 import type { ActiveSection } from '../interfaces';
 
 /**
  * Tracks the active section in the viewport for the fixed HUD readout (W4).
+ *
+ * Driven by `ScrollPort`, not by a `scroll` listener of its own: the readout has
+ * to agree with the position the page is actually being drawn at, and reading
+ * `window.scrollY` on a separate listener does not guarantee that.
  */
 @Service()
 export class SectionTracker {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly port = inject(ScrollPort);
+  private readonly injector = inject(Injector);
 
   readonly current = signal<ActiveSection>({ number: '00', name: 'Intro' });
 
@@ -17,9 +24,7 @@ export class SectionTracker {
   ): void {
     if (!this.isBrowser) return;
 
-    let queued = false;
     const update = () => {
-      queued = false;
       const readingLine = window.innerHeight * 0.35;
       const atBottom =
         window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 50;
@@ -61,17 +66,20 @@ export class SectionTracker {
       }
     };
 
-    const onScroll = () => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(update);
-    };
-
     update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
 
-    // Also observe DOM changes within reel to catch episode transitions
+    // `port.y` changes at most once per frame — Lenis emits once per frame it
+    // moves, and on resize — so this needs no rAF coalescing of its own.
+    effect(
+      () => {
+        this.port.y();
+        update();
+      },
+      { injector: this.injector },
+    );
+
+    // Not a scroll listener: an episode opened by a press changes the readout
+    // without the page moving, and nothing else reports that here.
     const reelEl = sections.find((s) => s.el.id === 'reel')?.el;
     let mutObserver: MutationObserver | null = null;
     if (reelEl && typeof MutationObserver !== 'undefined') {
@@ -83,10 +91,6 @@ export class SectionTracker {
       });
     }
 
-    destroyRef.onDestroy(() => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      if (mutObserver) mutObserver.disconnect();
-    });
+    destroyRef.onDestroy(() => mutObserver?.disconnect());
   }
 }

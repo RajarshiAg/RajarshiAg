@@ -1,5 +1,7 @@
 import { vi } from 'vitest';
+import { DestroyRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import type Lenis from 'lenis';
 import { ScrollPort } from './scroll-port.service';
 
 describe('ScrollPort.to', () => {
@@ -43,5 +45,38 @@ describe('ScrollPort.to', () => {
 
     expect(scrollTo).toHaveBeenCalledWith(element);
     expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+});
+
+describe('ScrollPort.adopt', () => {
+  const fakeLenis = (scroll: number, limit: number) => {
+    const handlers: Array<() => void> = [];
+    return {
+      lenis: {
+        scroll,
+        limit,
+        on: (_e: string, cb: () => void) => handlers.push(cb),
+        off: () => {},
+      } as unknown as Lenis,
+    };
+  };
+
+  it("publishes Lenis's own offset as y and progress", () => {
+    const port = TestBed.inject(ScrollPort);
+    const { lenis } = fakeLenis(250, 1000);
+
+    port.adopt(lenis, TestBed.inject(DestroyRef));
+
+    expect(port.y()).toBe(250);
+    expect(port.progress()).toBe(0.25);
+  });
+
+  it('reports 0 progress on an unscrollable page, where lenis.progress reports 1', () => {
+    const port = TestBed.inject(ScrollPort);
+    const { lenis } = fakeLenis(0, 0);
+
+    port.adopt(lenis, TestBed.inject(DestroyRef));
+
+    expect(port.progress()).toBe(0);
   });
 });

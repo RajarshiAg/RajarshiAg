@@ -17,9 +17,7 @@ import { Hud } from '../../components/hud/hud.component';
 import { Cursor } from '../../components/cursor/cursor.component';
 import { AmbientLayer } from '../../components/ambient-layer/ambient-layer.component';
 import { IntroLoader } from '../../components/intro-loader/intro-loader.component';
-import { HeroCenterpiece } from '../../components/hero-centerpiece/hero-centerpiece.component';
-import { initSmoothScroll } from '../../helpers/smooth-scroll.helper';
-import { ScrollPort } from '../../services/scroll-port.service';
+import { HeroDither } from '../../components/hero-dither/hero-dither.component';
 import { ThemeService } from '../../services/theme.service';
 import { SectionTracker } from '../../services/section-tracker.service';
 import { prefersReducedMotion } from '../../helpers/reduced-motion.helper';
@@ -31,7 +29,16 @@ import { PROFILE } from '../../content/profile.generated.content';
 
 @Component({
   selector: 'app-page',
-  imports: [IntroLoader, AmbientLayer, Reel, SectionRule, MetricTile, Hud, Cursor, HeroCenterpiece],
+  imports: [
+    HeroDither,
+    IntroLoader,
+    AmbientLayer,
+    Reel,
+    SectionRule,
+    MetricTile,
+    Hud,
+    Cursor,
+  ],
   templateUrl: './page.container.html',
   styleUrl: './page.container.scss',
 })
@@ -64,12 +71,9 @@ export class Page {
     inject(Title).setTitle(`${PROFILE.identity.name} — ${PROFILE.identity.headline}`);
     inject(Meta).updateTag({ name: 'description', content: PROFILE.meta.description });
 
-    const scroll = inject(ScrollPort);
     const sectionTracker = inject(SectionTracker);
 
     afterNextRender(() => {
-      initSmoothScroll(destroyRef, scroll);
-
       const sections = [
         { el: document.querySelector('.hero') as HTMLElement, number: '00', name: 'Intro' },
         {
@@ -111,7 +115,7 @@ export class Page {
         );
 
         const targets = document.querySelectorAll(
-          '.tenet, .timeline-item, .contact-list li, .impact-grid > *',
+          '.tenet, .timeline-item, .contact-list li, .impact-grid > *, .about-bio, .cta',
         );
         for (const target of targets) {
           revealObserver.observe(target);

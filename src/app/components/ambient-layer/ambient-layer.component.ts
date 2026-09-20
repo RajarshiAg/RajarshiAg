@@ -45,6 +45,6 @@ export class AmbientLayer {
     const rotY = ((this.tracker.nx() - 0.5) * 4).toFixed(2);
     const dx = Math.round((this.tracker.nx() - 0.5) * 20);
     const dy = Math.round((this.tracker.ny() - 0.5) * 20);
-    return `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) translate3d(${dx}px, ${dy}px, 0)`;
+    return `perspective(1200px) rotateX(${rotX}deg) rotateY(${rotY}deg) translate3d(${dx}px, ${dy}px, 0)`;
   });
 }
