@@ -27,76 +27,63 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  max-width: 68ch;
+  max-width: 82ch;
+  overflow: visible;
 }
 
-.hero h1 {
-  font-size: var(--t-display);
-  font-weight: 800;
-  font-stretch: 112%;
-  letter-spacing: -0.03em;
-  line-height: 0.94;
-  text-transform: uppercase;
-}
-
-.hero-role-group {
-  margin: clamp(14px, 2svh, 24px) 0 0;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(6px, 1svh, 10px);
-}
-
-.hero .role {
-  font-family: var(--display);
-  font-size: var(--t-title);
+/* Title Case Hero Name in Dancing Script with increased optical scale */
+.hero h1.hero-name {
+  font-family: var(--font-script, 'Dancing Script', cursive, sans-serif);
+  font-size: var(--t-display-script, clamp(3.75rem, 1.6rem + 8.5vw, 8.5rem));
   font-weight: 700;
-  font-stretch: 106%;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-  color: var(--accent);
+  letter-spacing: 0.015em;
+  line-height: 1.15;
+  text-transform: none; /* User rule: Stop keeping all letters capital */
   margin: 0;
+  cursor: default;
+  user-select: none;
+  overflow: visible;
+  perspective: 1000px;
 }
 
-.hero .credentials {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--mono);
-  font-size: var(--t-mono);
-  letter-spacing: 0.12em;
-  color: var(--fg-dim);
-  text-transform: uppercase;
-  margin: 0;
-}
-
-.hero .subhead {
-  max-width: 65ch;
-  color: var(--fg-dim);
-  margin: clamp(16px, 2.2svh, 28px) 0 0;
-  font-size: var(--t-lede);
-  line-height: 1.5;
-}
-
-/* Staggered mask-reveal, triggered once on load (BRIEF.md §6, motion 2).
-   Synchronized to intro-loader dismissal; slow and silky (1200ms). */
-.line,
-.hero .role,
-.hero .credentials {
+.line {
   display: block;
-  overflow: hidden;
+  overflow: visible; /* Never clip bottom descenders like "j" or "g" */
+  padding: 0.08em 0 0.28em;
+  margin: -0.08em 0 -0.28em;
 }
 
-.line > span,
-.hero .role > span,
-.hero .credentials > span {
+.name-lift {
   display: block;
-  transform: translateY(105%);
+  transform: translateY(0);
 }
 
-.line.revealed > span,
-.hero .role.revealed > span,
-.hero .credentials.revealed > span {
-  animation: rise 1200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+.line.revealed > .name-lift {
+  animation: rise 1100ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Whole-word kinetic 3D tilt (smooth cursor tracking, zero permanent glow) */
+.word-tilt {
+  display: inline-block;
+  position: relative;
+  color: var(--fg);
+  transform-style: preserve-3d;
+  transform-origin: center center;
+  will-change: transform, color;
+  transition: transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1), color 200ms ease;
+  cursor: pointer;
+  overflow: visible;
+
+  &:hover {
+    transform:
+      translate3d(var(--word-trans-x, 0px), var(--word-trans-y, -6px), 24px)
+      rotateX(var(--word-tilt-x, 0deg))
+      rotateY(var(--word-tilt-y, 0deg))
+      scale(1.04);
+    color: var(--accent);
+    z-index: 5;
+    transition-duration: 60ms; /* Smooth tracking while cursor glides within word */
+  }
 }
 
 @keyframes rise {
@@ -109,12 +96,98 @@
 }
 
 @include reduced-motion {
-  .line > span,
+  .line.revealed > .name-lift,
   .hero .role > span,
-  .hero .credentials > span {
+  .slash-credentials-row > span {
     transform: none !important;
     animation: none !important;
   }
+  .word-tilt {
+    transform: none !important;
+    transition: color 200ms ease !important;
+  }
+}
+
+/* Fixed Hierarchy: Architectural Slash + 28px Lede (Outfit Secondary) */
+.hero-role-group {
+  margin: clamp(18px, 2.4svh, 28px) 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.2svh, 14px);
+}
+
+.layout-architectural-slash {
+  .role {
+    font-family: var(--body);
+    font-size: clamp(1.35rem, 0.6rem + 2vw, 2.25rem);
+    font-weight: 700;
+    color: var(--accent);
+    margin: 0;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    overflow: hidden;
+
+    > span {
+      display: block;
+      transform: translateY(105%);
+    }
+
+    &.revealed > span {
+      animation: rise 1200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+  }
+
+  .slash-credentials-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px;
+    overflow: hidden;
+
+    > span {
+      display: inline-block;
+      transform: translateY(105%);
+    }
+
+    &.revealed > span {
+      animation: rise 1200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+  }
+
+  .slash-lead {
+    font-family: var(--body);
+    font-size: clamp(1.2rem, 0.9rem + 0.7vw, 1.55rem); /* ~19px to 25px prominent subtitle (28px lede tier) */
+    font-weight: 600;
+    color: var(--fg);
+  }
+
+  .slash-mark {
+    color: var(--accent);
+    font-size: 1.1em;
+    opacity: 0.6;
+  }
+
+  .slash-rest {
+    font-family: var(--mono);
+    font-size: clamp(0.85rem, 0.75rem + 0.3vw, 0.98rem);
+    letter-spacing: 0.08em;
+    color: var(--fg-dim);
+    text-transform: uppercase;
+  }
+
+  .dot {
+    margin: 0 4px;
+    color: var(--accent);
+    opacity: 0.7;
+  }
+}
+
+.hero .subhead {
+  max-width: 65ch;
+  color: var(--fg-dim);
+  margin: clamp(16px, 2.2svh, 28px) 0 0;
+  font-size: var(--t-lede);
+  line-height: 1.5;
 }
 
 /* Viewport-scaled sections (W3) */
@@ -306,6 +379,49 @@ section {
 
 .cta:hover {
   background: var(--accent);
+}
+
+.lab-floating-badge {
+  position: fixed;
+  top: clamp(14px, 2.5svh, 28px);
+  left: clamp(16px, 3vw, 40px);
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  box-sizing: border-box;
+  color: var(--fg);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid var(--hair);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  text-decoration: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 600;
+  transition:
+    border-color 0.2s var(--ease),
+    color 0.2s var(--ease),
+    transform 0.2s var(--ease);
+
+  .badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  &:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-1px);
+  }
 }
 
 .fixed-theme {

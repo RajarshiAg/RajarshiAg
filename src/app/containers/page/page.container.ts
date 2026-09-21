@@ -61,6 +61,15 @@ export class Page {
 
   readonly pageRevealed = signal(false);
 
+  readonly parsedCredentials = computed(() => {
+    const raw = this.profile.identity.credentials;
+    const parts = raw.split(/\s*·\s*/);
+    return {
+      lead: parts[0] || raw,
+      tokens: parts.slice(1),
+    };
+  });
+
   constructor() {
     const isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
     if (!isBrowser || prefersReducedMotion()) {
@@ -132,5 +141,30 @@ export class Page {
 
   onLoaderReady(): void {
     this.pageRevealed.set(true);
+  }
+
+  onWordPointerMove(event: PointerEvent): void {
+    const target = event.currentTarget as HTMLElement | null;
+    if (!target) return;
+    const rect = target.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      const normX = ((x / rect.width) - 0.5) * 2;
+      const normY = ((y / rect.height) - 0.5) * 2;
+      target.style.setProperty('--word-tilt-x', `${-normY * 16}deg`);
+      target.style.setProperty('--word-tilt-y', `${normX * 18}deg`);
+      target.style.setProperty('--word-trans-x', `${normX * 6}px`);
+      target.style.setProperty('--word-trans-y', `${normY * 4}px`);
+    }
+  }
+
+  onWordPointerLeave(event: PointerEvent): void {
+    const target = event.currentTarget as HTMLElement | null;
+    if (!target) return;
+    target.style.removeProperty('--word-tilt-x');
+    target.style.removeProperty('--word-tilt-y');
+    target.style.removeProperty('--word-trans-x');
+    target.style.removeProperty('--word-trans-y');
   }
 }

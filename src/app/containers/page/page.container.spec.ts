@@ -79,4 +79,25 @@ describe('Page', () => {
     expect(theme.mode()).not.toBe(before);
     expect(fixture.componentInstance.themeLabel()).toBe(theme.mode().toUpperCase());
   });
+
+  it('parses credentials and renders whole-word tilt elements for the name', () => {
+    const fixture = render();
+    const component = fixture.componentInstance;
+    expect(component.parsedCredentials().lead).toBe('Full-Stack Engineer');
+    expect(component.parsedCredentials().tokens).toContain('Angular');
+
+    const el = fixture.nativeElement as HTMLElement;
+    const wordTilts = el.querySelectorAll('.word-tilt');
+    expect(wordTilts.length).toBe(PROFILE.identity.name.split(' ').length);
+
+    // Test pointer handlers safely
+    const firstWord = wordTilts[0] as HTMLElement;
+    firstWord.getBoundingClientRect = () =>
+      ({ left: 0, top: 0, width: 200, height: 80 } as DOMRect);
+
+    component.onWordPointerMove(
+      new PointerEvent('pointermove', { clientX: 150, clientY: 50 }),
+    );
+    component.onWordPointerLeave(new PointerEvent('pointerleave'));
+  });
 });

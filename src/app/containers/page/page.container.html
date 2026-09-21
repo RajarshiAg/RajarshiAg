@@ -1,5 +1,10 @@
 <a class="skip-link" href="#reel">Skip to the work</a>
 
+<a href="/lab" class="lab-floating-badge" title="Open Hero Prototype Lab">
+  <span class="badge-dot" aria-hidden="true"></span>
+  <span>Hero Lab</span>
+</a>
+
 <button
   type="button"
   class="theme fixed-theme"
@@ -67,25 +72,42 @@
   <div class="wrap hero-inner">
     <div class="hero-stage">
       <div class="hero-typography">
-        <h1>
+        <h1 class="hero-name">
           @for (word of nameLines; track word; let i = $index) {
             <span class="line" [class.revealed]="pageRevealed()">
-              <span [style.animation-delay.ms]="i * 180">{{ word }}</span>
+              <span class="name-lift" [style.animation-delay.ms]="i * 180">
+                <span
+                  class="word-tilt"
+                  (pointermove)="onWordPointerMove($event)"
+                  (pointerleave)="onWordPointerLeave($event)"
+                >
+                  {{ word }}
+                </span>
+              </span>
             </span>
           }
         </h1>
 
-        <div class="hero-role-group">
+        <div class="hero-role-group layout-architectural-slash">
           <p class="role" [class.revealed]="pageRevealed()">
             <span [style.animation-delay.ms]="nameLines.length * 180">{{
               profile.identity.headline
             }}</span>
           </p>
-          <p class="credentials mono" [class.revealed]="pageRevealed()">
-            <span [style.animation-delay.ms]="(nameLines.length + 1) * 180">{{
-              profile.identity.credentials
+          <div class="slash-credentials-row" [class.revealed]="pageRevealed()">
+            <span class="slash-lead" [style.animation-delay.ms]="(nameLines.length + 1) * 180">{{
+              parsedCredentials().lead
             }}</span>
-          </p>
+            <span class="slash-mark" aria-hidden="true">/</span>
+            <span class="slash-rest mono" [style.animation-delay.ms]="(nameLines.length + 2) * 180">
+              @for (item of parsedCredentials().tokens; track item; let last = $last) {
+                <span>{{ item }}</span>
+                @if (!last) {
+                  <span class="dot">·</span>
+                }
+              }
+            </span>
+          </div>
         </div>
 
         <p class="subhead">{{ profile.identity.subhead }}</p>
