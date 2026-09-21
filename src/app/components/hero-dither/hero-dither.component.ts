@@ -35,7 +35,7 @@ export const DITHER_CONFIG = {
    * - 8 = balanced retro-graphic halftone (Mauricio Juba aesthetic)
    * - 10 = chunky, bold newspaper print
    */
-  cellSize: 9,
+  cellSize: 7,
 
   /**
    * Fluid wave animation speed:
