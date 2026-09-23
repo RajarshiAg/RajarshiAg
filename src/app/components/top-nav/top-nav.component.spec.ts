@@ -63,4 +63,55 @@ describe('TopNav', () => {
     expect(theme.mode()).not.toBe(before);
     expect(fixture.componentInstance.themeLabel()).toBe(theme.mode().toUpperCase());
   });
+
+  describe('phone menu', () => {
+    const toggle = () => el.querySelector('.menu-toggle') as HTMLButtonElement;
+    const menu = () => el.querySelector('#nav-menu') as HTMLElement;
+
+    it('starts closed, and says so', () => {
+      expect(toggle().getAttribute('aria-expanded')).toBe('false');
+      expect(toggle().getAttribute('aria-controls')).toBe(menu().id);
+      expect(menu().classList).not.toContain('open');
+    });
+
+    it('holds the section links and the theme toggle', () => {
+      expect(menu().querySelectorAll('.link').length).toBe(NAV_LINKS.length);
+      expect(menu().querySelector('.theme')).not.toBeNull();
+    });
+
+    it('opens and closes from its button', () => {
+      toggle().click();
+      fixture.detectChanges();
+      expect(toggle().getAttribute('aria-expanded')).toBe('true');
+      expect(toggle().getAttribute('aria-label')).toBe('Close menu');
+      expect(menu().classList).toContain('open');
+
+      toggle().click();
+      fixture.detectChanges();
+      expect(toggle().getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('closes on Escape and returns focus to its button', () => {
+      toggle().click();
+      fixture.detectChanges();
+
+      el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.menuOpen()).toBe(false);
+      expect(document.activeElement).toBe(toggle());
+    });
+
+    it('closes once a section is chosen', () => {
+      const section = document.createElement('section');
+      section.id = 'nav-spec-target';
+      document.body.append(section);
+      vi.spyOn(TestBed.inject(ScrollPort), 'to').mockImplementation(() => {});
+
+      fixture.componentInstance.toggleMenu();
+      fixture.componentInstance.go(new MouseEvent('click', { cancelable: true }), section.id);
+
+      expect(fixture.componentInstance.menuOpen()).toBe(false);
+    });
+  });
 });

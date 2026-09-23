@@ -5,6 +5,8 @@ import {
   ElementRef,
   afterNextRender,
   inject,
+  signal,
+  viewChild,
 } from '@angular/core';
 import { ThemeService } from '../../services/theme.service';
 import { ScrollPort } from '../../services/scroll-port.service';
@@ -13,7 +15,8 @@ import { PROFILE } from '../../content/profile.generated.content';
 
 /**
  * Fixed top bar, styled as the footer HUD's twin: the name (back to the hero),
- * the section links, and the theme toggle.
+ * the section links, and the theme toggle. On a phone the links and the toggle
+ * fold into a menu behind a disclosure button.
  *
  * It carries no current-section indicator — that lives in the footer only
  * (DIRECTION.md, correction 1).
@@ -22,6 +25,9 @@ import { PROFILE } from '../../content/profile.generated.content';
   selector: 'app-top-nav',
   templateUrl: './top-nav.component.html',
   styleUrl: './top-nav.component.scss',
+  host: {
+    '(keydown.escape)': 'closeMenu(true)',
+  },
 })
 export class TopNav {
   private readonly doc = inject(DOCUMENT);
@@ -34,6 +40,9 @@ export class TopNav {
 
   readonly themeLabel = this.theme.label;
   readonly themeMode = this.theme.mode;
+
+  readonly menuOpen = signal(false);
+  private readonly menuToggle = viewChild.required<ElementRef<HTMLButtonElement>>('menuToggle');
 
   constructor() {
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -69,8 +78,20 @@ export class TopNav {
     if (section === null) return;
 
     event.preventDefault();
+    this.closeMenu();
     this.scroll.to(section);
     section.focus({ preventScroll: true });
+  }
+
+  toggleMenu(): void {
+    this.menuOpen.update((open) => !open);
+  }
+
+  /** Escape hands focus back to the button that opened the menu. */
+  closeMenu(returnFocus = false): void {
+    if (!this.menuOpen()) return;
+    this.menuOpen.set(false);
+    if (returnFocus) this.menuToggle().nativeElement.focus();
   }
 
   cycleTheme(): void {

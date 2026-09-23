@@ -38,9 +38,16 @@
   --nav-h: 56px;
 }
 
-/* The nav's links take a second row once they no longer fit beside the name. */
+/* The nav's links take a second row once they no longer fit beside the name,
+   and fold into a menu on a phone. */
 @include wide {
   :root {
     --nav-h: 84px;
+  }
+}
+
+@include mobile {
+  :root {
+    --nav-h: 56px;
   }
 }
