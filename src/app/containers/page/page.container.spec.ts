@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 import { Page } from './page.container';
-import { ThemeService } from '../../services/theme.service';
 import { ABOUT } from '../../content/about.content';
 import { EDUCATION } from '../../content/education.content';
 import { BELIEFS } from '../../content/beliefs.content';
 import { PROFILE } from '../../content/profile.generated.content';
+import { HERO_TARGET, NAV_LINKS } from '../../content/nav.content';
 
 describe('Page', () => {
   const stubReducedMotion = (reduce: boolean) => {
@@ -69,14 +69,10 @@ describe('Page', () => {
     expect(fixture.componentInstance.pageRevealed()).toBe(true);
   });
 
-  it('cycles the theme through the service', () => {
-    const fixture = render();
-    const theme = TestBed.inject(ThemeService);
-    const before = theme.mode();
-
-    fixture.componentInstance.cycleTheme();
-
-    expect(theme.mode()).not.toBe(before);
-    expect(fixture.componentInstance.themeLabel()).toBe(theme.mode().toUpperCase());
+  it('gives every top-nav target a section to land on', () => {
+    const el = render().nativeElement as HTMLElement;
+    for (const target of [HERO_TARGET, ...NAV_LINKS.map((link) => link.target)]) {
+      expect(el.querySelector(`#${target}`), target).not.toBeNull();
+    }
   });
 });

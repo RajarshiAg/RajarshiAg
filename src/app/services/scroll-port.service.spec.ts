@@ -41,9 +41,11 @@ describe('ScrollPort.to', () => {
     const scrollTo = vi.fn();
     (port as unknown as { lenis: unknown }).lenis = { scrollTo };
 
+    element.style.scrollMarginTop = '56px';
+
     port.to(element);
 
-    expect(scrollTo).toHaveBeenCalledWith(element);
+    expect(scrollTo).toHaveBeenCalledWith(element, { offset: -56 });
     expect(scrollIntoView).not.toHaveBeenCalled();
   });
 });

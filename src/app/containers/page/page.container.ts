@@ -18,7 +18,7 @@ import { Cursor } from '../../components/cursor/cursor.component';
 import { AmbientLayer } from '../../components/ambient-layer/ambient-layer.component';
 import { IntroLoader } from '../../components/intro-loader/intro-loader.component';
 import { HeroDither } from '../../components/hero-dither/hero-dither.component';
-import { ThemeService } from '../../services/theme.service';
+import { TopNav } from '../../components/top-nav/top-nav.component';
 import { SectionTracker } from '../../services/section-tracker.service';
 import { prefersReducedMotion } from '../../helpers/reduced-motion.helper';
 import { ABOUT } from '../../content/about.content';
@@ -30,6 +30,7 @@ import { PROFILE } from '../../content/profile.generated.content';
 @Component({
   selector: 'app-page',
   imports: [
+    TopNav,
     HeroDither,
     IntroLoader,
     AmbientLayer,
@@ -54,10 +55,6 @@ export class Page {
 
   private readonly reel = viewChild.required(Reel);
   readonly episodeMark = computed(() => this.reel().mark());
-
-  private readonly theme = inject(ThemeService);
-  readonly themeLabel = this.theme.label;
-  readonly themeMode = this.theme.mode;
 
   readonly pageRevealed = signal(false);
 
@@ -124,10 +121,6 @@ export class Page {
         destroyRef.onDestroy(() => revealObserver.disconnect());
       }
     });
-  }
-
-  cycleTheme(): void {
-    this.theme.next();
   }
 
   onLoaderReady(): void {

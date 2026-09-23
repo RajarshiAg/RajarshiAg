@@ -96,13 +96,18 @@ export class ScrollPort {
    * `scrollIntoView` is left on its default behaviour so the global
    * `scroll-behavior: auto !important` reset still governs. Passing
    * `behavior: 'smooth'` would override that reset and animate anyway.
+   *
+   * Both paths stop short by the element's `scroll-margin-top`, which is how a
+   * target clears the fixed top nav: `scrollIntoView` honours it natively, and
+   * Lenis is handed it as an offset.
    */
   to(element: HTMLElement): void {
     if (this.lenis === null) {
       element.scrollIntoView({ block: 'start' });
       return;
     }
-    this.lenis.scrollTo(element);
+    const margin = parseFloat(getComputedStyle(element).scrollMarginTop) || 0;
+    this.lenis.scrollTo(element, { offset: -margin });
   }
 
   /**

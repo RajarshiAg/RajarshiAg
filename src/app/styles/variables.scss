@@ -5,6 +5,8 @@
    values a component needs at compile time (breakpoints) live in _mixins.scss,
    which emits nothing and is safe to @use anywhere. */
 
+@use './mixins' as *;
+
 :root {
   --display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
   --body: 'IBM Plex Sans', system-ui, sans-serif;
@@ -30,4 +32,15 @@
   --s-4: clamp(2.5rem, 1.2rem + 3.2vw, 4rem);
   --s-5: clamp(3.5rem, 1.8rem + 4.5vw, 6rem);
   --s-6: clamp(5rem, 2.5rem + 6.5vw, 8.5rem);
+
+  /* Height of the fixed top nav; sticky headings and anchor jumps clear it.
+     A first-paint estimate — the nav publishes its measured height over it. */
+  --nav-h: 56px;
+}
+
+/* The nav's links take a second row once they no longer fit beside the name. */
+@include wide {
+  :root {
+    --nav-h: 84px;
+  }
 }
