@@ -12,3 +12,4 @@ export type { Metric } from './metric.interface';
 export type { NavLink } from './nav-link.interface';
 export type { Profile } from './profile.interface';
 export type { Span } from './span.interface';
+export type { TrackedSection } from './tracked-section.interface';
