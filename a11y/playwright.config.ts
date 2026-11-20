@@ -13,7 +13,7 @@ const DEFAULT_CHROMIUM_PATHS = [
   process.env['A11Y_CHROMIUM'],
   '/opt/pw-browsers/chromium',
   `${process.env['HOME']}/.cache/ms-playwright/chromium-1217/chrome-linux64/chrome`,
-].filter((p): p is string => Boolean(p) && fs.existsSync(p));
+].filter((p): p is string => !!p && fs.existsSync(p));
 
 const CHROMIUM = DEFAULT_CHROMIUM_PATHS[0] ?? '/opt/pw-browsers/chromium';
 
