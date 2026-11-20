@@ -1,0 +1,35 @@
+/* Every non-colour token: type, spacing, layout, motion.
+
+   Declarations, so — like colors.scss — this is loaded exactly once from
+   src/styles.scss and reached through var(--token) everywhere else. SCSS-level
+   values a component needs at compile time (breakpoints) live in _mixins.scss,
+   which emits nothing and is safe to @use anywhere. */
+
+:root {
+  --display: 'Outfit', system-ui, sans-serif;
+  --body: 'Outfit', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-script: 'Dancing Script', cursive, sans-serif;
+
+  --maxw: min(1680px, 92vw);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur: 650ms;
+
+  /* Fluid typography scale (two-tier jump: display & functional) */
+  --t-display: clamp(2.5rem, 0.8rem + 7.5vw, 7rem);
+  --t-display-script: clamp(3.75rem, 1.6rem + 8.5vw, 8.5rem);
+  --t-headline: clamp(1.85rem, 0.7rem + 4vw, 3.75rem);
+  --t-title: clamp(1.35rem, 0.5rem + 2.2vw, 2.25rem);
+  --t-lede: clamp(1.15rem, 0.4rem + 1.1vw, 1.45rem);
+  --t-body: clamp(1rem, 0.15rem + 0.75vw, 1.125rem);
+  --t-small: clamp(0.85rem, 0.1rem + 0.55vw, 0.95rem);
+  --t-mono: clamp(0.72rem, 0.08rem + 0.45vw, 0.84rem);
+
+  /* Fluid spacing tokens */
+  --s-1: clamp(0.5rem, 0.2rem + 0.8vw, 0.75rem);
+  --s-2: clamp(0.875rem, 0.4rem + 1.2vw, 1.35rem);
+  --s-3: clamp(1.5rem, 0.7rem + 2vw, 2.25rem);
+  --s-4: clamp(2.5rem, 1.2rem + 3.2vw, 4rem);
+  --s-5: clamp(3.5rem, 1.8rem + 4.5vw, 6rem);
+  --s-6: clamp(5rem, 2.5rem + 6.5vw, 8.5rem);
+}

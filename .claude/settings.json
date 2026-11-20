@@ -1,0 +1,33 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm install)",
+      "Bash(pnpm build:*)",
+      "Bash(pnpm test:*)",
+      "Bash(pnpm start:*)",
+      "Bash(pnpm watch:*)",
+      "Bash(pnpm exec ng build:*)",
+      "Bash(pnpm exec ng test:*)",
+      "Bash(pnpm exec ng serve:*)",
+      "Bash(pnpm exec ng generate:*)",
+      "Bash(pnpm exec tsc --noEmit:*)",
+      "Bash(pnpm exec prettier:*)",
+      "Bash(pnpm exec vitest:*)",
+      "Bash(node dist/RajarshiAg/server/server.mjs)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ],
+    "ask": [
+      "Bash(git push:*)"
+    ]
+  },
+  "enabledPlugins": {
+    "ecc@ecc": false
+  }
+}

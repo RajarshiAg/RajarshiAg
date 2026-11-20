@@ -1,0 +1,12 @@
+@for (episode of episodes; track episode.id; let i = $index, last = $last) {
+  <app-episode
+    [episode]="episode"
+    [index]="i"
+    [total]="episodes.length"
+    [open]="isOpen(i)"
+    [last]="last"
+    [instant]="instantIndex() === i"
+    (headPressed)="chooseEpisode(i)"
+    (nextPressed)="next(i)"
+  />
+}
