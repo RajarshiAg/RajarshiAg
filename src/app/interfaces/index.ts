@@ -9,5 +9,7 @@ export type { Episode } from './episode.interface';
 export type { Face } from './face.interface';
 export type { Lede } from './lede.interface';
 export type { Metric } from './metric.interface';
+export type { NavLink } from './nav-link.interface';
 export type { Profile } from './profile.interface';
 export type { Span } from './span.interface';
+export type { TrackedSection } from './tracked-section.interface';

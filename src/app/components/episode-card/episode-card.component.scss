@@ -4,6 +4,7 @@
   display: block;
   border-bottom: 1px solid var(--hair);
   position: relative;
+  scroll-margin-top: var(--nav-h);
 }
 
 .ep-trigger {
@@ -18,7 +19,7 @@
 
 .ep-head {
   position: sticky;
-  top: clamp(40px, 6vh, 46px);
+  top: calc(var(--nav-h) + clamp(40px, 6vh, 46px));
   z-index: 20;
   background: color-mix(in srgb, var(--ground) 85%, transparent);
   backdrop-filter: blur(12px);

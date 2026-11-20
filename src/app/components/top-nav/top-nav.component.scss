@@ -1,0 +1,207 @@
+@use '../../styles/mixins' as *;
+
+/* The footer HUD's surface, mirrored to the top edge. */
+:host {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  /* A floor, not var(--nav-h): the nav publishes that token from its own
+     height, and reading it back here would let it only ever grow. */
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  background: color-mix(in srgb, var(--ground) 90%, transparent);
+  border-bottom: 1px solid var(--hair);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* Three equal outer columns keep the links on the true centre line whatever
+   the name's width. */
+.bar {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 24px;
+}
+
+/* On a wide screen the menu wrapper steps aside, and the links and the theme
+   toggle sit in the bar's grid directly. */
+.menu {
+  display: contents;
+}
+
+.name {
+  justify-self: start;
+  font-family: var(--display);
+  font-size: var(--t-body);
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--fg);
+  padding: 6px 0;
+  white-space: nowrap;
+  transition: color 0.2s var(--ease);
+}
+
+.links {
+  justify-self: center;
+  display: flex;
+  gap: clamp(8px, 2vw, 28px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.link {
+  display: inline-block;
+  padding: 6px 2px;
+  font-family: var(--mono);
+  font-size: var(--t-mono);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--fg-dim);
+  transition: color 0.2s var(--ease);
+}
+
+.name:hover,
+.link:hover {
+  color: var(--accent);
+}
+
+.theme,
+.menu-toggle {
+  justify-self: end;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--fg);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid var(--edge);
+  cursor: pointer;
+  transition:
+    border-color 0.2s var(--ease),
+    color 0.2s var(--ease),
+    transform 0.2s var(--ease);
+}
+
+.theme::after,
+.menu-toggle::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+}
+
+.theme:hover,
+.menu-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: scale(1.08);
+}
+
+.theme-icon {
+  width: 22px;
+  height: 22px;
+  display: block;
+  pointer-events: none;
+  transition: transform 0.3s var(--ease);
+}
+
+.theme:hover .theme-icon {
+  transform: rotate(15deg);
+}
+
+/* After the shared button rules, which would otherwise show it. */
+.menu-toggle {
+  display: none;
+}
+
+/* Five links, the name and the toggle do not share one row on a tablet or a
+   phone: the links drop to a second row, and wrap within it if they must. The
+   bar's height is published as --nav-h, so a wrap costs no overlap. */
+@include wide {
+  .bar {
+    grid-template-columns: 1fr auto;
+    row-gap: 4px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .links {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: stretch;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: clamp(12px, 3vw, 28px);
+    row-gap: 0;
+  }
+}
+
+/* Phone: the bar keeps only the name and a menu button; the links and the
+   theme toggle drop down beneath it on demand. The open panel hangs below the
+   bar rather than inside it, so --nav-h stays the height of the bar alone. */
+@include mobile {
+  .bar {
+    grid-template-columns: 1fr auto;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+    width: 32px;
+    height: 32px;
+  }
+
+  .menu {
+    display: none;
+  }
+
+  .menu.open {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    /* The .wrap inset, so the links line up under the name. */
+    padding: 8px calc((100% - var(--maxw)) / 2 + clamp(20px, 3.5vw, 64px)) 20px;
+    background: color-mix(in srgb, var(--ground) 96%, transparent);
+    border-bottom: 1px solid var(--hair);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .links {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0;
+    width: 100%;
+  }
+
+  .link {
+    display: block;
+    padding: 12px 0;
+    letter-spacing: 0.13em;
+  }
+
+  .theme {
+    justify-self: start;
+  }
+}

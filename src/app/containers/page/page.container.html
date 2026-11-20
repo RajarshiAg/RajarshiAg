@@ -1,72 +1,12 @@
 <a class="skip-link" href="#reel">Skip to the work</a>
 
-<a href="/lab" class="lab-floating-badge" title="Open Hero Prototype Lab">
-  <span class="badge-dot" aria-hidden="true"></span>
-  <span>Hero Lab</span>
-</a>
-
-<button
-  type="button"
-  class="theme fixed-theme"
-  (click)="cycleTheme()"
-  [attr.aria-label]="
-    'Current theme: ' +
-    themeLabel() +
-    '. Switch to ' +
-    (themeMode() === 'dark' ? 'light' : 'dark') +
-    ' mode.'
-  "
-  [attr.title]="'Switch to ' + (themeMode() === 'dark' ? 'light' : 'dark') + ' mode'"
->
-  <span class="sr-only">{{ themeLabel() }}</span>
-  @if (themeMode() === 'light') {
-    <!-- Sun icon for Light theme -->
-    <svg
-      class="theme-icon sun-icon"
-      viewBox="0 0 24 24"
-      width="22"
-      height="22"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.8"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2" />
-      <path d="M12 20v2" />
-      <path d="m4.93 4.93 1.41 1.41" />
-      <path d="m17.66 17.66 1.41 1.41" />
-      <path d="M2 12h2" />
-      <path d="M20 12h2" />
-      <path d="m6.34 17.66-1.41 1.41" />
-      <path d="m19.07 4.93-1.41 1.41" />
-    </svg>
-  } @else {
-    <!-- Moon icon for Dark theme -->
-    <svg
-      class="theme-icon moon-icon"
-      viewBox="0 0 24 24"
-      width="22"
-      height="22"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.8"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-    </svg>
-  }
-</button>
+<app-top-nav />
 
 <app-intro-loader (ready)="onLoaderReady()" />
 <app-ambient-layer />
 <app-cursor />
 
-<header class="hero">
+<header id="top" class="hero" tabindex="-1">
   <app-hero-dither />
 
   <div class="wrap hero-inner">
@@ -118,7 +58,7 @@
 
 <main class="wrap">
   <!-- 00 — How I work -->
-  <section aria-labelledby="s-how">
+  <section id="how" tabindex="-1" aria-labelledby="s-how">
     <app-section-rule label="00 / How I work" note="Beliefs, with their evidence" />
     <h2 id="s-how" class="sr-only">How I work</h2>
     <div class="creed">
@@ -140,7 +80,7 @@
   </section>
 
   <!-- 01 — the reel -->
-  <section id="reel" aria-labelledby="s-reel">
+  <section id="reel" tabindex="-1" aria-labelledby="s-reel">
     <app-section-rule label="01 / What I did" note="Chronological · seven episodes" />
     <h2 id="s-reel" class="sr-only">What I did</h2>
     <app-reel />
@@ -151,7 +91,7 @@
   </section>
 
   <!-- 02 — the impact -->
-  <section aria-labelledby="s-impact">
+  <section id="impact" tabindex="-1" aria-labelledby="s-impact">
     <app-section-rule label="02 / The impact" note="The reel, resolved" />
     <h2 id="s-impact" class="sr-only">The impact</h2>
     <div class="figs impact-grid">
@@ -162,7 +102,7 @@
   </section>
 
   <!-- 03 — About -->
-  <section aria-labelledby="s-about">
+  <section id="about" tabindex="-1" aria-labelledby="s-about">
     <app-section-rule label="03 / About" note="Background · Education · Further work" />
     <h2 id="s-about" class="sr-only">About</h2>
     <div class="cols">
@@ -234,7 +174,7 @@
   </section>
 
   <!-- 04 — Contact -->
-  <section aria-labelledby="s-contact">
+  <section id="contact" tabindex="-1" aria-labelledby="s-contact">
     <app-section-rule label="04 / Contact" note="One clear action" />
     <h2 id="s-contact" class="sr-only">Contact</h2>
     <ul class="contact-list">

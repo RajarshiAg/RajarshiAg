@@ -18,7 +18,7 @@ import { Cursor } from '../../components/cursor/cursor.component';
 import { AmbientLayer } from '../../components/ambient-layer/ambient-layer.component';
 import { IntroLoader } from '../../components/intro-loader/intro-loader.component';
 import { HeroDither } from '../../components/hero-dither/hero-dither.component';
-import { ThemeService } from '../../services/theme.service';
+import { TopNav } from '../../components/top-nav/top-nav.component';
 import { SectionTracker } from '../../services/section-tracker.service';
 import { prefersReducedMotion } from '../../helpers/reduced-motion.helper';
 import { ABOUT } from '../../content/about.content';
@@ -26,10 +26,13 @@ import { BELIEFS } from '../../content/beliefs.content';
 import { EDUCATION } from '../../content/education.content';
 import { HERO_FIGURES, IMPACT } from '../../content/impact.content';
 import { PROFILE } from '../../content/profile.generated.content';
+import { EPISODES } from '../../content/reel.content';
+import type { TrackedSection } from '../../interfaces';
 
 @Component({
   selector: 'app-page',
   imports: [
+    TopNav,
     HeroDither,
     IntroLoader,
     AmbientLayer,
@@ -55,10 +58,6 @@ export class Page {
   private readonly reel = viewChild.required(Reel);
   readonly episodeMark = computed(() => this.reel().mark());
 
-  private readonly theme = inject(ThemeService);
-  readonly themeLabel = this.theme.label;
-  readonly themeMode = this.theme.mode;
-
   readonly pageRevealed = signal(false);
 
   readonly parsedCredentials = computed(() => {
@@ -83,30 +82,22 @@ export class Page {
     const sectionTracker = inject(SectionTracker);
 
     afterNextRender(() => {
-      const sections = [
-        { el: document.querySelector('.hero') as HTMLElement, number: '00', name: 'Intro' },
-        {
-          el: document.querySelector('#s-how')?.closest('section') as HTMLElement,
-          number: '00',
-          name: 'How I work',
-        },
-        { el: document.querySelector('#reel') as HTMLElement, number: '01', name: 'What I did' },
-        {
-          el: document.querySelector('#s-impact')?.closest('section') as HTMLElement,
-          number: '02',
-          name: 'The impact',
-        },
-        {
-          el: document.querySelector('#s-about')?.closest('section') as HTMLElement,
-          number: '03',
-          name: 'About',
-        },
-        {
-          el: document.querySelector('#s-contact')?.closest('section') as HTMLElement,
-          number: '04',
-          name: 'Contact',
-        },
-      ].filter((s): s is { el: HTMLElement; number: string; name: string } => !!s.el);
+      const byId = (id: string) => document.getElementById(id) as HTMLElement;
+      const episodes = [...document.querySelectorAll<HTMLElement>('#reel app-episode')].map(
+        (el, i): TrackedSection => ({
+          el,
+          number: `01.${String(i + 1).padStart(2, '0')}`,
+          name: EPISODES[i].title,
+        }),
+      );
+      const sections: TrackedSection[] = [
+        { el: byId('top'), number: '00', name: 'Intro' },
+        { el: byId('how'), number: '00', name: 'How I work' },
+        { el: byId('reel'), number: '01', name: 'What I did', parts: episodes },
+        { el: byId('impact'), number: '02', name: 'The impact' },
+        { el: byId('about'), number: '03', name: 'About' },
+        { el: byId('contact'), number: '04', name: 'Contact' },
+      ];
 
       sectionTracker.watch(sections, destroyRef);
 
@@ -133,10 +124,6 @@ export class Page {
         destroyRef.onDestroy(() => revealObserver.disconnect());
       }
     });
-  }
-
-  cycleTheme(): void {
-    this.theme.next();
   }
 
   onLoaderReady(): void {
