@@ -98,16 +98,16 @@ export class ScrollPort {
    * `behavior: 'smooth'` would override that reset and animate anyway.
    *
    * Both paths stop short by the element's `scroll-margin-top`, which is how a
-   * target clears the fixed top nav: `scrollIntoView` honours it natively, and
-   * Lenis is handed it as an offset.
+   * target clears the fixed top nav and the section rule. Both honour it
+   * natively — Lenis reads it from the target itself — so it must not be passed
+   * again as an offset: that stopped every glide a full margin short.
    */
   to(element: HTMLElement): void {
     if (this.lenis === null) {
       element.scrollIntoView({ block: 'start' });
       return;
     }
-    const margin = parseFloat(getComputedStyle(element).scrollMarginTop) || 0;
-    this.lenis.scrollTo(element, { offset: -margin });
+    this.lenis.scrollTo(element);
   }
 
   /**

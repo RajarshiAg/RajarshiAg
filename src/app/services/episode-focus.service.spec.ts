@@ -1,16 +1,21 @@
 import { vi } from 'vitest';
-import { DestroyRef, Injector, runInInjectionContext } from '@angular/core';
+import { DestroyRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { EpisodeFocus } from './episode-focus.service';
+import { ScrollPort } from './scroll-port.service';
 
 describe('EpisodeFocus', () => {
-  let focus: EpisodeFocus;
-  let destroyRef: DestroyRef;
-  let observe: ReturnType<typeof vi.fn>;
-  let disconnect: ReturnType<typeof vi.fn>;
-  let constructed: number;
-  let options: IntersectionObserverInit | undefined;
-  let fire: (entries: Pick<IntersectionObserverEntry, 'target' | 'isIntersecting'>[]) => void;
+  const LINE = 146;
+
+  // jsdom lays nothing out, so each card is given the viewport top it would
+  // have, and a scroll moves every card up by the distance scrolled.
+  let scrolled = 0;
+  const cards = (...tops: number[]) =>
+    tops.map((top) => {
+      const el = document.createElement('div');
+      el.getBoundingClientRect = () => ({ top: top - scrolled }) as DOMRect;
+      return el;
+    });
 
   const setReducedMotion = (reduce: boolean) => {
     vi.stubGlobal(
@@ -19,83 +24,81 @@ describe('EpisodeFocus', () => {
     );
   };
 
-  beforeEach(() => {
-    constructed = 0;
-    observe = vi.fn();
-    disconnect = vi.fn();
-    vi.stubGlobal(
-      'IntersectionObserver',
-      class {
-        constructor(callback: IntersectionObserverCallback, init?: IntersectionObserverInit) {
-          constructed += 1;
-          options = init;
-          fire = (entries) => callback(entries as IntersectionObserverEntry[], this as never);
-        }
-        observe = observe;
-        disconnect = disconnect;
-        unobserve = vi.fn();
-        takeRecords = vi.fn();
-      },
-    );
+  let focus: EpisodeFocus;
+  let port: ScrollPort;
 
+  const scrollTo = (y: number) => {
+    scrolled = y;
+    port.y.set(y);
+    TestBed.tick();
+  };
+
+  beforeEach(() => {
+    scrolled = 0;
+    setReducedMotion(false);
+    document.documentElement.style.setProperty('--stage-top', `${LINE}px`);
     focus = TestBed.inject(EpisodeFocus);
-    destroyRef = runInInjectionContext(TestBed.inject(Injector), () => TestBed.inject(DestroyRef));
+    port = TestBed.inject(ScrollPort);
   });
 
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    document.documentElement.style.removeProperty('--stage-top');
+  });
+
+  const watch = (episodes: HTMLElement[]) => {
+    focus.watch(episodes, TestBed.inject(DestroyRef));
+    TestBed.tick();
+  };
 
   it('reports nothing before anything is watched', () => {
     expect(focus.index()).toBeNull();
   });
 
-  it('watches every episode it is given', () => {
-    setReducedMotion(false);
-
-    focus.watch([document.createElement('div'), document.createElement('div')], destroyRef);
-
-    expect(constructed).toBe(1);
-    expect(observe).toHaveBeenCalledTimes(2);
+  it('reports nothing while no episode has reached the pin line', () => {
+    watch(cards(400, 900, 1400));
+    expect(focus.index()).toBeNull();
   });
 
-  it('reports the episode that crossed the line, by its place in the reel', () => {
-    setReducedMotion(false);
-    const episodes = [0, 1, 2].map(() => document.createElement('div'));
+  it('reports the last episode whose top has reached the pin line', () => {
+    watch(cards(400, 900, 1400));
 
-    focus.watch(episodes, destroyRef);
-    fire([{ target: episodes[2], isIntersecting: true }]);
+    scrollTo(400 - LINE);
+    expect(focus.index()).toBe(0);
 
+    scrollTo(900 - LINE - 2);
+    expect(focus.index()).toBe(0);
+
+    scrollTo(900 - LINE);
+    expect(focus.index()).toBe(1);
+  });
+
+  it('lands on the right episode after a fast jump across several', () => {
+    watch(cards(400, 900, 1400, 1900, 2400));
+
+    scrollTo(2000 - LINE);
+
+    expect(focus.index()).toBe(3);
+  });
+
+  it('follows the reader back up', () => {
+    watch(cards(400, 900, 1400));
+    scrollTo(1400 - LINE);
     expect(focus.index()).toBe(2);
-  });
 
-  it('reports nothing for an element leaving the line, or one it never watched', () => {
-    setReducedMotion(false);
-    const episodes = [document.createElement('div')];
+    scrollTo(1300 - LINE);
+    expect(focus.index()).toBe(1);
 
-    focus.watch(episodes, destroyRef);
-    fire([{ target: episodes[0], isIntersecting: false }]);
-    expect(focus.index()).toBeNull();
-
-    fire([{ target: document.createElement('div'), isIntersecting: true }]);
+    scrollTo(0);
     expect(focus.index()).toBeNull();
   });
 
-  it('watches a band at the focus line, not the whole viewport', () => {
-    setReducedMotion(false);
-
-    focus.watch([document.createElement('div')], destroyRef);
-
-    // 35% down, and a band one percent tall: without the bottom inset the
-    // observer fires for anything below the line, which is most of the reel.
-    expect(options?.rootMargin).toBe('-35% 0px -64% 0px');
-  });
-
-  it('builds no observer at all under reduced motion', () => {
+  it('does nothing under reduced motion', () => {
     setReducedMotion(true);
+    watch(cards(-100, 900));
 
-    focus.watch([document.createElement('div')], destroyRef);
+    scrollTo(1000);
 
-    expect(constructed).toBe(0);
-    expect(observe).not.toHaveBeenCalled();
     expect(focus.index()).toBeNull();
   });
 });

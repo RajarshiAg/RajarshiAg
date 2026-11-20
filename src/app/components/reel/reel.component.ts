@@ -18,6 +18,7 @@ import { EpisodeFocus } from '../../services/episode-focus.service';
 import { ScrollPort } from '../../services/scroll-port.service';
 import { scrollCorrection } from '../../helpers/scroll-correction.helper';
 import { prefersReducedMotion } from '../../helpers/reduced-motion.helper';
+import { hasReached, pinLine } from '../../helpers/pin-line.helper';
 
 @Component({
   selector: 'app-reel',
@@ -45,15 +46,15 @@ export class Reel {
 
   /**
    * The episode the reader chose by hand. While this is set, scrolling does not
-   * override them; it clears once the focus line reaches that episode, which is
+   * override them; it clears once the pin line reaches that episode, which is
    * the reader catching up with their own choice.
    */
   private readonly chosen = signal<number | null>(null);
 
-  /** The episode collapsing off-screen this pass, which closes without animating. */
+  /** The card at the top of this pass's change — the one closing above the
+   *  reader, or opening above them — which changes without animating. */
   readonly instantIndex = signal<number | null>(null);
 
-  private readonly cardComponents = viewChildren(EpisodeCard);
   private readonly cards = viewChildren<EpisodeCard, ElementRef<HTMLElement>>(EpisodeCard, {
     read: ElementRef,
   });
@@ -101,7 +102,7 @@ export class Reel {
       }
 
       this.focus.watch(
-        this.cardComponents().map((card) => card.marker().nativeElement),
+        this.cards().map((card) => card.nativeElement),
         this.destroyRef,
       );
     });
@@ -148,13 +149,24 @@ export class Reel {
   next(index: number): void {
     const target = index + 1;
     if (target >= this.episodes.length) return;
+    const card = this.cards()[target]?.nativeElement;
+    const before = this.openIndex();
     this.revealEpisode(target);
 
     // Through the port, never straight at the DOM: Lenis owns the scroll
     // position while it runs, and its own `behavior: 'smooth'` would have
     // animated straight through the reduced-motion reset.
-    const card = this.cards()[target]?.nativeElement;
-    if (card !== undefined) this.scroll.to(card);
+    if (card === undefined) return;
+    if (this.allOpen() || this.openIndex() === before) {
+      this.scroll.to(card);
+      return;
+    }
+
+    // The glide is aimed once, when it starts. Aimed now, it would target where
+    // the card sits before the episode above it collapses, and the correction
+    // for that collapse would then cut the glide short with a jump. So it starts
+    // once the change and its correction have landed.
+    afterNextRender({ read: () => this.scroll.to(card) }, { injector: this.injector });
   }
 
   private showEpisode(index: number): void {
@@ -166,34 +178,40 @@ export class Reel {
       return;
     }
 
-    const anchor = this.cards()[index]?.nativeElement;
-    const closingCard = this.cards()[closing]?.nativeElement;
+    // Every layout change happens above the card further down the reel, so
+    // holding that card still is the right correction in either direction.
+    const top = Math.min(index, closing);
+    const anchor = this.cards()[Math.max(index, closing)]?.nativeElement;
+    const change = this.cards()[top]?.nativeElement;
 
-    // Only a collapse the reader cannot see is corrected for. One they can see,
-    // they watch happen — moving the page under a visible animation would be the
-    // jolt this exists to prevent.
-    const offScreen = closingCard !== undefined && closingCard.getBoundingClientRect().bottom <= 0;
-
-    if (anchor === undefined || !offScreen) {
+    // Only a change the reader cannot see is corrected for: the card at the top
+    // of it has reached the pin line, so it sits under the section rule. One
+    // they can see, they watch happen — moving the page under a visible
+    // animation would be the jolt this exists to prevent.
+    if (anchor === undefined || change === undefined || !hasReached(change, pinLine())) {
       this.instantIndex.set(null);
       this.openIndex.set(index);
       return;
     }
 
-    this.holdStill(anchor, anchor.getBoundingClientRect().top, index, closing);
+    this.holdStill(anchor, top, index);
   }
 
   /**
-   * An episode closing above the reader shrinks the document under them, and
-   * everything below jumps up. Chrome and Firefox absorb it with scroll
-   * anchoring; Safari implements none, so the page is put back by hand.
+   * An episode changing size above the reader moves everything below it:
+   * scrolling down, the one closing above shrinks the page under them; scrolling
+   * up, the one opening above pushes it down. Chrome and Firefox absorb some of
+   * this with scroll anchoring; Safari implements none, and Lenis drives the
+   * scroll itself, so the page is put back by hand.
    *
-   * The collapse is made instant for this pass so the whole shift lands in a
-   * single frame: a 320ms animated collapse measured one frame in yields a
-   * fraction of the real delta and corrects for almost none of it.
+   * The change above is made instant for this pass so the whole shift lands in a
+   * single frame: a 320ms animation measured one frame in yields a fraction of
+   * the real delta and corrects for almost none of it. The episode at the pin
+   * line still opens or closes with its normal animation.
    */
-  private holdStill(anchor: HTMLElement, before: number, index: number, closing: number): void {
-    this.instantIndex.set(closing);
+  private holdStill(anchor: HTMLElement, instant: number, index: number): void {
+    const before = anchor.getBoundingClientRect().top;
+    this.instantIndex.set(instant);
     this.openIndex.set(index);
 
     afterNextRender(

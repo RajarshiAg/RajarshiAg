@@ -4,22 +4,12 @@
   display: block;
   border-bottom: 1px solid var(--hair);
   position: relative;
-  scroll-margin-top: var(--nav-h);
-}
-
-.ep-trigger {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
+  scroll-margin-top: var(--stage-top);
 }
 
 .ep-head {
   position: sticky;
-  top: calc(var(--nav-h) + clamp(40px, 6vh, 46px));
+  top: var(--stage-top);
   z-index: 20;
   background: color-mix(in srgb, var(--ground) 85%, transparent);
   backdrop-filter: blur(12px);
@@ -35,6 +25,39 @@
   cursor: pointer;
   color: inherit;
   font: inherit;
+}
+
+/* The hold (BRIEF.md §6, motion 3). An open episode's head and body pin as one
+   block at the pin line and stay still while the reader scrolls through the
+   hold spacer, then leave with the episode. Every pixel is still a real scroll
+   (BRIEF.md §4).
+
+   A block taller than the room below the pin line pins at its bottom edge
+   instead, just clear of the footer HUD, so it is read to its last line before
+   it holds. `--pin-h` is measured by the card;
+   until it arrives the pin sits at the pin line.
+
+   Motion-only: with reduced motion every episode is open, and holding each one
+   would be movement nobody asked for. That reader keeps the sticky head alone. */
+@include allows-motion {
+  /* A spacer, not padding: a sticky element is confined to its parent's
+     content box, so padding would give the pin no room to hold in. */
+  :host([data-open='true'])::after {
+    content: '';
+    display: block;
+    height: var(--ep-hold);
+  }
+
+  .ep-pin {
+    position: sticky;
+    top: min(var(--stage-top), calc(100svh - var(--hud-h) - var(--pin-h, 0px)));
+    z-index: 20;
+  }
+
+  .ep-head {
+    position: relative;
+    top: auto;
+  }
 }
 
 .ep-head:hover .ep-title {
@@ -112,10 +135,10 @@
   transition-delay: 0s;
 }
 
-/* Closing an episode that sits above the reader shifts everything below it. The
-   shift is corrected by measuring, and a 320ms animation cannot be measured in
-   one frame — so a collapse that happens off-screen happens at once instead.
-   Nothing is lost: the reader is not looking at it. */
+/* An episode opening or closing above the reader shifts everything below it.
+   The shift is corrected by measuring, and an animation cannot be measured in
+   one frame — so a change above the pin line happens at once instead. Nothing
+   is lost: the reader is not looking at it. */
 :host([data-instant='true']) .ep-body,
 :host([data-instant='true']) .ep-clip {
   transition: none;
@@ -128,18 +151,17 @@
   padding: 0 0 34px;
 }
 
-:host([data-open='true']) .ep-inner {
-  min-height: min(70svh, 720px);
-}
-
 .lede {
   font-family: var(--display);
-  font-size: var(--t-headline, clamp(22px, 2.9vw, 36px));
+  /* The mock's register (Docs/design/mocks/reel.html): the claim sits a step
+     below the episode title, which leads. At --t-headline it outranked the
+     title and took two lines of a laptop's stage on its own. */
+  font-size: clamp(22px, 2.9vw, 32px);
   font-weight: 700;
   font-stretch: 106%;
   letter-spacing: -0.022em;
   line-height: 1.14;
-  max-width: 32ch;
+  max-width: 24ch;
   margin: 0 0 18px;
 }
 
@@ -255,6 +277,40 @@
   cursor: default;
   opacity: 0.4;
   border-color: transparent;
+}
+
+/* Wide screens: the claim spans the stage, then the decisions sit beside what
+   they were worth. Stacked, the figures fell below a laptop's fold and the
+   column beside the 66ch beats stood empty; side by side, an open episode fits
+   under the section rule with its numbers and Next in view. */
+@include beyond-wide {
+  .ep-content {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-areas:
+      'lede lede'
+      'story ledger';
+    column-gap: var(--s-4);
+    align-items: start;
+  }
+
+  .lede {
+    grid-area: lede;
+  }
+
+  .ep-story {
+    grid-area: story;
+  }
+
+  .numbers {
+    grid-area: ledger;
+    margin: 0;
+  }
+
+  /* A ledger reads down: one figure per row, each the column's full width. */
+  .numbers .figs {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @include mobile {

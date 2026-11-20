@@ -1,66 +1,69 @@
-<span #marker class="ep-trigger" aria-hidden="true"></span>
-<button
-  type="button"
-  class="ep-head"
-  [attr.aria-expanded]="open()"
-  [attr.aria-controls]="bodyId()"
-  (click)="headPressed.emit()"
->
-  <span class="ep-when">{{ episode().when }}</span>
-  <span class="ep-name">
-    <span class="ep-title">{{ episode().title }}</span>
-    <span class="ep-role">{{ episode().role }}</span>
-  </span>
-  <span class="ep-mark">{{ mark() }}</span>
-</button>
+<div #pin class="ep-pin">
+  <button
+    type="button"
+    class="ep-head"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="bodyId()"
+    (click)="headPressed.emit()"
+  >
+    <span class="ep-when">{{ episode().when }}</span>
+    <span class="ep-name">
+      <span class="ep-title">{{ episode().title }}</span>
+      <span class="ep-role">{{ episode().role }}</span>
+    </span>
+    <span class="ep-mark">{{ mark() }}</span>
+  </button>
 
-<div class="ep-body" [id]="bodyId()">
-  <div class="ep-clip">
-    <div class="ep-inner">
-      <div class="ep-gutter" aria-hidden="true"></div>
-      <div>
-        <p class="lede">
-          {{ episode().lede.head }}<em>{{ episode().lede.em }}</em
-          >{{ episode().lede.tail }}
-        </p>
+  <div class="ep-body" [id]="bodyId()">
+    <div class="ep-clip">
+      <div class="ep-inner">
+        <div class="ep-gutter" aria-hidden="true"></div>
+        <div class="ep-content">
+          <p class="lede">
+            {{ episode().lede.head }}<em>{{ episode().lede.em }}</em
+            >{{ episode().lede.tail }}
+          </p>
 
-        <div class="beats">
-          @for (beat of episode().beats; track beat.key) {
-            <div class="beat">
-              <div class="k">{{ beat.key }}</div>
-              <p>
-                @for (part of beat.parts; track $index) {
-                  @if (part.strong) {
-                    <b>{{ part.t }}</b>
-                  } @else {
-                    <span>{{ part.t }}</span>
-                  }
-                }
-              </p>
+          <div class="ep-story">
+            <div class="beats">
+              @for (beat of episode().beats; track beat.key) {
+                <div class="beat">
+                  <div class="k">{{ beat.key }}</div>
+                  <p>
+                    @for (part of beat.parts; track $index) {
+                      @if (part.strong) {
+                        <b>{{ part.t }}</b>
+                      } @else {
+                        <span>{{ part.t }}</span>
+                      }
+                    }
+                  </p>
+                </div>
+              }
             </div>
-          }
-        </div>
 
-        @if (episode().stack.length) {
-          <ul class="stack">
-            @for (item of episode().stack; track item) {
-              <li class="chip">{{ item }}</li>
-            }
-          </ul>
-        }
-
-        <div class="numbers">
-          <div class="cap">What this stage was worth</div>
-          <div class="figs">
-            @for (metric of episode().metrics; track metric.label) {
-              <app-metric-tile [metric]="metric" />
+            @if (episode().stack.length) {
+              <ul class="stack">
+                @for (item of episode().stack; track item) {
+                  <li class="chip">{{ item }}</li>
+                }
+              </ul>
             }
           </div>
-          <div class="next">
-            <span class="bar" aria-hidden="true"></span>
-            <button type="button" (click)="nextPressed.emit()" [disabled]="last()">
-              {{ last() ? 'End' : 'Next' }} &darr;
-            </button>
+
+          <div class="numbers">
+            <div class="cap">What this stage was worth</div>
+            <div class="figs">
+              @for (metric of episode().metrics; track metric.label) {
+                <app-metric-tile [metric]="metric" />
+              }
+            </div>
+            <div class="next">
+              <span class="bar" aria-hidden="true"></span>
+              <button type="button" (click)="nextPressed.emit()" [disabled]="last()">
+                {{ last() ? 'End' : 'Next' }} &darr;
+              </button>
+            </div>
           </div>
         </div>
       </div>

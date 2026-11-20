@@ -8,6 +8,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { publishHeight } from '../../helpers/publish-height.helper';
 import { ThemeService } from '../../services/theme.service';
 import { ScrollPort } from '../../services/scroll-port.service';
 import { HERO_TARGET, NAV_LINKS } from '../../content/nav.content';
@@ -47,25 +48,10 @@ export class TopNav {
   constructor() {
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const destroyRef = inject(DestroyRef);
-    afterNextRender(() => this.publishHeight(host, destroyRef));
-  }
-
-  /**
-   * `--nav-h` in variables.scss is the first-paint estimate; once rendered, the
-   * bar's measured height replaces it, so sticky headings and anchor jumps clear
-   * it exactly however the links wrapped.
-   */
-  private publishHeight(host: HTMLElement, destroyRef: DestroyRef): void {
-    if (typeof ResizeObserver === 'undefined') return;
-    const root = this.doc.documentElement;
-    const observer = new ResizeObserver(() =>
-      root.style.setProperty('--nav-h', `${host.offsetHeight}px`),
-    );
-    observer.observe(host);
-    destroyRef.onDestroy(() => {
-      observer.disconnect();
-      root.style.removeProperty('--nav-h');
-    });
+    // `--nav-h` in variables.scss is the first-paint estimate; the measured
+    // height replaces it, so sticky headings and anchor jumps clear the bar
+    // exactly however the links wrapped.
+    afterNextRender(() => publishHeight(host, '--nav-h', destroyRef));
   }
 
   /**

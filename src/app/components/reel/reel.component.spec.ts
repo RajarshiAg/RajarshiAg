@@ -9,6 +9,7 @@ describe('Reel', () => {
   let fixture: ComponentFixture<Reel>;
   let reel: Reel;
   let focus: EpisodeFocus;
+  let watch: ReturnType<typeof vi.spyOn>;
 
   const host = () => fixture.nativeElement as HTMLElement;
   const heads = () => Array.from(host().querySelectorAll<HTMLButtonElement>('.ep-head'));
@@ -34,6 +35,11 @@ describe('Reel', () => {
     // because it does not exist to spy on; afterEach puts the prototype back.
     scrollable().scrollIntoView = vi.fn();
 
+    // The reel's seam is the focus *signal*: these tests set it by hand. The
+    // real watcher reads layout, which jsdom does not have — every card sits at
+    // top 0 — so it would report the last episode and override them.
+    watch = vi.spyOn(EpisodeFocus.prototype, 'watch').mockImplementation(() => undefined);
+
     await TestBed.configureTestingModule({ imports: [Reel] }).compileComponents();
     fixture = TestBed.createComponent(Reel);
     reel = fixture.componentInstance;
@@ -50,6 +56,13 @@ describe('Reel', () => {
   it('opens exactly one episode, the first', () => {
     expect(cards().filter((c) => c.dataset['open'] === 'true')).toHaveLength(1);
     expect(heads()[0].getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('hands the focus watcher the episode cards themselves, in reel order', async () => {
+    await fixture.whenStable();
+
+    expect(watch).toHaveBeenCalledTimes(1);
+    expect(watch.mock.calls[0][0]).toEqual(cards());
   });
 
   it('opening one closes the rest, and aria-expanded tracks it', () => {
@@ -145,35 +158,77 @@ describe('Reel', () => {
       expect(reel.openIndex()).toBe(1);
     });
 
-    describe('holding the reader still when the episode that closes is above them', () => {
-      /** jsdom lays nothing out, so every rect is stated outright. */
-      const place = (card: HTMLElement, tops: number[], bottom: number) => {
+    describe('holding the reader still at every switch, in both directions', () => {
+      const LINE = 146;
+
+      /** jsdom lays nothing out, so every rect is stated outright: the top the
+       *  card has on each successive read. */
+      const place = (card: HTMLElement, ...tops: number[]) => {
         let call = 0;
         card.getBoundingClientRect = vi.fn(
-          () => ({ top: tops[Math.min(call++, tops.length - 1)], bottom }) as DOMRect,
+          () => ({ top: tops[Math.min(call++, tops.length - 1)] }) as DOMRect,
         );
       };
 
-      it('corrects the page by however far the collapse moved it', () => {
+      beforeEach(() => document.documentElement.style.setProperty('--stage-top', `${LINE}px`));
+      afterEach(() => document.documentElement.style.removeProperty('--stage-top'));
+
+      it('scrolling down: collapses the episode above at once and holds the new one on the line', () => {
         const by = vi.spyOn(TestBed.inject(ScrollPort), 'by');
-        place(cards()[0], [-900], -400); // the open episode, entirely above
-        place(cards()[3], [240, -60], 900); // rides up 300px as episode 0 collapses
+        place(cards()[0], -900); // the open episode, scrolled up under the rule
+        place(cards()[3], LINE, LINE - 300); // rides up 300px as episode 0 collapses
+        const instant = vi.spyOn(reel.instantIndex, 'set');
 
         reachFocusLine(3);
         fixture.detectChanges();
 
+        expect(instant).toHaveBeenNthCalledWith(1, 0);
         expect(by).toHaveBeenCalledWith(-300);
+        expect(reel.instantIndex()).toBeNull();
       });
 
-      it('leaves the page alone when the reader can see the episode close', () => {
+      it('scrolling up: opens the episode above at once and holds the one below still', () => {
+        reel.openIndex.set(3);
+        fixture.detectChanges();
         const by = vi.spyOn(TestBed.inject(ScrollPort), 'by');
-        place(cards()[0], [100], 500); // still on screen
-        place(cards()[3], [240, -60], 900);
+        place(cards()[2], LINE - 120); // its head, just above the line
+        place(cards()[3], LINE + 4, LINE + 604); // pushed 600px down as episode 2 opens
+        const instant = vi.spyOn(reel.instantIndex, 'set');
+
+        reachFocusLine(2);
+        fixture.detectChanges();
+
+        expect(instant).toHaveBeenNthCalledWith(1, 2);
+        expect(reel.openIndex()).toBe(2);
+        expect(by).toHaveBeenCalledWith(600);
+      });
+
+      it('leaves the page alone when the reader can see the change', () => {
+        const by = vi.spyOn(TestBed.inject(ScrollPort), 'by');
+        place(cards()[0], 400); // still below the line, in view
+        place(cards()[3], 900, 600);
 
         reachFocusLine(3);
+        expect(reel.instantIndex()).toBeNull();
         fixture.detectChanges();
 
         expect(by).not.toHaveBeenCalled();
+      });
+
+      it('starts the Next glide only after the collapse has been corrected for', () => {
+        const port = TestBed.inject(ScrollPort);
+        const by = vi.spyOn(port, 'by').mockImplementation(() => {});
+        const to = vi.spyOn(port, 'to').mockImplementation(() => {});
+        place(cards()[0], LINE - 40); // holding at the pin line
+        place(cards()[1], 700, 300);
+
+        reel.next(0);
+        expect(to).not.toHaveBeenCalled();
+        fixture.detectChanges();
+
+        expect(by).toHaveBeenCalledWith(-400);
+        expect(to).toHaveBeenCalledWith(cards()[1]);
+        expect(by.mock.invocationCallOrder[0]).toBeLessThan(to.mock.invocationCallOrder[0]);
       });
     });
 

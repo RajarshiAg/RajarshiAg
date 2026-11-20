@@ -7,6 +7,14 @@
 
 @use './mixins' as *;
 
+/* Typed, so its computed value resolves to px. Script reads the pin line from
+   here (pin-line.helper.ts) instead of keeping a copy of the number. */
+@property --stage-top {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
 :root {
   --display: 'Outfit', system-ui, sans-serif;
   --body: 'Outfit', system-ui, sans-serif;
@@ -38,6 +46,23 @@
   /* Height of the fixed top nav; sticky headings and anchor jumps clear it.
      A first-paint estimate — the nav publishes its measured height over it. */
   --nav-h: 56px;
+
+  /* Height of the fixed footer HUD, which content pinned to the bottom of the
+     viewport has to clear. A first-paint estimate, replaced by its measured
+     height the same way as --nav-h. */
+  --hud-h: 44px;
+
+  /* Height of a sticky section rule: its padding plus one line of its mono
+     label. The rule lays itself out to this, so anything pinned below it reads
+     the same number instead of guessing. */
+  --rule-h: calc(2 * var(--s-3) + 1.55 * var(--t-mono));
+
+  /* The pin line: the bottom edge of a sticky section rule. An open episode
+     holds here, and Next lands an episode's head on it. */
+  --stage-top: calc(var(--nav-h) + var(--rule-h));
+
+  /* How far an open episode holds still at the pin line before it moves on. */
+  --ep-hold: 40svh;
 }
 
 /* The nav's links take a second row once they no longer fit beside the name,

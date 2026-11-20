@@ -41,11 +41,11 @@ describe('ScrollPort.to', () => {
     const scrollTo = vi.fn();
     (port as unknown as { lenis: unknown }).lenis = { scrollTo };
 
-    element.style.scrollMarginTop = '56px';
-
     port.to(element);
 
-    expect(scrollTo).toHaveBeenCalledWith(element, { offset: -56 });
+    // No offset: Lenis subtracts the target's scroll-margin-top itself, and a
+    // second subtraction stopped the glide a full margin short.
+    expect(scrollTo).toHaveBeenCalledWith(element);
     expect(scrollIntoView).not.toHaveBeenCalled();
   });
 });
