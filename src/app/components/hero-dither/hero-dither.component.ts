@@ -35,7 +35,7 @@ export const DITHER_CONFIG = {
    * - 8 = balanced retro-graphic halftone (Mauricio Juba aesthetic)
    * - 10 = chunky, bold newspaper print
    */
-  cellSize: 9,
+  cellSize: 6,
 
   /**
    * Fluid wave animation speed:
@@ -177,16 +177,16 @@ export class HeroDither {
           posX = (cols - fitW) * 0.5;
           posY = rows * 0.05;
         } else if (isTablet) {
-          fitH = rows * (isCropped ? 0.72 : 0.90);
+          fitH = rows * (isCropped ? 0.88 : 0.95);
           fitW = fitH * ratio;
           posX = (cols - fitW) * 0.5;
-          posY = rows * 0.06;
+          posY = rows - fitH;
         } else {
-          // Desktop: editorial proportions anchoring right 45% of stage
-          fitH = rows * (isCropped ? 0.84 : 1.14);
+          // Desktop: editorial proportions anchoring right 45% of stage, matching section bottom
+          fitH = rows * (isCropped ? 0.96 : 1.14);
           fitW = fitH * ratio;
           posX = cols - fitW * (isCropped ? 0.90 : 0.94);
-          posY = rows * (isCropped ? 0.08 : 0.01);
+          posY = rows - fitH;
         }
 
         offCtx.drawImage(image, posX, posY, fitW, fitH);
@@ -227,7 +227,7 @@ export class HeroDither {
             faceTopRelY: isCropped ? 0.20 : 0.14,
             faceBottomRelY: isCropped ? 0.76 : 0.52,
             torsoRelY: isCropped ? 0.78 : 0.50,
-            dissolveRelY: isCropped ? 0.88 : 0.72,
+            dissolveRelY: isCropped ? 0.98 : 0.72,
           },
         );
         portraitDarkTone = tones.darkTone;
@@ -288,7 +288,9 @@ export class HeroDither {
             if (a > 0.01) {
               // Soft horizontal dissolve on the left border of the portrait
               const leftFade = Math.min(1, Math.max(0, (c - posX) / Math.max(1, fitW * 0.16)));
-              Ve = a * leftFade;
+              // Subtle vertical dissolve only at the bottom edge to blend cleanly into the floor
+              const bottomFade = Math.min(1, Math.max(0, (posY + fitH - r) / Math.max(1, fitH * 0.03)));
+              Ve = a * leftFade * bottomFade;
 
               if (isDark) {
                 // Wave ripples across face/shirt, and cursor illuminates the photo directly

@@ -31,7 +31,7 @@ canvas {
       color-mix(in srgb, var(--ground) 38%, transparent) 32%,
       transparent 55%
     ),
-    linear-gradient(to top, var(--ground) 0%, transparent 18%),
+    linear-gradient(to top, var(--ground) 0%, transparent 6%),
     linear-gradient(to bottom, var(--ground) 0%, transparent 12%);
   pointer-events: none;
 }
