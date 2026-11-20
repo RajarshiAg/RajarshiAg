@@ -59,3 +59,4 @@ src/**/*.js
 /.agents/
 /.claude/skills/
 /skills-lock.json
+*:Zone.Identifier
