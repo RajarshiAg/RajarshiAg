@@ -1,63 +1,31 @@
-# RajarshiAg
+# Hi ![](https://user-images.githubusercontent.com/18350557/176309783-0785949b-9127-417c-8b55-ab5a4333674e.gif) My name is Rajarshi Agarwal
 
-Rajarshi Agarwal's portfolio — a single prerendered Angular page. The design
-contract is `Docs/design/BRIEF.md`; every figure traces to `PRODUCT.md`.
+## AI Systems Architect at ION Group · production LLM pipelines, evaluation and agentic workflows
 
-## Prerequisites
+> **This is my personal GitHub.** My production work at ION Group lives on my work account: **[@rajarshi-agarwal-ION](https://github.com/rajarshi-agarwal-ION)**.
 
-**Node 22.22.3+, 24.15.0+, or 26+.** Angular 22's CLI refuses anything below
-those floors and fails before running a single task. `package.json` → `engines`
-declares the range; `.nvmrc` pins the version this project is developed against:
+I build production LLM systems, and the evaluation loops that keep them improving. Forward-deployed by habit: I do the work by hand before I automate it.
 
-```bash
-nvm use          # or: nvm install
-```
+This account is for side projects and experiments. My work at ION Group (extraction and classification pipelines, and the company-wide LangGraph platform) is proprietary, so those repositories sit in ION's organisation and are mostly private.
 
-If you use the 22 line instead, `nvm install 22` is not enough on its own — some
-mirrors land 22.22.2, which is one patch below the floor. Ask for 22.22.3.
+* 🌍  I'm based in Delhi NCR, India
+* 💼  My work account: [github.com/rajarshi-agarwal-ION](https://github.com/rajarshi-agarwal-ION)
+* 🔭  I'm currently working on an AI-assisted SDLC workflow (personal project): focused human planning and specs up front, then largely unattended implementation. Up to 60% lower AI cost (measured); adopted by ION's AI engineering teams
+* 🧠  I'm currently learning Generative AI and Agentic AI (IIT Kharagpur Executive PG Programme, weekends)
+* 👥  I'm open to collaborating on LLM evaluation, agentic workflows and speech (STT/TTS) pipelines
+* ✉️  You can contact me at [rajwinmangal@gmail.com](mailto:rajwinmangal@gmail.com)
+* 🗣️  My name is pronounced /ɾaˈd͡ʒʌɾʃi aɡəɾˈwɑl/
 
-Package manager is **pnpm**.
+### Skills
 
-```bash
-pnpm install
-```
+<p align="left">
+<a href="https://git-scm.com/" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/skills/git-colored.svg" alt="Git" title="Git" width="36" height="36" /></a><a href="https://docs.microsoft.com/en-us/dotnet/csharp/" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/skills/csharp-colored.svg" alt="C#" title="C#" width="36" height="36" /></a><a href="https://www.typescriptlang.org/" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/skills/typescript-colored.svg" alt="TypeScript" title="TypeScript" width="36" height="36" /></a><a href="https://www.python.org/" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/skills/python-colored.svg" alt="Python" title="Python" width="36" height="36" /></a><a href="https://docs.microsoft.com/en-us/cpp/?view=msvc-170" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/skills/cplusplus-colored.svg" alt="C++" title="C++" width="36" height="36" /></a><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/skills/javascript-colored.svg" alt="JavaScript" title="JavaScript" width="36" height="36" /></a><a href="https://code.visualstudio.com/" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/skills/visualstudiocode-colored.svg" alt="VS Code" title="VS Code" width="36" height="36" /></a><a href="https://angular.io/" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/skills/angularjs-colored.svg" alt="Angular" title="Angular" width="36" height="36" /></a><a href="https://reactjs.org/" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/skills/react-colored.svg" alt="React" title="React" width="36" height="36" /></a><a href="https://www.postgresql.org/" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/skills/postgresql-colored.svg" alt="PostgreSQL" title="PostgreSQL" width="36" height="36" /></a><a href="https://nodejs.org/en/" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/skills/nodejs-colored.svg" alt="NodeJS" title="NodeJS" width="36" height="36" /></a><a href="https://www.mongodb.com/" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/skills/mongodb-colored.svg" alt="MongoDB" title="MongoDB" width="36" height="36" /></a><a href="https://docs.nestjs.com/" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/skills/nestjs-colored.svg" alt="NestJS" title="NestJS" width="36" height="36" /></a><a href="https://www.mysql.com/" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/skills/mysql-colored.svg" alt="MySQL" title="MySQL" width="36" height="36" /></a><a href="https://www.figma.com/" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/skills/figma-colored.svg" alt="Figma" title="Figma" width="36" height="36" /></a><a href="https://www.adobe.com/uk/products/photoshop.html" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/skills/photoshop-colored-dark.svg" alt="Photoshop" title="Photoshop" width="36" height="36" /></a><a href="https://www.adobe.com/uk/products/xd.html" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/skills/xd-colored-dark.svg" alt="XD" title="XD" width="36" height="36" /></a><a href="https://portal.azure.com/" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/skills/azure-colored.svg" alt="Microsoft Azure" title="Microsoft Azure" width="36" height="36" /></a><a href="https://aws.amazon.com" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/skills/aws-colored-dark.svg" alt="Amazon Web Services" title="Amazon Web Services" width="36" height="36" /></a><a href="https://dotnet.microsoft.com/en-us/" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/skills/dot-net-colored.svg" alt=".NET" title=".NET" width="36" height="36" /></a><a href="https://www.docker.com/" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/skills/docker-colored.svg" alt="Docker" title="Docker" width="36" height="36" /></a><a href="https://kubernetes.io/" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/skills/kubernetes-colored.svg" alt="Kubernetes" title="Kubernetes" width="36" height="36" /></a><a href="https://pytorch.org/" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/skills/pytorch-colored.svg" alt="PyTorch" title="PyTorch" width="36" height="36" /></a><a href="https://www.tensorflow.org/" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/skills/tensorflow-colored.svg" alt="TensorFlow" title="TensorFlow" width="36" height="36" /></a><a href="https://huggingface.co/" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/skills/huggingface-colored-dark.svg" alt="Hugging Face" title="Hugging Face" width="36" height="36" /></a>
+</p>
 
-## Always go through pnpm, never bare `ng`
+<p align="left">
+<img src="https://img.shields.io/badge/LangGraph-1f2328?style=flat-square" alt="LangGraph" /> <img src="https://img.shields.io/badge/LangChain-1f2328?style=flat-square" alt="LangChain" /> <img src="https://img.shields.io/badge/MCP-1f2328?style=flat-square" alt="MCP" /> <img src="https://img.shields.io/badge/Claude%20Code-1f2328?style=flat-square" alt="Claude Code" /> <img src="https://img.shields.io/badge/Promptflow-1f2328?style=flat-square" alt="Promptflow" /> <img src="https://img.shields.io/badge/ChromaDB-1f2328?style=flat-square" alt="ChromaDB" /> <img src="https://img.shields.io/badge/Redis-1f2328?style=flat-square" alt="Redis" /> <img src="https://img.shields.io/badge/Databricks-1f2328?style=flat-square" alt="Databricks" /> <img src="https://img.shields.io/badge/PySpark-1f2328?style=flat-square" alt="PySpark" /> <img src="https://img.shields.io/badge/Pandas-1f2328?style=flat-square" alt="Pandas" /> <img src="https://img.shields.io/badge/GitLab-1f2328?style=flat-square" alt="GitLab" /> <img src="https://img.shields.io/badge/GitHub%20Actions-1f2328?style=flat-square" alt="GitHub Actions" /> <img src="https://img.shields.io/badge/Jenkins-1f2328?style=flat-square" alt="Jenkins" /> <img src="https://img.shields.io/badge/Grafana-1f2328?style=flat-square" alt="Grafana" />
+</p>
 
-`src/app/content/profile.generated.content.ts` is generated from `profile.yaml` and is
-not in the repo. The `prebuild` / `pretest` / `prestart` hooks regenerate it.
+### Socials
 
-A bare `ng build` or `ng test` skips those hooks and dies with `cannot find
-module '../content/profile.generated'`. That means the hook was bypassed, not
-that the file is missing. Recover with `node scripts/build-profile.mjs`.
-
-## Commands
-
-| Command | What it does |
-|---|---|
-| `pnpm start` | Dev server on http://localhost:4200 |
-| `pnpm build` | Production build — SSR + prerender — into `dist/` |
-| `pnpm test` | Unit tests (Vitest) |
-| `pnpm run serve:ssr:RajarshiAg` | Run the built SSR server |
-
-## Deploying
-
-`angular.json` → `projects.RajarshiAg.architect.build.options.security.allowedHosts`
-is Angular's SSRF guard on the SSR server. It currently lists only the loopback
-names, which is what local verification needs.
-
-**Add the real domain to that list when one exists.** `profile.yaml` →
-`meta.canonicalUrl` is `null` today; the host that lands there is the host that
-belongs here. Do not replace the list with a wildcard — an empty list rejects
-every request (including the server's own), and a wildcard turns the guard off.
-
-## Further reading
-
-- `Docs/design/BRIEF.md` — the design contract
-- `Docs/design/PALETTE.md` — the token source of truth
-- `PRODUCT.md` — the only source for every figure and its conditions
-- `.scratch/` — current specs, tickets and verification evidence
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+<p align="left"> <a href="https://github.com/rajarshi-agarwal-ION" target="_blank" rel="noreferrer"> <picture> <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/github-dark.svg" /> <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/github.svg" /> <img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/github.svg" width="32" height="32" alt="GitHub" title="GitHub" /> </picture> </a> <a href="https://www.linkedin.com/in/rajarshi-agarwal" target="_blank" rel="noreferrer"> <picture> <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/linkedin-dark.svg" /> <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/linkedin.svg" /> <img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/socials/linkedin.svg" width="32" height="32" alt="LinkedIn" title="LinkedIn" /> </picture> </a></p>
