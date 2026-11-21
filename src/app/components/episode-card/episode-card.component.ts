@@ -24,6 +24,7 @@ import type { EpisodeStage } from '../../types/episode-stage';
     '[attr.data-open]': 'open()',
     '[attr.data-stage]': 'stage()',
     '[style.--ep-waiting.px]': 'waitingOffset()',
+    '[style.--ep-room.px]': 'room()',
   },
 })
 export class EpisodeCard {
@@ -42,6 +43,10 @@ export class EpisodeCard {
 
   /** How far down the stage the head waits while this episode is next up. */
   readonly waitingOffset = input<number | null>(null);
+
+  /** How much of the stage this episode may show while open: down to where the
+   *  next head waits. */
+  readonly room = input<number | null>(null);
 
   readonly headPressed = output<void>();
   readonly headFocused = output<void>();

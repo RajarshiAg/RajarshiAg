@@ -144,6 +144,13 @@ export class Reel {
     return room.stage - head;
   }
 
+  /** How much of the stage this episode shows while open: all of it, less the
+   *  next episode's waiting head. */
+  roomOf(index: number): number | null {
+    if (index === this.episodes.length - 1) return this.room()?.stage ?? null;
+    return this.waitingOffset(index + 1);
+  }
+
   /** The segment marker's place in the track. */
   segmentTop(index: number): number | null {
     return this.track()?.starts[index] ?? null;

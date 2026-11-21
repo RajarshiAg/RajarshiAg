@@ -255,7 +255,6 @@
   position: absolute;
   inset: 0 0 auto;
   border-bottom: 0;
-  background: var(--ground);
   transition:
     transform var(--dur) var(--ease),
     opacity var(--dur) var(--ease);
@@ -264,6 +263,9 @@
 :host([data-stage]) .ep-head {
   position: relative;
   top: auto;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 :host([data-stage]) .ep-pin {
@@ -279,6 +281,15 @@
 
 :host([data-stage='open']) {
   z-index: 1;
+}
+
+/* No ground of its own: the page shows through. So the open episode ends at the
+   line where the next head waits, and nothing of it runs underneath that head.
+   The episode leaving keeps the same edge while it fades. */
+:host([data-stage='open']),
+:host([data-stage='past']) {
+  max-height: var(--ep-room, 100%);
+  overflow: clip;
 }
 
 :host([data-stage='next']) {
