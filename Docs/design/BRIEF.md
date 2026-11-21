@@ -89,7 +89,7 @@ Standing content constraints, carried from PRODUCT.md:
 
 - **Episode count:** five. Each narrative is three beats; a beat is one to three lines. If a beat needs a fourth, the episode is over-scoped.
 - **Metric tiles:** two to three per episode; three in section 02. Every tile that has a truthful "before" shows it as `before → after`. Where no honest baseline exists (recall/precision — nothing was automated), the tile says so rather than inventing one.
-- **Reel states:** collapsed, open, open-with-numbers-revealed. Exactly one episode open at a time; opening one closes the rest — **except under reduced motion** (below), where every episode opens and a head press closes its own.
+- **Reel states:** on the stage, each episode is open, next (head waiting at the bottom edge), past, or future. Exactly one episode open at a time; opening one closes the rest — **except under reduced motion** (below), where every episode opens and a head press closes its own.
 - **Copy ranges to survive:** episode titles up to 34 characters, role lines up to 60, figures up to 14 characters including the arrow (`$3k → $24k/mo`).
 - **Theme:** light (default), dark, and the un-stamped system state. All three must resolve correctly.
 - **Accent:** one, bronze, with a light-ground and a dark-ground value (`Docs/design/PALETTE.md`).
@@ -107,7 +107,11 @@ Standing content constraints, carried from PRODUCT.md:
 
 **Hierarchy.** One page, one column of meaning. Section headings are rules with a label, not full-viewport statements — an explicit correction of the reference site the owner named. Nothing but the hero owns a screen.
 
-**The reel.** As an episode enters the viewport it opens and the previous closes; the visitor's scroll drives this, and nothing is ever scrolled for them except when they press a control. Each open episode offers **Skip to the numbers**, which reveals that episode's metrics, and **Next**, which advances. Titles are real buttons: focusable, `aria-expanded`, operable by keyboard alone, with the reel's state legible to a screen reader.
+**The reel.** A scroll track under a sticky stage. The stage is the room between the section rule and the footer HUD; it holds still while the visitor scrolls through the track beneath it. The open episode fills the stage. Of the rest, only the next episode's head shows, waiting on a hairline at the stage's bottom edge; earlier and later episodes are out of sight.
+
+The visitor's scroll distance, never an element's position in the viewport, decides what is open. Each episode owns a stretch of the track equal to its overflow (the part of it taller than the room above the next head, read by scrolling it inside the stage) plus a hold of `40svh`, kept empty for animation that will fill it later. Both terms are measured from the live layout and the viewport, so the switch points move with the device and are never fixed in px. The track's height is the sum of those stretches, so opening an episode never changes the page's height: nothing jumps, and nothing corrects the scroll.
+
+At a switch the next head rises into place as the leaving episode slides up and fades; going back reverses it. Episodes have no ground of their own — the page's texture runs through them — so the open episode ends at the line where the next head waits, and nothing of it runs underneath that head. Nothing is ever scrolled for the visitor except when they press a control, or move keyboard focus to an episode out of sight, which brings it onto the stage. Each open episode offers **Skip to the numbers**, which reveals that episode's metrics, and **Next**, which advances. Titles are real buttons: focusable, `aria-expanded`, operable by keyboard alone, with the reel's state legible to a screen reader.
 
 **Footer HUD.** Scroll position, current episode, coordinates, theme state. It lives in the footer *only* — the header does not repeat it. This is the second explicit correction of the named reference.
 
@@ -121,7 +125,7 @@ Standing content constraints, carried from PRODUCT.md:
 
 1. **Smooth scroll** (Lenis, or equivalent) — the quality the owner named across three separate references. Disabled entirely under `prefers-reduced-motion`; native scrolling must never be broken.
 2. **Hero entrance** — a single staggered mask-reveal of the title lines on load. One sequence, once.
-3. **Episode open/close** — height and opacity, ~320ms, one easing curve reused everywhere. This is the site's signature move and the only place motion carries meaning.
+3. **Episode switch** — the next head rises into place while the leaving episode slides out and fades; transform and opacity only, `--dur` on the one easing curve reused everywhere. This is the site's signature move and the only place motion carries meaning.
 4. **Cursor follower** — a lerped element, `translate3d` only, on `(pointer: fine)` and never on touch. **No WebGL.** It reacts to interactive elements and does nothing else.
 5. **Rules and arrows** — a hairline draws in as a section enters. Nothing else animates on scroll.
 
