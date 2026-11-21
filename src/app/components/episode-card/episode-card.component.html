@@ -1,10 +1,12 @@
 <div #pin class="ep-pin">
   <button
+    #head
     type="button"
     class="ep-head"
     [attr.aria-expanded]="open()"
     [attr.aria-controls]="bodyId()"
     (click)="headPressed.emit()"
+    (focus)="headFocused.emit()"
   >
     <span class="ep-when">{{ episode().when }}</span>
     <span class="ep-name">

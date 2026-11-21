@@ -13,8 +13,13 @@ const TOLERANCE_PX = 1;
  * Browser-only.
  */
 export function pinLine(): number {
-  const value = getComputedStyle(document.documentElement).getPropertyValue('--stage-top');
-  return parseFloat(value) || 0;
+  return cssLength('--stage-top');
+}
+
+/** A root length token in px. It must be registered as a `<length>` with
+ *  `@property`, or its computed value stays unresolved (`40svh`). */
+export function cssLength(name: string): number {
+  return parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0;
 }
 
 /** Has the top of `element` reached `line`? */

@@ -11,9 +11,9 @@ import type { ActiveSection, TrackedSection } from '../interfaces';
  * to agree with the position the page is actually being drawn at, and reading
  * `window.scrollY` on a separate listener does not guarantee that.
  *
- * The reading line is the pin line — the same line the reel opens episodes at
- * (EpisodeFocus) — so the readout names the episode that is open, and a
- * section takes over as its rule reaches the one pinned above it.
+ * The reading line is the pin line, so a section takes over as its rule
+ * reaches the one pinned above it. The reel's episodes are read the same way,
+ * through the segment markers that span each episode's stretch of its track.
  *
  * Episodes are still read by position, not by which one is open: under reduced
  * motion every episode is open at once, and a readout keyed to open state sat

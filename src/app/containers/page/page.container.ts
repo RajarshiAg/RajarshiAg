@@ -88,7 +88,11 @@ export class Page {
       publishHeight(this.hudFooter().nativeElement, '--hud-h', destroyRef);
 
       const byId = (id: string) => document.getElementById(id) as HTMLElement;
-      const episodes = [...document.querySelectorAll<HTMLElement>('#reel app-episode')].map(
+      // On the reel's stage every episode sits in the same place, so position
+      // is read from the markers spanning each one's stretch of the track.
+      // Under reduced motion the reel is a plain stack and the cards are read.
+      const parts = prefersReducedMotion() ? '#reel app-episode' : '#reel .segment';
+      const episodes = [...document.querySelectorAll<HTMLElement>(parts)].map(
         (el, i): TrackedSection => ({
           el,
           number: `01.${String(i + 1).padStart(2, '0')}`,

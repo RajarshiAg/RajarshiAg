@@ -160,11 +160,6 @@ a {
    there never applied to anything — the page shipped with one episode readable
    and six collapsed for any reader without scripting. */
 html:not(.js) {
-  /* Every episode is open here; a hold would only leave gaps between them. */
-  .ep::after {
-    display: none !important;
-  }
-
   .ep-body {
     grid-template-rows: 1fr !important;
   }

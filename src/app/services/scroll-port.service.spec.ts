@@ -37,16 +37,21 @@ describe('ScrollPort.to', () => {
     expect(scrollIntoView.mock.calls[0][0]?.behavior).toBeUndefined();
   });
 
-  it('glides through Lenis when it owns the scroll position', () => {
+  it('glides through Lenis from where the page is drawn, stopping at the margin', () => {
     const scrollTo = vi.fn();
     (port as unknown as { lenis: unknown }).lenis = { scrollTo };
+    vi.stubGlobal('scrollY', 1800);
+    element.style.scrollMarginTop = '146px';
+    element.getBoundingClientRect = () => ({ top: 400 }) as DOMRect;
 
     port.to(element);
 
-    // No offset: Lenis subtracts the target's scroll-margin-top itself, and a
-    // second subtraction stopped the glide a full margin short.
-    expect(scrollTo).toHaveBeenCalledWith(element);
+    // Lenis is first put back in step with the page — the browser may have
+    // scrolled it, say to show a focused element — then glides from there.
+    expect(scrollTo).toHaveBeenNthCalledWith(1, 1800, { immediate: true });
+    expect(scrollTo).toHaveBeenNthCalledWith(2, 1800 + 400 - 146);
     expect(scrollIntoView).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
   });
 });
 

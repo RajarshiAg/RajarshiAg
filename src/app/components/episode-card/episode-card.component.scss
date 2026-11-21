@@ -27,39 +27,6 @@
   font: inherit;
 }
 
-/* The hold (BRIEF.md §6, motion 3). An open episode's head and body pin as one
-   block at the pin line and stay still while the reader scrolls through the
-   hold spacer, then leave with the episode. Every pixel is still a real scroll
-   (BRIEF.md §4).
-
-   A block taller than the room below the pin line pins at its bottom edge
-   instead, just clear of the footer HUD, so it is read to its last line before
-   it holds. `--pin-h` is measured by the card;
-   until it arrives the pin sits at the pin line.
-
-   Motion-only: with reduced motion every episode is open, and holding each one
-   would be movement nobody asked for. That reader keeps the sticky head alone. */
-@include allows-motion {
-  /* A spacer, not padding: a sticky element is confined to its parent's
-     content box, so padding would give the pin no room to hold in. */
-  :host([data-open='true'])::after {
-    content: '';
-    display: block;
-    height: var(--ep-hold);
-  }
-
-  .ep-pin {
-    position: sticky;
-    top: min(var(--stage-top), calc(100svh - var(--hud-h) - var(--pin-h, 0px)));
-    z-index: 20;
-  }
-
-  .ep-head {
-    position: relative;
-    top: auto;
-  }
-}
-
 .ep-head:hover .ep-title {
   color: var(--accent);
 }
@@ -133,15 +100,6 @@
 :host([data-open='true']) .ep-clip {
   visibility: visible;
   transition-delay: 0s;
-}
-
-/* An episode opening or closing above the reader shifts everything below it.
-   The shift is corrected by measuring, and an animation cannot be measured in
-   one frame — so a change above the pin line happens at once instead. Nothing
-   is lost: the reader is not looking at it. */
-:host([data-instant='true']) .ep-body,
-:host([data-instant='true']) .ep-clip {
-  transition: none;
 }
 
 .ep-inner {
@@ -279,6 +237,68 @@
   border-color: transparent;
 }
 
+/* The stage (BRIEF.md §6, motion 3). Every episode sits on the reel's sticky
+   stage at full height; which one shows is a matter of where it stands, moved
+   with transform and opacity alone, so a switch costs no layout and the page
+   under the reader never changes height.
+
+   - open: fills the stage. Content taller than the room scrolls inside it by
+     --ep-scroll, published by the reel from the distance scrolled.
+   - next: waits with only its head showing at the stage's bottom edge, and
+     rises into place as it opens.
+   - past and future: out of sight, faded, still in the DOM. Their heads stay
+     focusable — focusing one brings its episode onto the stage.
+
+   The reel publishes --ep-hold-p (0 to 1) through each hold, for anything that
+   later animates into the room below an episode. */
+:host([data-stage]) {
+  position: absolute;
+  inset: 0 0 auto;
+  border-bottom: 0;
+  background: var(--ground);
+  transition:
+    transform var(--dur) var(--ease),
+    opacity var(--dur) var(--ease);
+}
+
+:host([data-stage]) .ep-head {
+  position: relative;
+  top: auto;
+}
+
+:host([data-stage]) .ep-pin {
+  transform: translateY(calc(-1 * var(--ep-scroll, 0px)));
+}
+
+/* Laid out open always, so the reel measures the height it will show. Only the
+   visibility of a body that is not the open one changes. */
+:host([data-stage]) .ep-body {
+  grid-template-rows: 1fr;
+  transition: none;
+}
+
+:host([data-stage='open']) {
+  z-index: 1;
+}
+
+:host([data-stage='next']) {
+  z-index: 2;
+  border-top: 1px solid var(--hair);
+  transform: translateY(var(--ep-waiting, 100%));
+}
+
+:host([data-stage='past']) {
+  transform: translateY(-6svh);
+  opacity: 0;
+  pointer-events: none;
+}
+
+:host([data-stage='future']) {
+  transform: translateY(calc(var(--ep-waiting, 100%) + 6svh));
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* Wide screens: the claim spans the stage, then the decisions sit beside what
    they were worth. Stacked, the figures fell below a laptop's fold and the
    column beside the 66ch beats stood empty; side by side, an open episode fits
@@ -397,6 +417,16 @@
   }
   to {
     transform: translateY(0);
+  }
+}
+
+/* The rise is the move; the open-state fly-ins above would be a second one. */
+:host([data-stage]) {
+  .lede,
+  .beat,
+  .chip,
+  .numbers {
+    animation: none;
   }
 }
 

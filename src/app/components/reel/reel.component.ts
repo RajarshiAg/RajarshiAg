@@ -3,34 +3,56 @@ import {
   DestroyRef,
   ElementRef,
   Injector,
-  PLATFORM_ID,
   afterNextRender,
   computed,
   effect,
   inject,
   signal,
+  viewChild,
   viewChildren,
 } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
 import { EpisodeCard } from '../episode-card/episode-card.component';
 import { EPISODES } from '../../content/reel.content';
-import { EpisodeFocus } from '../../services/episode-focus.service';
 import { ScrollPort } from '../../services/scroll-port.service';
-import { scrollCorrection } from '../../helpers/scroll-correction.helper';
 import { prefersReducedMotion } from '../../helpers/reduced-motion.helper';
-import { hasReached, pinLine } from '../../helpers/pin-line.helper';
+import { cssLength, pinLine } from '../../helpers/pin-line.helper';
+import {
+  episodeAt,
+  holdProgress,
+  innerScroll,
+  layoutTrack,
+  type Track,
+} from '../../helpers/reel-track.helper';
+import type { EpisodeStage } from '../../types/episode-stage';
 
+/**
+ * The reel (BRIEF.md §3, §6): the work as a sequence, one episode open at a time.
+ *
+ * With motion allowed it is a scroll track under a sticky stage. The stage sits
+ * below the section rule; the open episode fills it, the next one's head waits
+ * at its bottom edge, and the next episode opens once the reader has scrolled
+ * far enough to read the open one to its end and hold on it. The track's
+ * height is fixed by those distances, so opening an episode never changes the
+ * page's height — nothing jumps, and nothing has to correct the scroll.
+ *
+ * Without motion (reduced motion, no JavaScript, the server render) it is a
+ * plain stack, every episode open.
+ */
 @Component({
   selector: 'app-reel',
   imports: [EpisodeCard],
   templateUrl: './reel.component.html',
   styleUrl: './reel.component.scss',
+  host: {
+    '[class.staged]': 'staged()',
+    '[style.height.px]': 'track()?.height ?? null',
+  },
 })
 export class Reel {
   readonly episodes = EPISODES;
 
-  /** Exactly one open at a time. Starts at 0 on the server and on the client,
-   *  so hydration finds the state it prerendered. */
+  /** The episode being read. Starts at 0 on the server and on the client, so
+   *  hydration finds the state it prerendered. */
   readonly openIndex = signal(0);
 
   readonly mark = computed(
@@ -38,73 +60,64 @@ export class Reel {
       `${String(this.openIndex() + 1).padStart(2, '0')} / ${String(this.episodes.length).padStart(2, '0')}`,
   );
 
-  private readonly focus = inject(EpisodeFocus);
   private readonly scroll = inject(ScrollPort);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
-  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
-  /**
-   * The episode the reader chose by hand. While this is set, scrolling does not
-   * override them; it clears once the pin line reaches that episode, which is
-   * the reader catching up with their own choice.
-   */
-  private readonly chosen = signal<number | null>(null);
-
-  /** The card at the top of this pass's change — the one closing above the
-   *  reader, or opening above them — which changes without animating. */
-  readonly instantIndex = signal<number | null>(null);
-
+  private readonly cardComponents = viewChildren(EpisodeCard);
   private readonly cards = viewChildren<EpisodeCard, ElementRef<HTMLElement>>(EpisodeCard, {
     read: ElementRef,
   });
+  private readonly segments = viewChildren<ElementRef<HTMLElement>>('segment');
+  private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage');
+
+  /** The reel runs as a scroll track. Browser-only, and only with motion allowed. */
+  readonly staged = signal(false);
 
   /**
    * Every episode open at once, for the reader who asked for less movement
-   * (`/impeccable animate`, 2026-09-11).
-   *
-   * Auto-open used to be switched off under reduced motion, which left that
-   * reader scrolling the whole reel past six collapsed titles — less of the
-   * product, not less of the motion. Opening everything is BRIEF.md §5's own
-   * answer for the reader without JavaScript, and it earns its place here for
-   * the same reason: nothing ever collapses, so nothing ever shifts under them,
-   * and the reel is read end to end by scrolling alone.
+   * (`/impeccable animate`, 2026-09-11) — the same state BRIEF.md §5 gives the
+   * reader without JavaScript. Nothing ever collapses, so nothing ever shifts.
    */
   readonly allOpen = signal(false);
 
   /**
-   * Episodes the reader has closed by hand while `allOpen` stands.
-   *
-   * Without this a head press could not change anything: every head reported
-   * `aria-expanded="true"` and pressing one was inert (`/impeccable audit`,
-   * P1). The set is consulted only in that mode — with auto-open running,
-   * `openIndex` is still the whole story.
+   * Episodes the reader has closed by hand while `allOpen` stands, so a head
+   * press can still change something and `aria-expanded` stays a control
+   * (`/impeccable audit`, P1).
    */
   private readonly closed = signal<ReadonlySet<number>>(new Set<number>());
 
-  constructor() {
-    effect(() => {
-      const index = this.focus.index();
-      if (index === null) return;
+  /** The stage's height and the hold distance, measured together: both follow
+   *  the viewport. */
+  private readonly room = signal<{ stage: number; hold: number } | null>(null);
 
-      const chosen = this.chosen();
-      if (chosen === null) {
-        this.showEpisode(index);
-      } else if (index === chosen) {
-        this.chosen.set(null);
-      }
+  /** The track, laid out from what is measured; `null` until all of it is. */
+  readonly track = computed<Track | null>(() => {
+    const room = this.room();
+    if (!this.staged() || room === null) return null;
+    const cards = this.cardComponents();
+    const pins = cards.map((card) => card.pinHeight());
+    const heads = cards.map((card) => card.headHeight());
+    if (pins.some((h) => h === null) || heads.some((h) => h === null)) return null;
+    return layoutTrack({
+      pins: pins as number[],
+      heads: heads as number[],
+      stage: room.stage,
+      hold: room.hold,
     });
+  });
 
+  constructor() {
     afterNextRender(() => {
       if (prefersReducedMotion()) {
         this.allOpen.set(true);
         return;
       }
-
-      this.focus.watch(
-        this.cards().map((card) => card.nativeElement),
-        this.destroyRef,
-      );
+      this.staged.set(true);
+      this.measureRoom();
+      this.followScroll();
     });
   }
 
@@ -114,115 +127,121 @@ export class Reel {
     return this.openIndex() === index;
   }
 
-  /** A head press: reveal this episode, or — if it already stands open under
-   *  `allOpen` — close it. Only a press may close; `next` never can. */
-  chooseEpisode(index: number): void {
-    // With every episode already open, a press can only mean "close this one".
-    // Nothing else moves, so the scroll compensation below is neither needed
-    // nor wanted.
-    if (this.allOpen() && this.isOpen(index)) {
-      this.closed.update((set) => new Set(set).add(index));
-      return;
-    }
-
-    this.revealEpisode(index);
+  /** Where this episode stands on the stage; `null` when there is no stage. */
+  stageOf(index: number): EpisodeStage | null {
+    if (!this.staged()) return null;
+    const open = this.openIndex();
+    if (index === open) return 'open';
+    if (index === open + 1) return 'next';
+    return index < open ? 'past' : 'future';
   }
 
-  /** Reveal an episode, never close one. Under `allOpen` this is a no-op for an
-   *  episode already open — which is what `next` needs: it scrolls to its
-   *  target, so collapsing that target would strand the reader. */
-  private revealEpisode(index: number): void {
+  /** How far down the stage this episode's head waits: its bottom edge. */
+  waitingOffset(index: number): number | null {
+    const room = this.room();
+    const head = this.cardComponents()[index]?.headHeight();
+    if (!this.staged() || room === null || head == null) return null;
+    return room.stage - head;
+  }
+
+  /** The segment marker's place in the track. */
+  segmentTop(index: number): number | null {
+    return this.track()?.starts[index] ?? null;
+  }
+
+  segmentHeight(index: number): number | null {
+    return this.track()?.distances[index] ?? null;
+  }
+
+  /** A head press. On the stage it takes the reader to that episode; under
+   *  `allOpen` it closes or reopens its own. */
+  chooseEpisode(index: number): void {
     if (this.allOpen()) {
       this.closed.update((set) => {
-        if (!set.has(index)) return set;
         const next = new Set(set);
-        next.delete(index);
+        if (next.has(index)) next.delete(index);
+        else next.add(index);
         return next;
       });
       return;
     }
+    if (this.staged()) {
+      this.goTo(index);
+      return;
+    }
+    this.openIndex.set(index);
+  }
 
-    this.chosen.set(index);
-    this.showEpisode(index);
+  /** A head took keyboard focus: bring its episode onto the stage, so focus is
+   *  never left on an episode the reader cannot see (WCAG 2.4.11). */
+  focusEpisode(index: number): void {
+    if (this.staged() && index !== this.openIndex()) this.goTo(index);
   }
 
   next(index: number): void {
     const target = index + 1;
     if (target >= this.episodes.length) return;
-    const card = this.cards()[target]?.nativeElement;
-    const before = this.openIndex();
-    this.revealEpisode(target);
+
+    if (this.staged()) {
+      this.goTo(target);
+      return;
+    }
+
+    // Reveal only, never close: `next` sends the reader to its target.
+    this.closed.update((set) => {
+      if (!set.has(target)) return set;
+      const next = new Set(set);
+      next.delete(target);
+      return next;
+    });
+    if (!this.allOpen()) this.openIndex.set(target);
 
     // Through the port, never straight at the DOM: Lenis owns the scroll
-    // position while it runs, and its own `behavior: 'smooth'` would have
-    // animated straight through the reduced-motion reset.
-    if (card === undefined) return;
-    if (this.allOpen() || this.openIndex() === before) {
-      this.scroll.to(card);
-      return;
-    }
-
-    // The glide is aimed once, when it starts. Aimed now, it would target where
-    // the card sits before the episode above it collapses, and the correction
-    // for that collapse would then cut the glide short with a jump. So it starts
-    // once the change and its correction have landed.
-    afterNextRender({ read: () => this.scroll.to(card) }, { injector: this.injector });
+    // position while it runs.
+    const card = this.cards()[target]?.nativeElement;
+    if (card !== undefined) this.scroll.to(card);
   }
 
-  private showEpisode(index: number): void {
-    const closing = this.openIndex();
-    if (index === closing) return;
+  /** Scroll to the start of an episode's stretch of the track, where it opens. */
+  private goTo(index: number): void {
+    const segment = this.segments()[index]?.nativeElement;
+    if (segment !== undefined) this.scroll.to(segment);
+  }
 
-    if (!this.isBrowser) {
-      this.openIndex.set(index);
-      return;
-    }
-
-    // Every layout change happens above the card further down the reel, so
-    // holding that card still is the right correction in either direction.
-    const top = Math.min(index, closing);
-    const anchor = this.cards()[Math.max(index, closing)]?.nativeElement;
-    const change = this.cards()[top]?.nativeElement;
-
-    // Only a change the reader cannot see is corrected for: the card at the top
-    // of it has reached the pin line, so it sits under the section rule. One
-    // they can see, they watch happen — moving the page under a visible
-    // animation would be the jolt this exists to prevent.
-    if (anchor === undefined || change === undefined || !hasReached(change, pinLine())) {
-      this.instantIndex.set(null);
-      this.openIndex.set(index);
-      return;
-    }
-
-    this.holdStill(anchor, top, index);
+  private measureRoom(): void {
+    if (typeof ResizeObserver === 'undefined') return;
+    const stage = this.stage().nativeElement;
+    // The stage is sized in svh, so this fires on every viewport resize too —
+    // which is when the hold, also in svh, changes.
+    const observer = new ResizeObserver(() =>
+      this.room.set({ stage: stage.clientHeight, hold: cssLength('--ep-hold') }),
+    );
+    observer.observe(stage);
+    this.destroyRef.onDestroy(() => observer.disconnect());
   }
 
   /**
-   * An episode changing size above the reader moves everything below it:
-   * scrolling down, the one closing above shrinks the page under them; scrolling
-   * up, the one opening above pushes it down. Chrome and Firefox absorb some of
-   * this with scroll anchoring; Safari implements none, and Lenis drives the
-   * scroll itself, so the page is put back by hand.
-   *
-   * The change above is made instant for this pass so the whole shift lands in a
-   * single frame: a 320ms animation measured one frame in yields a fraction of
-   * the real delta and corrects for almost none of it. The episode at the pin
-   * line still opens or closes with its normal animation.
+   * Once per frame the page moves (Lenis's clock, through `ScrollPort`): pick
+   * the open episode from the distance scrolled into the track, and publish
+   * each episode's inner scroll and hold progress to its CSS.
    */
-  private holdStill(anchor: HTMLElement, instant: number, index: number): void {
-    const before = anchor.getBoundingClientRect().top;
-    this.instantIndex.set(instant);
-    this.openIndex.set(index);
+  private followScroll(): void {
+    const ref = effect(
+      () => {
+        this.scroll.y();
+        const track = this.track();
+        if (track === null) return;
 
-    afterNextRender(
-      {
-        read: () => {
-          const delta = scrollCorrection(before, anchor.getBoundingClientRect().top);
-          if (delta !== null) this.scroll.by(delta);
-          this.instantIndex.set(null);
-        },
+        const progress = pinLine() - this.host.getBoundingClientRect().top;
+        this.openIndex.set(episodeAt(progress, track.starts));
+
+        this.cards().forEach(({ nativeElement: card }, index) => {
+          card.style.setProperty('--ep-scroll', `${innerScroll(progress, track, index)}px`);
+          card.style.setProperty('--ep-hold-p', holdProgress(progress, track, index).toFixed(3));
+        });
       },
       { injector: this.injector },
     );
+    this.destroyRef.onDestroy(() => ref.destroy());
   }
 }
