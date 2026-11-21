@@ -98,8 +98,14 @@ export class ScrollPort {
    * `behavior: 'smooth'` would override that reset and animate anyway.
    *
    * Both paths stop short by the element's `scroll-margin-top`, which is how a
-   * target clears the fixed top nav: `scrollIntoView` honours it natively, and
-   * Lenis is handed it as an offset.
+   * target clears the fixed top nav and the section rule.
+   *
+   * With Lenis the target is worked out here, from the page as it is drawn,
+   * and Lenis is first put back in step with it. The browser can scroll the
+   * page without Lenis knowing — moving focus to an element scrolls it into
+   * view — and Lenis only learns of that on the next `scroll` event. A glide
+   * started before then set off from Lenis's stale position and landed
+   * somewhere else entirely.
    */
   to(element: HTMLElement): void {
     if (this.lenis === null) {
@@ -107,18 +113,8 @@ export class ScrollPort {
       return;
     }
     const margin = parseFloat(getComputedStyle(element).scrollMarginTop) || 0;
-    this.lenis.scrollTo(element, { offset: -margin });
-  }
-
-  /**
-   * Shift the page by `delta` pixels without disturbing a scroll in flight —
-   * the correction is applied to Lenis's target, so momentum is preserved.
-   */
-  by(delta: number): void {
-    if (this.lenis === null) {
-      scrollBy(0, delta);
-      return;
-    }
-    this.lenis.scrollTo(this.lenis.targetScroll + delta, { immediate: true });
+    const target = scrollY + element.getBoundingClientRect().top - margin;
+    this.lenis.scrollTo(scrollY, { immediate: true });
+    this.lenis.scrollTo(target);
   }
 }

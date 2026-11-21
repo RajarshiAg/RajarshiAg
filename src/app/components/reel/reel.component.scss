@@ -1,4 +1,33 @@
 :host {
   display: block;
+  position: relative;
   border-top: 1px solid var(--hair);
+}
+
+/* One marker per episode, spanning its stretch of the track. Next and a head
+   press scroll to one; the HUD reads them by position. Only the track has them. */
+.segment {
+  display: none;
+}
+
+/* The stage: the room between the section rule and the footer HUD, held still
+   while the reader scrolls through the track beneath it. `clip`, not `hidden`,
+   so it is not a scroll container of its own. */
+:host(.staged) .stage {
+  position: sticky;
+  top: var(--stage-top);
+  height: calc(100svh - var(--stage-top) - var(--hud-h));
+  overflow: clip;
+}
+
+:host(.staged) .segment {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  visibility: hidden;
+  pointer-events: none;
+  /* Land a hair inside the stretch, so a glide that settles on a fraction of a
+     pixel still opens this episode and not the one before. */
+  scroll-margin-top: calc(var(--stage-top) - 2px);
 }

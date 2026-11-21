@@ -1,12 +1,27 @@
-@for (episode of episodes; track episode.id; let i = $index, last = $last) {
-  <app-episode
-    [episode]="episode"
-    [index]="i"
-    [total]="episodes.length"
-    [open]="isOpen(i)"
-    [last]="last"
-    [instant]="instantIndex() === i"
-    (headPressed)="chooseEpisode(i)"
-    (nextPressed)="next(i)"
-  />
+<div #stage class="stage">
+  @for (episode of episodes; track episode.id; let i = $index, last = $last) {
+    <app-episode
+      [episode]="episode"
+      [index]="i"
+      [total]="episodes.length"
+      [open]="isOpen(i)"
+      [last]="last"
+      [stage]="stageOf(i)"
+      [waitingOffset]="waitingOffset(i)"
+      [room]="roomOf(i)"
+      (headPressed)="chooseEpisode(i)"
+      (headFocused)="focusEpisode(i)"
+      (nextPressed)="next(i)"
+    />
+  }
+</div>
+
+@for (episode of episodes; track episode.id; let i = $index) {
+  <div
+    #segment
+    class="segment"
+    aria-hidden="true"
+    [style.top.px]="segmentTop(i)"
+    [style.height.px]="segmentHeight(i)"
+  ></div>
 }

@@ -1,6 +1,7 @@
 import {
   Component,
   DestroyRef,
+  ElementRef,
   PLATFORM_ID,
   afterNextRender,
   computed,
@@ -21,6 +22,7 @@ import { HeroDither } from '../../components/hero-dither/hero-dither.component';
 import { TopNav } from '../../components/top-nav/top-nav.component';
 import { SectionTracker } from '../../services/section-tracker.service';
 import { prefersReducedMotion } from '../../helpers/reduced-motion.helper';
+import { publishHeight } from '../../helpers/publish-height.helper';
 import { ABOUT } from '../../content/about.content';
 import { BELIEFS } from '../../content/beliefs.content';
 import { EDUCATION } from '../../content/education.content';
@@ -56,6 +58,7 @@ export class Page {
   readonly nameLines = PROFILE.identity.name.split(' ');
 
   private readonly reel = viewChild.required(Reel);
+  private readonly hudFooter = viewChild.required<ElementRef<HTMLElement>>('hudFooter');
   readonly episodeMark = computed(() => this.reel().mark());
 
   readonly pageRevealed = signal(false);
@@ -82,8 +85,14 @@ export class Page {
     const sectionTracker = inject(SectionTracker);
 
     afterNextRender(() => {
+      publishHeight(this.hudFooter().nativeElement, '--hud-h', destroyRef);
+
       const byId = (id: string) => document.getElementById(id) as HTMLElement;
-      const episodes = [...document.querySelectorAll<HTMLElement>('#reel app-episode')].map(
+      // On the reel's stage every episode sits in the same place, so position
+      // is read from the markers spanning each one's stretch of the track.
+      // Under reduced motion the reel is a plain stack and the cards are read.
+      const parts = prefersReducedMotion() ? '#reel app-episode' : '#reel .segment';
+      const episodes = [...document.querySelectorAll<HTMLElement>(parts)].map(
         (el, i): TrackedSection => ({
           el,
           number: `01.${String(i + 1).padStart(2, '0')}`,

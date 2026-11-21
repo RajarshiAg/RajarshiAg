@@ -26,6 +26,13 @@ $bp-wide: 960px;
   }
 }
 
+/** Wider than every breakpoint above: room for a second column. */
+@mixin beyond-wide {
+  @media (min-width: $bp-wide + 1) {
+    @content;
+  }
+}
+
 /** The reader has asked for less movement. */
 @mixin reduced-motion {
   @media (prefers-reduced-motion: reduce) {
