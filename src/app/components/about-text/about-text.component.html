@@ -1,0 +1,8 @@
+<h2 class="role">{{ scene().role }}</h2>
+<h3 class="headline">{{ scene().headline }}</h3>
+<p class="evidence">{{ scene().evidence }}</p>
+<p class="learning">{{ scene().learning }}</p>
+<app-figure-row [figures]="scene().figures" />
+<div>
+  <ng-content />
+</div>

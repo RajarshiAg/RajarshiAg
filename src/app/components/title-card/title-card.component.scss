@@ -1,0 +1,16 @@
+@use '../../styles/mixins' as *;
+
+.headline {
+  @include text-size(120, 78);
+
+  margin: 0;
+  color: var(--paper);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+
+  @include phone {
+    // Shrinks a title that would not fit between the gutters.
+    font-size: min(var(--phone-size), (100vw - 2 * var(--gutter, 24px)) / var(--width-in-em));
+  }
+}

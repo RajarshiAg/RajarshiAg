@@ -1,0 +1,64 @@
+<nav aria-label="Main">
+  <div
+    [attr.role]="open() ? 'dialog' : null"
+    [attr.aria-modal]="open() ? 'true' : null"
+    [attr.aria-label]="open() ? 'Menu' : null"
+  >
+    @if (open()) {
+      <div #panel id="journey-nav-panel" class="panel">
+        <ul>
+          @for (link of links; track link.scene) {
+            <li>
+              <a
+                class="big"
+                [href]="'#scene-' + link.scene"
+                [attr.aria-current]="$index === current() ? 'true' : null"
+                (click)="go($event, link.scene, link.at)"
+                >{{ link.label }}</a
+              >
+            </li>
+          }
+        </ul>
+      </div>
+    }
+
+    <div #bar class="bar">
+      @if (!open()) {
+        <div class="fade" aria-hidden="true"></div>
+      }
+      <div class="row">
+        <a
+          #nameLink
+          class="name"
+          href="#scene-0"
+          [attr.aria-label]="name + ', back to top'"
+          (click)="go($event, 0, 0)"
+          >{{ name }}</a
+        >
+        <ul class="links">
+          @for (link of links; track link.scene) {
+            <li>
+              <a
+                class="link"
+                [href]="'#scene-' + link.scene"
+                [attr.aria-current]="$index === current() ? 'true' : null"
+                (click)="go($event, link.scene, link.at)"
+                >{{ link.label }}</a
+              >
+            </li>
+          }
+        </ul>
+        <button
+          #menu
+          type="button"
+          class="menu"
+          [attr.aria-expanded]="open()"
+          [attr.aria-controls]="open() ? 'journey-nav-panel' : null"
+          (click)="toggle()"
+        >
+          {{ open() ? 'Close' : 'Menu' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>

@@ -1,37 +1,10 @@
+@use 'sass:math';
+
 /* Breakpoints and the media queries built on them.
 
    Emits nothing on its own, so a component may @use it freely — unlike
    colors.scss and variables.scss, which carry declarations and are loaded once
    from src/styles.scss. */
-
-$bp-narrow: 560px;
-$bp-mobile: 720px;
-$bp-wide: 960px;
-
-@mixin narrow {
-  @media (max-width: $bp-narrow) {
-    @content;
-  }
-}
-
-@mixin mobile {
-  @media (max-width: $bp-mobile) {
-    @content;
-  }
-}
-
-@mixin wide {
-  @media (max-width: $bp-wide) {
-    @content;
-  }
-}
-
-/** Wider than every breakpoint above: room for a second column. */
-@mixin beyond-wide {
-  @media (min-width: $bp-wide + 1) {
-    @content;
-  }
-}
 
 /** The reader has asked for less movement. */
 @mixin reduced-motion {
@@ -44,5 +17,39 @@ $bp-wide: 960px;
 @mixin allows-motion {
   @media (prefers-reduced-motion: no-preference) {
     @content;
+  }
+}
+
+/* The locked design's two breakpoints. Desktop styles are the default. */
+$bp-phone: 809.98px;
+$bp-tablet: 1199.98px;
+
+@mixin tablet-down {
+  @media (max-width: $bp-tablet) {
+    @content;
+  }
+}
+
+@mixin phone {
+  @media (max-width: $bp-phone) {
+    @content;
+  }
+}
+
+/* A text size on desktop, tablet and phone, given in the design's pixels and
+   written in rem so it follows the reader's own text size. */
+@mixin text-size($desktop, $tablet: $desktop, $phone: $tablet) {
+  font-size: math.div($desktop, 16) * 1rem;
+
+  @if $tablet != $desktop {
+    @include tablet-down {
+      font-size: math.div($tablet, 16) * 1rem;
+    }
+  }
+
+  @if $phone != $tablet {
+    @include phone {
+      font-size: math.div($phone, 16) * 1rem;
+    }
   }
 }

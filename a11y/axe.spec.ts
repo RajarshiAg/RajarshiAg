@@ -1,57 +1,43 @@
-import { test, expect } from '@playwright/test';
-import type { Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { FACES, wearFace } from './theme';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
-/**
- * CLAUDE.md: "It MUST pass all AXE checks" and WCAG 2.2 AA. `palette.spec.ts`
- * covers contrast ratios and nothing else — no roles, names, focus order,
- * landmarks or headings. This is the rest of the automated half.
- *
- * Scanned once per face with the reel at rest, then once per episode opened and
- * skipped: a collapsed episode body is `visibility: hidden`, which axe skips, so
- * a single pass would silently miss most of the page's text.
- */
+import { SCENE_COUNT, openPage, readScene } from './page';
+
+/** CLAUDE.md: the page must pass all axe checks and WCAG 2.2 AA. */
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
-const scan = (page: Page) => new AxeBuilder({ page }).withTags(TAGS).analyze();
+async function violations(page: Page): Promise<string[]> {
+  const result = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+  return result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`);
+}
 
-for (const face of FACES) {
-  test.describe(face.name, () => {
-    test.beforeEach(async ({ page }) => {
-      await wearFace(page, face);
-      await page.goto('/');
-      await page.waitForSelector('.ep');
-    });
-
-    test('the page at rest has no violations', async ({ page }) => {
-      const { violations } = await scan(page);
-      expect(violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
-    });
-
-    /**
-     * Reduced motion here is not a separate face under test — it is what makes
-     * the test deterministic. With smooth scrolling live the page never stops
-     * moving, so a click can never satisfy Playwright's "stable" precondition.
-     * Nothing axe measures changes: reduced motion gates movement, not colour,
-     * roles, names or structure.
-     *
-     * It also opens every episode outright (`/impeccable animate`), so nothing
-     * here presses a head to reveal a body — pressing one now closes it.
-     */
-    test('no episode hides a violation behind its collapsed body', async ({ page }) => {
-      test.slow();
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.reload();
-      await page.waitForSelector('.ep');
-
-      const cards = page.locator('.ep');
-      for (let i = 0; i < (await cards.count()); i++) {
-        await expect(cards.nth(i)).toHaveAttribute('data-open', 'true');
-      }
-
-      const { violations } = await scan(page);
-      expect(violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
-    });
+for (const size of [
+  { width: 1440, height: 900 },
+  { width: 390, height: 844 },
+]) {
+  test(`every scene is clean at ${size.width} wide`, async ({ page }) => {
+    test.setTimeout(180_000);
+    await page.setViewportSize(size);
+    await openPage(page);
+    // A scene that is not showing is transparent, which axe skips, so scan each in turn.
+    for (let scene = 0; scene < SCENE_COUNT; scene++) {
+      await readScene(page, scene);
+      expect(await violations(page), `scene ${scene}`).toEqual([]);
+    }
   });
 }
+
+test('the open phone menu is clean', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openPage(page);
+  await page.getByRole('button', { name: 'Menu' }).click();
+  expect(await violations(page)).toEqual([]);
+});
+
+test('the plain page, for enlarged text and short windows, is clean', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 360 });
+  await openPage(page);
+  await expect(page.locator('.journey')).toHaveAttribute('data-mode', 'flow');
+  expect(await violations(page)).toEqual([]);
+});

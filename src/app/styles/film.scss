@@ -1,0 +1,135 @@
+/* How scenes lie on the page.
+
+   By default a scene is a plain block, so the page reads top to bottom with no
+   script. While the page is a film each scene becomes a long track that overlaps
+   the next by one screen, and its pin hands straight over to the next pin.
+
+   `--span` is the scene's scroll length in screens. Lengths use svh, which a
+   phone's toolbars do not change as they come and go, so nothing jumps. */
+@use './mixins' as *;
+
+.journey {
+  --gutter: 90px;
+  --hero-gutter: calc((100% - min(1680px, 92%)) / 2 + clamp(20px, 3.5vw, 64px));
+
+  position: relative;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--body);
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+
+  @include tablet-down {
+    --gutter: 60px;
+    --hero-gutter: var(--gutter);
+  }
+
+  @include phone {
+    --gutter: 24px;
+  }
+}
+
+.scene {
+  position: relative;
+}
+
+.pin {
+  display: flex;
+  align-items: center;
+  padding: 64px var(--gutter);
+}
+
+/* The side padding is the same in every mode, so that the name wraps the same and the mode settles. */
+.scene-hero .pin {
+  padding-inline: var(--hero-gutter);
+}
+
+/* The text of one scene. The picture takes the other side; on a phone it sits above. */
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 42%;
+  max-width: 560px;
+
+  @include tablet-down {
+    width: 50%;
+  }
+
+  @include phone {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.column-right {
+  margin-left: auto;
+}
+
+.column-centre {
+  align-items: center;
+  width: auto;
+  max-width: 100%;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.js .journey[data-mode='film'] {
+  .scene {
+    height: calc((var(--span) + 1) * 100svh);
+    margin-top: -100svh;
+    /* Scenes overlap. Only links and buttons take the pointer. */
+    pointer-events: none;
+  }
+
+  .scene:first-of-type {
+    margin-top: 0;
+  }
+
+  .pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding-block: 0;
+
+    @include phone {
+      align-items: flex-end;
+      padding-bottom: 64px;
+    }
+  }
+
+  /* Title cards sit in the middle of a phone, not under a picture. */
+  .pin:has(> .column-centre) {
+    @include phone {
+      align-items: center;
+      padding-bottom: 0;
+    }
+  }
+
+  .scene-hero .pin {
+    align-items: center;
+    padding-block: calc(56px + clamp(48px, 6svh, 80px)) calc(48px + clamp(32px, 4svh, 48px));
+
+    @include tablet-down {
+      align-items: flex-end;
+      padding-block: 0 104px;
+    }
+
+    @include phone {
+      padding-bottom: 64px;
+    }
+  }
+
+  :is(a, button) {
+    pointer-events: auto;
+  }
+
+  [data-unseen='true'] :is(a, button) {
+    pointer-events: none;
+  }
+}
+
+.journey[data-mode='flow'] [data-motion] {
+  opacity: 1 !important;
+  transform: none !important;
+}

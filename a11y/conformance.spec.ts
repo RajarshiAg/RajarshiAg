@@ -1,249 +1,127 @@
-import { test, expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-import { EPISODES } from '../src/app/content/reel.content';
+import { SCENES } from '../src/app/content/scenes.content';
+import { SCENE_COUNT, openPage, readScene } from './page';
 
-/** The reel's length belongs to the content, not to a number retyped in a test. */
-const EPISODE_COUNT = EPISODES.length;
+/** The part of WCAG 2.2 AA that axe cannot reach. */
 
-/**
- * The part of WCAG axe cannot reach. These were the plan's "manual" steps, plus
- * two AA criteria it missed — 1.4.10 Reflow and 2.5.8 Target Size, both new
- * enough to be easy to overlook and both binding at AA.
- *
- * The seventh check, a screen-reader pass, is not here and cannot be: it needs a
- * person driving VoiceOver or NVDA. It stays on RA-05 as owner work.
- */
-
-test.describe('keyboard alone, mouse untouched', () => {
-  test('reaches every control and shows focus at every stop', async ({ page }) => {
-    await page.goto('/');
-    await page.waitForSelector('.ep');
-
-    const seen = new Set<string>();
-    const unfocusable: string[] = [];
-
-    for (let i = 0; i < 120; i++) {
-      await page.keyboard.press('Tab');
-      const stop = await page.evaluate(() => {
-        const el = document.activeElement as HTMLElement | null;
-        if (!el || el === document.body) return null;
-        const style = getComputedStyle(el);
-        const ring =
-          style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0
-            ? 'outline'
-            : style.boxShadow !== 'none'
-              ? 'shadow'
-              : 'none';
-        return {
-          id: `${el.tagName.toLowerCase()}.${el.className || ''}:${(el.textContent ?? '').trim().slice(0, 24)}`,
-          ring,
-        };
-      });
-      if (stop === null) break;
-      if (seen.has(stop.id)) break; // the cycle has come round
-      seen.add(stop.id);
-      if (stop.ring === 'none') unfocusable.push(stop.id);
-    }
-
-    // Every episode head, plus the controls of the one episode that is open —
-    // the other six bodies are collapsed and correctly hold nothing focusable,
-    // which is the point of one-open-at-a-time.
-    const heads = [...seen].filter((id) => id.includes('ep-head'));
-    expect(heads).toHaveLength(EPISODE_COUNT);
-    expect([...seen].some((id) => id.includes('theme'))).toBe(true);
-    expect([...seen].some((id) => id.includes('cta'))).toBe(true);
-    expect(unfocusable, 'controls that take focus without showing it').toEqual([]);
-
-    // A focus trap cannot satisfy the reachability assertions above, so this
-    // test does not claim to detect one — the name says what it checks.
-  });
-
-  test('operates the reel and the theme by key, not just by tab', async ({ page }) => {
-    await page.goto('/');
-    await page.waitForSelector('.ep');
-
-    const third = page.locator('.ep').nth(2);
-    await third.locator('.ep-head').focus();
-    await page.keyboard.press('Enter');
-    await expect(third).toHaveAttribute('data-open', 'true');
-
-    await third.locator('.next button').focus();
-    await page.keyboard.press('Enter');
-    await expect(page.locator('.ep').nth(3)).toHaveAttribute('data-open', 'true');
-
-    const theme = page.locator('button.theme');
-    const before = (await theme.textContent())?.trim() ?? '';
-    await theme.focus();
-    await page.keyboard.press('Enter');
-    // Retrying assertion, not a bare read: the label updates on the next change
-    // detection pass, which is after the keypress resolves.
-    await expect(theme).not.toHaveText(before);
-  });
-});
-
-test.describe('reduced motion', () => {
-  test.beforeEach(async ({ page }) => {
-    // Set on the page rather than through `test.use`, which does not reach the
-    // document in this Playwright build — verified by reading matchMedia inside
-    // the page, where it still reported no preference.
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-  });
-
-  test('defeats all five motions', async ({ page }) => {
-    await page.goto('/');
-    await page.waitForSelector('.ep');
-
-    // 4 — the pointer follower renders but is never armed. SPEC-03 says "no
-    // cursor element in the DOM"; that was never the design — the component is
-    // always present and either arms itself or does not. Asserted here is that
-    // it does not move: no armed flag, and no transform written to it.
-    const cursor = page.locator('app-cursor');
-    await expect(cursor).toHaveCount(1);
-    expect(await cursor.getAttribute('data-on')).toBeNull();
-    expect(await cursor.evaluate((el) => getComputedStyle(el).transform)).toMatch(
-      /none|matrix\(1, 0, 0, 1, 0, 0\)/,
-    );
-
-    // 5 — every rule sits at its final state, never mid-reveal
-    const pending = await page.locator('[data-reveal="pending"]').count();
-    expect(pending, 'reveals still waiting for an observer').toBe(0);
-
-    // 1 — smooth scroll never takes the scrollbar
-    expect(await page.evaluate(() => document.documentElement.className)).not.toContain('lenis');
-
-    // 2 — the hero lines are at rest, never mid mask-reveal
-    // Every staggered element, not just the first: the stagger lives on the
-    // second line and the role, so reading only the first line would pass no
-    // matter what the reset did.
-    await expect(page.locator('.hero h1 .line span').first()).toBeVisible();
-    const staggered = await page
-      .locator('.hero h1 .line > span, .hero .role > span')
-      .evaluateAll((els) =>
-        els.map((el) => {
-          const style = getComputedStyle(el);
-          return { duration: style.animationDuration, delay: style.animationDelay };
-        }),
-      );
-
-    expect(staggered.length).toBeGreaterThan(1);
-    // 1ms rather than 0: the reset collapses the animation to its final frame
-    // without suppressing animationend. The delay must be gone outright, or
-    // fill-mode holds the element at its start frame for as long as it lasts.
-    for (const el of staggered) {
-      expect(parseFloat(el.duration)).toBeLessThanOrEqual(0.001);
-      expect(parseFloat(el.delay), 'a stagger delay survives reduced motion').toBe(0);
-    }
-
-    // 3 — the open/close transition resolves instantly
-    const duration = await page
-      .locator('.ep-body')
-      .first()
-      .evaluate((el) => {
-        const t = getComputedStyle(el).transitionDuration;
-        return t.split(',').map((d) => parseFloat(d));
-      });
-    expect(Math.max(...duration)).toBe(0);
-  });
-
-  test('opens every episode, and then never moves the page', async ({ page }) => {
-    // `/impeccable animate`, 2026-09-11: this reader gets the whole reel open
-    // rather than auto-open. Nothing collapses, so nothing shifts under them,
-    // and the reel reads end to end by scrolling alone.
-    await page.goto('/');
-    await page.waitForSelector('.ep');
-    await expect(page.locator('.ep[data-open="true"]')).toHaveCount(EPISODE_COUNT);
-
-    // State, not CSS: a screen reader has to hear it too.
-    const expanded = await page
-      .locator('.ep-head')
-      .evaluateAll((els) => els.map((el) => el.getAttribute('aria-expanded')));
-    expect(expanded).toEqual(Array(EPISODE_COUNT).fill('true'));
-
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
-    // Let layout settle before taking the reading: fonts and late layout shift
-    // the position on their own, which has nothing to do with auto-open.
-    await page.waitForTimeout(500);
-    const settled = await page.evaluate(() => window.scrollY);
-
-    await page.waitForTimeout(500);
-
-    expect(await page.evaluate(() => window.scrollY)).toBe(settled);
-    await expect(page.locator('.ep[data-open="true"]')).toHaveCount(EPISODE_COUNT);
-  });
-});
-
-test.describe('JavaScript disabled', () => {
-  test.use({ javaScriptEnabled: false });
-
-  test('renders every episode open, with every figure and its condition', async ({ page }) => {
-    await page.goto('/');
-
-    const cards = page.locator('.ep');
-    await expect(cards).toHaveCount(EPISODE_COUNT);
-
-    for (let i = 0; i < EPISODE_COUNT; i++) {
-      await expect(cards.nth(i).locator('.lede')).toBeVisible();
-      await expect(cards.nth(i).locator('.beat').first()).toBeVisible();
-    }
-
-    // Every figure states its condition, and both are readable without JS.
-    const tiles = page.locator('app-metric-tile');
-    expect(await tiles.count()).toBeGreaterThan(0);
-    for (let i = 0; i < (await tiles.count()); i++) {
-      await expect(tiles.nth(i).locator('.c')).not.toBeEmpty();
-    }
-  });
-});
-
-for (const width of [320, 400]) {
-  test.describe(`at ${width}px`, () => {
-    test.use({ viewport: { width, height: 800 } });
-
-    // SC 1.4.10 Reflow: content at 320 CSS px must not need scrolling in two
-    // directions. 320px is also 1280px at 400% zoom, which is what the criterion
-    // actually asks about.
-    test('never scrolls sideways', async ({ page }) => {
-      await page.goto('/');
-      await page.waitForSelector('.ep');
-
-      const overflow = await page.evaluate(() => {
-        const doc = document.documentElement;
-        const wide = [...document.querySelectorAll<HTMLElement>('body *')]
-          .filter((el) => el.getBoundingClientRect().right > doc.clientWidth + 1)
-          .map((el) => `${el.tagName.toLowerCase()}.${el.className}`);
-        return {
-          scrollWidth: doc.scrollWidth,
-          clientWidth: doc.clientWidth,
-          wide: wide.slice(0, 5),
-        };
-      });
-
-      expect(overflow.wide).toEqual([]);
-      expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth);
+test('every link is reached by keyboard, shows focus and is on screen', async ({ page }) => {
+  test.setTimeout(60_000);
+  await openPage(page);
+  const total = await page.locator('a:visible, button:visible').count();
+  const seen: string[] = [];
+  for (let i = 0; i < total; i++) {
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(1300);
+    const stop = await page.evaluate(() => {
+      const element = document.activeElement as HTMLElement;
+      const box = element.getBoundingClientRect();
+      let opacity = 1;
+      for (let at: Element | null = element; at; at = at.parentElement)
+        opacity *= Number(getComputedStyle(at).opacity);
+      return {
+        name: element.getAttribute('aria-label') ?? element.textContent!.trim(),
+        ring: getComputedStyle(element).outlineStyle !== 'none',
+        shown: opacity > 0.9 && box.top >= 0 && box.bottom <= innerHeight,
+      };
     });
+    seen.push(stop.name);
+    expect(stop, stop.name).toMatchObject({ ring: true, shown: true });
+  }
+  expect(new Set(seen).size).toBe(total);
+});
+
+test('the phone menu works by keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openPage(page);
+  const menu = page.getByRole('button', { name: 'Menu' });
+  await menu.press('Enter');
+  await expect(page.locator('.panel a').first()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+});
+
+test('reduced motion cuts between still scenes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openPage(page);
+  await readScene(page, 6);
+  const picture = () => page.locator('canvas').screenshot();
+  const first = await picture();
+  await page.waitForTimeout(400);
+  expect((await picture()).equals(first)).toBe(true);
+  await expect(page.locator('#scene-6 h3')).toBeVisible();
+  const running = await page.evaluate(() => document.getAnimations().length);
+  expect(running).toBe(0);
+});
+
+test('without script the page reads as a document', async ({ browser }) => {
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+  });
+  const page = await context.newPage();
+  await page.goto('/');
+  for (const [i, scene] of SCENES.entries()) {
+    const heading = page.locator(`#scene-${i}`).getByRole('heading').last();
+    await expect(heading).toBeVisible();
+    expect((await heading.textContent())!.replace(/\s+/g, ' ').trim()).toBe(scene.headline);
+  }
+  const boxes = await page.evaluate(() =>
+    [...document.querySelectorAll('.links, .column')].map((element) => {
+      const { top, bottom } = element.getBoundingClientRect();
+      return { top, bottom };
+    }),
+  );
+  for (let i = 1; i < boxes.length; i++)
+    expect(boxes[i].top, `block ${i}`).toBeGreaterThanOrEqual(boxes[i - 1].bottom);
+  await context.close();
+});
+
+for (const width of [320, 390, 810, 1440]) {
+  test(`nothing runs off the side at ${width} wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await openPage(page);
+    const wide = await page.evaluate(() =>
+      [...document.querySelectorAll('h1, h2, h3, p, dt, dd, a, button')]
+        .filter((element) => {
+          const box = element.getBoundingClientRect();
+          return box.width > 0 && (box.left < 0 || box.right > innerWidth + 0.5);
+        })
+        .map((element) => element.textContent),
+    );
+    expect(wide).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 }
 
-test.describe('target size', () => {
-  // SC 2.5.8, AA since WCAG 2.2. Every control at least 24x24 CSS px.
-  test('every control is at least 24 by 24', async ({ page }) => {
-    await page.goto('/');
-    await page.waitForSelector('.ep');
-    await page.locator('.ep-head').first().click();
+test('text enlarged to 200% is all still there', async ({ page }) => {
+  await openPage(page);
+  await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+  await page.waitForTimeout(800);
+  const clipped = await page.evaluate(
+    () =>
+      [...document.querySelectorAll('.column')].filter((column) => {
+        const pin = column.closest('.pin')!;
+        return column.getBoundingClientRect().height > pin.getBoundingClientRect().height + 1;
+      }).length,
+  );
+  expect(clipped).toBe(0);
+});
 
-    const small = await page.evaluate(() =>
-      [...document.querySelectorAll<HTMLElement>('a, button')]
-        .filter((el) =>
-          el.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true }),
-        )
-        .map((el) => ({
-          id: `${el.tagName.toLowerCase()}.${el.className}`,
-          w: Math.round(el.getBoundingClientRect().width),
-          h: Math.round(el.getBoundingClientRect().height),
-        }))
-        .filter((m) => m.w < 24 || m.h < 24),
-    );
-
-    expect(small).toEqual([]);
-  });
+test('targets are at least 44px on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openPage(page);
+  await readScene(page, SCENE_COUNT - 1);
+  const small = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('a, button')]
+      .filter((element) => element.offsetWidth > 0)
+      .filter((element) => {
+        const after = getComputedStyle(element, '::after');
+        const tall = Math.max(element.offsetHeight, parseFloat(after.height) || 0);
+        const wide = Math.max(element.offsetWidth, parseFloat(after.width) || 0);
+        return tall < 43.5 || wide < 43.5;
+      })
+      .map((element) => element.textContent),
+  );
+  expect(small).toEqual([]);
 });

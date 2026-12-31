@@ -1,0 +1,13 @@
+@if (offered()) {
+  <button
+    type="button"
+    [class.introducing]="introducing()"
+    [attr.aria-label]="caption() + ': automatic scrolling'"
+    (click)="toggle()"
+    (pointerenter)="hovered.set($event.pointerType === 'mouse')"
+    (pointerleave)="hovered.set(false)"
+  >
+    <span class="caption">{{ caption() }}</span>
+    <canvas #mark></canvas>
+  </button>
+}

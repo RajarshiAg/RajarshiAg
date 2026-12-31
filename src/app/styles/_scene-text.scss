@@ -1,0 +1,37 @@
+/* Text styles that several scenes share. Emits nothing on its own. */
+@use './mixins' as *;
+
+/* The small line above a headline that says what the scene is about. */
+@mixin role {
+  margin: 0;
+  color: var(--bronze);
+  @include text-size(17, 16, 15);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+@mixin headline($desktop, $tablet, $phone, $tracking: -0.03em) {
+  margin: 0;
+  color: var(--paper);
+  @include text-size($desktop, $tablet, $phone);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: $tracking;
+  text-wrap: balance;
+
+  @include tablet-down {
+    line-height: 1.06;
+  }
+}
+
+/* Running text under a headline. */
+@mixin body($desktop, $tablet, $phone, $colour: var(--paper-dim)) {
+  margin: 0;
+  color: $colour;
+  @include text-size($desktop, $tablet, $phone);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}

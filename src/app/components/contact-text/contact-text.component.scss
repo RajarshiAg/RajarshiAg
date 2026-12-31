@@ -1,0 +1,68 @@
+@use '../../styles/mixins' as *;
+@use '../../styles/scene-text' as *;
+
+.finale {
+  display: flex;
+  flex-direction: column;
+  align-items: inherit;
+  gap: 26px;
+
+  @include tablet-down {
+    gap: 18px;
+  }
+
+  @include phone {
+    gap: 14px;
+  }
+}
+
+h2 {
+  @include headline(56, 44, 44, -0.035em);
+}
+
+ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: inherit;
+  gap: 14px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include tablet-down {
+    gap: 10px 18px;
+  }
+}
+
+li {
+  display: flex;
+}
+
+a {
+  position: relative;
+  color: var(--paper);
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: none;
+  @include text-size(20, 18);
+
+  // A 44px target that takes no room, so the gaps stay as designed.
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: 44px;
+    transform: translate(-50%, -50%);
+  }
+
+  &:hover {
+    color: var(--bronze);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--bronze);
+    outline-offset: 3px;
+  }
+}

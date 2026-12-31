@@ -1,0 +1,110 @@
+@use '../../styles/mixins' as *;
+
+:host {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100lvh;
+  overflow: hidden;
+  background: var(--ink);
+  pointer-events: none;
+}
+
+:host-context(html:not(.js)) {
+  display: none;
+}
+
+/* A plain page scrolls its text over the grains, so they stay faint. */
+:host([data-mode='flow']) {
+  opacity: 0.2;
+
+  .labels {
+    display: none;
+  }
+}
+
+canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Quietens the grains behind the landing text and melts the picture's top and
+   bottom edges, clear of the footer. */
+.veil {
+  --footer: 48px;
+  --middle: 38%;
+
+  @include tablet-down {
+    --middle: 50%;
+  }
+
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      to right,
+      rgb(from var(--ink) r g b / 15%) 0%,
+      rgb(from var(--ink) r g b / 42%) 12%,
+      rgb(from var(--ink) r g b / var(--middle)) 32%,
+      transparent 55%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent calc((100svh - var(--footer)) * 0.94),
+      var(--ink) calc(100svh - var(--footer))
+    ),
+    linear-gradient(to bottom, var(--ink) 0%, transparent calc((100svh - var(--footer)) * 0.12));
+}
+
+/* On a phone the text sits under the face, so the face is left alone. */
+@include phone {
+  .veil {
+    background:
+      linear-gradient(
+        to bottom,
+        transparent 46%,
+        rgb(from var(--ink) r g b / 62%) 60%,
+        rgb(from var(--ink) r g b / 62%) 100%
+      ),
+      linear-gradient(to bottom, var(--ink) 0%, transparent 8%);
+  }
+}
+
+span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  padding: 3px 8px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  &.big {
+    font-size: 26px;
+  }
+}
+
+@media (max-width: 999.98px) {
+  span {
+    font-size: 11px;
+
+    &.big {
+      font-size: 17px;
+    }
+  }
+}
+
+@include phone {
+  span {
+    padding: 1px 6px;
+  }
+}

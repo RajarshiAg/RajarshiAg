@@ -1,10 +1,9 @@
 import { Routes } from '@angular/router';
-import { Page } from './containers/page/page.container';
+
+import { Journey } from './containers/journey/journey.container';
 
 export const routes: Routes = [
-  { path: '', component: Page },
-  {
-    path: 'lab',
-    loadComponent: () => import('./containers/lab/lab.container').then((m) => m.Lab),
-  },
+  { path: '', component: Journey },
+  // The address the page had while it was being built.
+  { path: 'next', redirectTo: '' },
 ];

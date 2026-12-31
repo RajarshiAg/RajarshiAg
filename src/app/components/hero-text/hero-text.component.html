@@ -1,0 +1,28 @@
+<h1 appMotion="hero">
+  @for (line of nameLines(); track $index) {
+    <span class="line" [style.--order]="$index"
+      ><span class="word" (pointermove)="tilt($event)">{{ line }}</span></span
+    >&ngsp;
+  }
+</h1>
+
+<div appMotion="hero">
+  <p class="title">
+    <span class="rise" style="--order: 2">{{ scene().title }}</span>
+  </p>
+  <p class="other-titles">
+    <span class="rise second" style="--order: 3">{{ secondTitle() }}</span>
+    @if (lesserTitles().length) {
+      <span class="slash" aria-hidden="true">/</span>
+      <span class="rise lesser" style="--order: 4">
+        @for (title of lesserTitles(); track title; let last = $last) {
+          <span>{{ title }}</span>
+          @if (!last) {
+            <span class="dot" aria-hidden="true"></span>
+          }
+        }
+      </span>
+    }
+  </p>
+  <p class="subhead">{{ scene().subhead }}</p>
+</div>

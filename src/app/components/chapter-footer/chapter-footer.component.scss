@@ -1,0 +1,41 @@
+@use '../../styles/mixins' as *;
+
+:host {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  height: 44px;
+  padding: 0 var(--gutter, 24px);
+  // Nearly solid, so the name keeps its contrast whatever passes behind it. A fully
+  // solid bar makes Chrome skip a strip of its height at the top of the canvas.
+  background: rgb(from var(--ink) r g b / 99%);
+  pointer-events: none;
+}
+
+:host-context(html:not(.js)) {
+  display: none;
+}
+
+.line {
+  height: 1px;
+  background: var(--bronze);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.name {
+  @include text-size(13);
+
+  display: flex;
+  flex: 1;
+  align-items: center;
+  margin: 0;
+  color: var(--paper-dim);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0;
+}

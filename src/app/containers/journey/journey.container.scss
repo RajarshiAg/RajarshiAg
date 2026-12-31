@@ -1,0 +1,17 @@
+:host {
+  display: block;
+}
+
+.probe {
+  position: fixed;
+  top: 0;
+  width: 0;
+  height: 100svh;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+main {
+  position: relative;
+  z-index: 1;
+}

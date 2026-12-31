@@ -13,33 +13,13 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=JetBrains+Mono&family=Outfit:wght@400;500;600;700&display=swap"
     />
-    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=telma@700,900&display=swap" />
-    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=panchang@700,800&display=swap" />
-    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=technor@700,900&display=swap" />
-    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=dancing-script@700&display=swap" />
-    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=boxing@400&display=swap" />
-    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=rosaline@400&display=swap" />
-    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=chillax@600,700&display=swap" />
-    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=chubbo@700&display=swap" />
+    <meta name="theme-color" content="#0e0e0e" />
     <script>
-      // Stamps the persisted theme before first paint so a dark choice never
-      // flashes light. Mirrors ThemeService's storage key and contract.
-      (function () {
-        // Marks that scripting is alive. The no-JS rules in styles.scss hang off
-        // the absence of this class: a <style> inside <noscript> is escaped by the
-        // build into literal text and never applies.
-        document.documentElement.classList.add('js');
-        try {
-          var m = localStorage.getItem('theme-mode');
-          if (m === 'light' || m === 'dark') {
-            document.documentElement.setAttribute('data-theme', m);
-          }
-        } catch (e) {
-          /* storage blocked — the system face is the correct fallback */
-        }
-      })();
+      // Marks that scripting is alive. The page is a plain document without it: a
+      // <style> inside <noscript> is escaped by the build and never applies.
+      document.documentElement.classList.add('js');
     </script>
   </head>
   <body>

@@ -1,46 +1,13 @@
-/* Every colour in the app. One material (bronze), two faces.
-   Source of truth for the values: Docs/design/PALETTE.md.
+/* Every colour on the page (Docs/design/framer/layout-spec.md).
 
-   Three-state theming per BRIEF.md §5: bare :root is light, the guarded
-   prefers-color-scheme block covers the un-stamped system state, and
-   [data-theme="dark"] covers the explicit choice.
-
-   These are declarations, so this file is loaded exactly once — from
-   src/styles.scss. Components reach the tokens through var(--token), which the
-   cascade already gives them; @use-ing this file from a component would copy
-   all three blocks into that component's stylesheet. */
+   These are declarations, so this file is loaded exactly once, from
+   src/styles.scss. Components reach the tokens through var(--token). */
 
 :root {
-  --ground: #e1d9c1;
-  --surface: #ebe8e2;
-  --edge: #7e7468;
-  --fg: #0e0e0e;
-  --fg-dim: #59544a;
-  --accent: #745026;
-  --hair: rgba(14, 14, 14, 0.16);
-  --hair-2: rgba(14, 14, 14, 0.08);
-}
+  color-scheme: dark;
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --ground: #0e0e0e;
-    --surface: #17150f;
-    --edge: #70665a;
-    --fg: #ede7d6;
-    --fg-dim: #a29a87;
-    --accent: #cb9c5e;
-    --hair: rgba(237, 231, 214, 0.18);
-    --hair-2: rgba(237, 231, 214, 0.08);
-  }
-}
-
-:root[data-theme='dark'] {
-  --ground: #0e0e0e;
-  --surface: #17150f;
-  --edge: #70665a;
-  --fg: #ede7d6;
-  --fg-dim: #a29a87;
-  --accent: #cb9c5e;
-  --hair: rgba(237, 231, 214, 0.18);
-  --hair-2: rgba(237, 231, 214, 0.08);
+  --ink: #0e0e0e;
+  --paper: #ede7d6;
+  --paper-dim: #a29a87;
+  --bronze: #cb9c5e;
 }

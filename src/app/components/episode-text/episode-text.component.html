@@ -1,0 +1,8 @@
+<h2>{{ scene().role }}</h2>
+<h3>{{ scene().headline }}</h3>
+<div class="beats">
+  @for (beat of scene().beats; track $index) {
+    <p>{{ beat }}</p>
+  }
+</div>
+<app-figure-row [figures]="scene().figures" />

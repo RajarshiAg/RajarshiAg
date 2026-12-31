@@ -1,0 +1,62 @@
+@use '../../styles/mixins' as *;
+
+/* Stands on the chapter footer's bar, at its right end, and rises a little above it. */
+:host {
+  position: fixed;
+  right: calc(var(--gutter, 24px) - 8px);
+  bottom: 5px;
+  z-index: 6;
+}
+
+:host-context(html:not(.js)) {
+  display: none;
+}
+
+button {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 26px;
+  background: none;
+  color: var(--paper);
+  font: inherit;
+  cursor: pointer;
+  // Quick taps must not zoom the page.
+  touch-action: manipulation;
+
+  &:active canvas {
+    transform: scale(0.94);
+  }
+}
+
+.caption {
+  @include text-size(14, 14, 13);
+
+  // Level with the chapter's name on the bar.
+  position: absolute;
+  right: 100%;
+  bottom: 8px;
+  padding-right: 8px;
+  color: var(--bronze);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 240ms ease;
+  pointer-events: none;
+
+  .introducing &,
+  button:is(:hover, :focus-visible) & {
+    opacity: 1;
+  }
+}
+
+canvas {
+  display: block;
+  border-radius: 50%;
+  background: var(--ink);
+  width: 52px;
+  height: 52px;
+}

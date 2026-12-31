@@ -1,5 +1,9 @@
 # Palette — resolved
 
+> **2026-12-31:** the site is dark only now. Of the colours below, the dark
+> ground, ink, ink dim and accent are in use, as `--ink`, `--paper`,
+> `--paper-dim` and `--bronze`.
+
 Produced by `impeccable colorize`. This file resolves the contrast defects found
 in the approved comp and is the source the theme service is typed from.
 

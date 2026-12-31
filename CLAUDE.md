@@ -27,6 +27,9 @@ of a file is read at a glance.
   `<name>.helper.ts` (+ spec). No DI, no state.
 - `interfaces/` — one shape per file, `<name>.interface.ts`, re-exported from
   `interfaces/index.ts` so a consumer needing several writes one import.
+- `film/` — the grain engine: framework-free TypeScript, no Angular imports.
+  `<name>.film.ts` (+ spec). `formations/<name>.formation.ts` holds one picture
+  each, a pure function of grain number, seeds and scroll progress.
 - `types/` — type declarations only, `<name>.d.ts`.
 - `services/` — injectables, `<name>.service.ts` (+ spec), `@Service()`.
 - `content/` — the site's copy and figures as typed constants,
@@ -128,7 +131,11 @@ skill, and is already complete. ECC lifecycle skills (`/feature-dev`, `/plan`,
 `/tdd-workflow`, `/quality-gate`, `/verification-loop`, `/code-review`) own the
 build, tests, review, and verification — they do NOT re-derive design.
 
-**Before any UI work, read these. They are the requirements document:**
+**The locked design is `Docs/design/framer/`. Start with its `README.md`.** It
+decides layout, type, colour, motion and copy, and it wins wherever the older
+documents below disagree with it.
+
+**The older documents, for background:**
 
 - `Docs/design/BRIEF.md` — the confirmed design contract: section spine, episode
   model, motion system, states, anti-goals, and the content constraints. Treat

@@ -1,0 +1,69 @@
+<app-journey-nav />
+<app-autoplay-button />
+<app-grain-film />
+<div #probe class="probe" aria-hidden="true"></div>
+
+<main>
+  @for (scene of scenes; track $index) {
+    <section
+      [appScene]="$index"
+      [timing]="scene.timing"
+      [id]="'scene-' + $index"
+      [style.--span]="scene.span"
+      [class.scene-hero]="scene.content.kind === 'hero'"
+    >
+      <div class="pin">
+        @switch (scene.content.kind) {
+          @case ('hero') {
+            <app-hero-text class="column" [scene]="scene.content" />
+          }
+          @case ('belief') {
+            <app-belief-text
+              class="column"
+              appMotion="column"
+              [class.column-right]="scene.side === -1"
+              [scene]="scene.content"
+            />
+          }
+          @case ('title') {
+            <app-title-card
+              class="column column-centre"
+              appMotion="column"
+              [scene]="scene.content"
+            />
+          }
+          @case ('episode') {
+            <app-episode-text
+              class="column"
+              appMotion="column"
+              [class.column-right]="scene.side === -1"
+              [scene]="scene.content"
+            />
+          }
+          @case ('proof') {
+            <app-proof-text
+              class="column"
+              appMotion="column"
+              [class.column-right]="scene.side === -1"
+              [scene]="scene.content"
+            />
+          }
+          @case ('about') {
+            <app-about-text
+              class="column"
+              appMotion="column"
+              [class.column-right]="scene.side === -1"
+              [scene]="scene.content"
+            >
+              <app-journey-actions />
+            </app-about-text>
+          }
+          @case ('contact') {
+            <app-contact-text class="column" [scene]="scene.content" [links]="contactLinks" />
+          }
+        }
+      </div>
+    </section>
+  }
+</main>
+<app-chapter-footer />

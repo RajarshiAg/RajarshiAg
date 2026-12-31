@@ -1,0 +1,411 @@
+{
+ "source": "The locked Framer page, 2026-12-31",
+ "scenes": [
+  {
+   "scene": 0,
+   "name": "Landing",
+   "kind": "hero",
+   "text": {
+    "name": "Rajarshi\nAgarwal",
+    "title": "Applied AI Engineer",
+    "otherTitles": "Full-stack engineer / Platform owner / Model governance",
+    "subhead": "I design AI systems, own the platform they run on, and govern what they cost."
+   },
+   "stillAt": 0,
+   "textSide": "left"
+  },
+  {
+   "scene": 1,
+   "name": "How I work",
+   "kind": "belief",
+   "text": {
+    "headline": "Do the job by hand before you automate it.",
+    "evidence": "I structured auction records manually before writing a line of pipeline. That is how I found the bottleneck was triage, not writing."
+   },
+   "stillAt": 0.45,
+   "textSide": "left"
+  },
+  {
+   "scene": 2,
+   "name": "How I work",
+   "kind": "belief",
+   "text": {
+    "headline": "Cheapest filter first. Agents are the last resort.",
+    "evidence": "Vector matching, then gradient boosting, then agents. Running agents across everything that arrives is a budget line, not an architecture."
+   },
+   "stillAt": 0.6,
+   "textSide": "right"
+  },
+  {
+   "scene": 3,
+   "name": "How I work",
+   "kind": "belief",
+   "text": {
+    "headline": "Measure the human’s time, not the machine’s.",
+    "evidence": "Every number I publish is analyst time. AI processing is excluded, because counting it tells you nothing about whether the job got easier."
+   },
+   "stillAt": 0.6,
+   "textSide": "left"
+  },
+  {
+   "scene": 4,
+   "name": "How I work",
+   "kind": "belief",
+   "text": {
+    "headline": "A model you cannot swap out is a model you are stuck with.",
+    "evidence": "Teams could not move to better models because nothing had an evaluation pipeline. I made one a condition of joining the platform I run."
+   },
+   "stillAt": 0.62,
+   "textSide": "right"
+  },
+  {
+   "scene": 5,
+   "name": "What I did",
+   "kind": "title",
+   "text": {
+    "headline": "What I did"
+   },
+   "stillAt": 0.55,
+   "textSide": "center"
+  },
+  {
+   "scene": 6,
+   "name": "Learning the domain",
+   "kind": "episode",
+   "text": {
+    "role": "Learning the domain",
+    "headline": "Nobody had structured this domain before.",
+    "beats": [
+     "M&A auctions run for up to two years, and the signal arrives as journalism, scoops and rumour. Never as data.",
+     "There was no prior art to borrow, so the schema had to be invented before a pipeline could be pointed at anything.",
+     "I did the analyst job by hand, then mapped the value stream. The cost was in deciding what deserved attention."
+    ],
+    "figures": [
+     {
+      "value": "31 min",
+      "label": "analyst time per item before anything was built"
+     },
+     {
+      "value": "Triage",
+      "label": "the bottleneck, not drafting"
+     }
+    ]
+   },
+   "stillAt": 0.62,
+   "textSide": "left"
+  },
+  {
+   "scene": 7,
+   "name": "Auctions CMS",
+   "kind": "episode",
+   "text": {
+    "role": "Auctions CMS",
+    "headline": "Built the workspace before the automation.",
+    "beats": [
+     "There was no analyst-facing system to extend. The record model and the workspace that edits it were designed together.",
+     "I built a separate production application, frontend and backend, plus the auctions module inside Mergermarket.",
+     "The workspace came first. A pipeline with nowhere good to land its output is a pipeline nobody trusts."
+    ],
+    "figures": [
+     {
+      "value": "~90%",
+      "label": "of the frontend and backend written by me"
+     }
+    ]
+   },
+   "stillAt": 0.62,
+   "textSide": "right"
+  },
+  {
+   "scene": 8,
+   "name": "Auction classification",
+   "kind": "episode",
+   "text": {
+    "role": "Auction classification",
+    "headline": "Is this an auction? No human has to decide.",
+    "beats": [
+     "Coverage was capped by how fast analysts could read what came in.",
+     "Vector matching runs first, then gradient boosting, then agents. The expensive stage only sees what survived the cheap ones.",
+     "I chose recall over precision. A missed auction is invisible. A false positive costs an analyst half a minute."
+    ],
+    "figures": [
+     {
+      "value": "100%",
+      "label": "of triage automated"
+     },
+     {
+      "value": "99 / 97",
+      "label": "recall and precision, %"
+     }
+    ]
+   },
+   "stillAt": 0.62,
+   "textSide": "left"
+  },
+  {
+   "scene": 9,
+   "name": "Shared LangGraph platform",
+   "kind": "episode",
+   "text": {
+    "role": "Shared LangGraph platform",
+    "headline": "Promptflow hit end of life. Somebody had to build the successor.",
+    "beats": [
+     "Every AI project in the company sat on a framework with an end date, and each team would have migrated alone.",
+     "Multi-repo, not monorepo. A central repo holds what is common, and teams clone a template to start or migrate.",
+     "Teams keep their own deploys. Adoption fails when it costs a team its autonomy."
+    ],
+    "figures": [
+     {
+      "value": "Sole owner",
+      "label": "designed, built and governed by me"
+     }
+    ]
+   },
+   "stillAt": 0.62,
+   "textSide": "right"
+  },
+  {
+   "scene": 10,
+   "name": "Auction extraction",
+   "kind": "episode",
+   "text": {
+    "role": "Auction extraction",
+    "headline": "Figures out of prose, not tables.",
+    "beats": [
+     "Once an item is known to be an auction, its facts still live inside sentences written to be read, not parsed.",
+     "Prompting hit a ceiling that was the model, not the instruction. It lost track of decisions it had made itself.",
+     "I rebuilt it as a stricter graph on the shared platform, then went after the model."
+    ],
+    "figures": [
+     {
+      "value": "31 to 3.1 min",
+      "label": "analyst time per item across the whole process, AI processing excluded"
+     },
+     {
+      "value": "70 / 20 / 10",
+      "label": "% of records created automatically, autofilled then checked, manual"
+     }
+    ]
+   },
+   "stillAt": 0.62,
+   "textSide": "left"
+  },
+  {
+   "scene": 11,
+   "name": "Financial extraction",
+   "kind": "episode",
+   "text": {
+    "role": "Financial extraction",
+    "headline": "One pipeline, then other people asked for it.",
+    "beats": [
+     "It pulls EBITDA, revenue and related figures out of articles.",
+     "I built it alongside my main remit, because the auctions problem had already produced the technique.",
+     "It now serves other domains and products across the company."
+    ],
+    "figures": [
+     {
+      "value": "Multi-domain",
+      "label": "built for one remit, now shared"
+     }
+    ]
+   },
+   "stillAt": 0.62,
+   "textSide": "right"
+  },
+  {
+   "scene": 12,
+   "name": "Model selection and governance",
+   "kind": "episode",
+   "text": {
+    "role": "Model selection and governance",
+    "headline": "No evaluation pipeline, no onboarding.",
+    "beats": [
+     "Changing models cost each project days of manual effort. The blocker was process, not hardware.",
+     "I benchmarked alternatives on AWS Bedrock and moved us to RedHat AI’s FP8-quantized Gemma 4 31B Instruct.",
+     "I now own cost, scaling and who gets onboarded."
+    ],
+    "figures": [
+     {
+      "value": "Evals",
+      "label": "the condition of entry"
+     }
+    ]
+   },
+   "stillAt": 0.62,
+   "textSide": "left"
+  },
+  {
+   "scene": 13,
+   "name": "Funds extraction",
+   "kind": "episode",
+   "text": {
+    "role": "Funds extraction",
+    "headline": "New domain, two weeks, and a team to lead.",
+    "beats": [
+     "The hardest call was accepting that my auction pipeline could not be fully reused. I had two days to learn the domain, and had to set my own biases aside.",
+     "It links investors, fund managers, funding rounds and commitments from our own data and public sources. I designed the schemas with a subject expert, and improved the quality-check screens another team built."
+    ],
+    "figures": [
+     {
+      "value": "92%",
+      "label": "recall"
+     },
+     {
+      "value": "91%",
+      "label": "precision"
+     }
+    ]
+   },
+   "stillAt": 0.62,
+   "textSide": "right"
+  },
+  {
+   "scene": 14,
+   "name": "The impact",
+   "kind": "title",
+   "text": {
+    "headline": "The impact"
+   },
+   "stillAt": 0.55,
+   "textSide": "center"
+  },
+  {
+   "scene": 15,
+   "name": "The impact",
+   "kind": "proof",
+   "text": {
+    "role": "The impact",
+    "headline": "Half an hour of analyst time became three minutes.",
+    "evidence": "Per item, across the whole process. This is human time only. AI processing is excluded.",
+    "figures": [
+     {
+      "value": "31 to 3.1 min",
+      "label": "analyst time per item"
+     }
+    ]
+   },
+   "stillAt": 0.62,
+   "textSide": "left"
+  },
+  {
+   "scene": 16,
+   "name": "The impact",
+   "kind": "proof",
+   "text": {
+    "role": "The impact",
+    "headline": "Most records no longer wait for a person.",
+    "evidence": "Triage needs nobody. Seven in ten records are created with no one involved. Two in ten are autofilled and checked by a person, and one in ten is still manual.",
+    "figures": [
+     {
+      "value": "100%",
+      "label": "of triage automated"
+     },
+     {
+      "value": "70 / 20 / 10",
+      "label": "% automatic, autofilled then checked, manual"
+     }
+    ]
+   },
+   "stillAt": 0.6,
+   "textSide": "right"
+  },
+  {
+   "scene": 17,
+   "name": "The impact",
+   "kind": "proof",
+   "text": {
+    "role": "The impact",
+    "headline": "More of the world, with a smaller team.",
+    "evidence": "Coverage grew from the UK, DACH and the US to North America, EMEA and APAC. Speed and quality both improved.",
+    "figures": [
+     {
+      "value": "8 to 6",
+      "label": "analysts on the team"
+     }
+    ]
+   },
+   "stillAt": 0.72,
+   "textSide": "left"
+  },
+  {
+   "scene": 18,
+   "name": "About",
+   "kind": "about",
+   "text": {
+    "role": "About",
+    "headline": "Buried in documents? I build the AI that reads them.",
+    "evidence": "If your team needs manual reading automated, one AI platform everyone can share, or models chosen on evidence, that is what I do best.",
+    "learning": "A true master never stops learning. I know more today than I did yesterday, and I still have room to grow.",
+    "figures": [
+     {
+      "value": "IIT Kharagpur",
+      "label": "Executive PG Programme, Generative AI and Agentic AI. 2026 to 2027"
+     },
+     {
+      "value": "SRM Institute",
+      "label": "B.Tech, Computer Science and Big Data Analytics. 2020 to 2024, Best Student Award"
+     }
+    ],
+    "buttons": [
+     "Download my resume",
+     "Work with me"
+    ]
+   },
+   "stillAt": 0.62,
+   "textSide": "right"
+  },
+  {
+   "scene": 19,
+   "name": "About",
+   "kind": "proof",
+   "text": {
+    "role": "Samsung R&D Institute India, research internship",
+    "headline": "Before agents, I worked on speech.",
+    "evidence": "Phoneme work for English to Indian-language translation, and Indian-language speech-to-text. I built the dataset from scratch and led four fellow interns.",
+    "figures": [
+     {
+      "value": "80 to 98.6%",
+      "label": "model accuracy on that dataset"
+     }
+    ]
+   },
+   "stillAt": 0.6,
+   "textSide": "left"
+  },
+  {
+   "scene": 20,
+   "name": "About",
+   "kind": "proof",
+   "text": {
+    "role": "Personal project",
+    "headline": "Plan it carefully. Then let it run.",
+    "evidence": "An AI software workflow that keeps the engineer in the driving seat: planning, specs and checks up front, then largely unattended building. ION’s AI engineering teams use it.",
+    "figures": [
+     {
+      "value": "Up to 60%",
+      "label": "lower AI cost, measured"
+     }
+    ]
+   },
+   "stillAt": 0.74,
+   "textSide": "right"
+  },
+  {
+   "scene": 21,
+   "name": "Contact",
+   "kind": "contact",
+   "text": {
+    "headline": "Let’s talk.",
+    "links": [
+     "Email",
+     "Phone",
+     "LinkedIn",
+     "GitHub",
+     "CV"
+    ]
+   },
+   "stillAt": 0.8,
+   "textSide": "left"
+  }
+ ]
+}

@@ -1,0 +1,219 @@
+@use '../../styles/mixins' as *;
+
+:host(.column) {
+  width: 100%;
+  max-width: 82ch;
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+h1 {
+  perspective: 1000px;
+  font-family: var(--script);
+  font-size: clamp(3.75rem, 1.6rem + 8.5vw, 8.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.015em;
+}
+
+.line {
+  display: block;
+  /* Room for the script's tails. */
+  padding: 0.08em 0 0.28em;
+  margin: -0.08em 0 -0.28em;
+}
+
+.word {
+  display: inline-block;
+  transition:
+    transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 200ms ease;
+}
+
+.title {
+  overflow: hidden;
+  margin-top: clamp(18px, 2.4svh, 28px);
+  color: var(--bronze);
+  font-size: clamp(1.35rem, 0.6rem + 2vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.rise {
+  display: inline-block;
+}
+
+.other-titles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  overflow: hidden;
+  margin-top: clamp(8px, 1.2svh, 14px);
+}
+
+.second {
+  font-size: clamp(1.2rem, 0.9rem + 0.7vw, 1.55rem);
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+.slash {
+  color: var(--bronze);
+  font-size: 1.1em;
+  opacity: 0.6;
+}
+
+.lesser {
+  font-family: var(--mono);
+  font-size: clamp(0.85rem, 0.75rem + 0.3vw, 0.98rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dot {
+  margin: 0 4px;
+  color: var(--bronze);
+  opacity: 0.7;
+
+  &::before {
+    content: '·';
+  }
+}
+
+.subhead {
+  max-width: 65ch;
+  margin-top: clamp(16px, 2.2svh, 28px);
+  font-size: clamp(1.15rem, 0.4rem + 1.1vw, 1.45rem);
+  line-height: 1.5;
+  letter-spacing: normal;
+}
+
+/* Phones and tablets take the locked design's sizes and spacing. */
+@include tablet-down {
+  :host(.column) {
+    width: 60%;
+    max-width: 720px;
+  }
+
+  h1 {
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+  }
+
+  .title {
+    margin-top: 30px;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+
+  .other-titles {
+    gap: 0 0.3em;
+    margin-top: 10px;
+    font-weight: 500;
+  }
+
+  .lesser {
+    display: contents;
+    font-family: inherit;
+    letter-spacing: inherit;
+    text-transform: none;
+  }
+
+  .second,
+  .slash,
+  .lesser {
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+  }
+
+  .slash,
+  .dot {
+    color: inherit;
+    opacity: 1;
+  }
+
+  .dot {
+    margin: 0;
+
+    &::before {
+      content: '/';
+    }
+  }
+
+  .subhead {
+    max-width: 460px;
+    margin-top: 10px;
+    line-height: 1.4;
+    letter-spacing: inherit;
+  }
+
+  h1 {
+    @include text-size(104, 104, 84);
+  }
+
+  .title {
+    @include text-size(26, 26, 24);
+  }
+
+  .other-titles,
+  .subhead {
+    @include text-size(17, 17, 15);
+  }
+}
+
+@include phone {
+  :host(.column) {
+    width: 100%;
+    max-width: none;
+  }
+
+  .title {
+    margin-top: 18px;
+  }
+}
+
+@include allows-motion {
+  :host-context(.js) {
+    .word {
+      pointer-events: auto;
+    }
+
+    .word:hover {
+      color: var(--bronze);
+      transform: translate3d(var(--shift-x, 0), var(--shift-y, -6px), 24px)
+        rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(1.04);
+      transition-duration: 60ms;
+    }
+
+    /* The opening, once a page load. The grains start first. */
+    .line,
+    .rise {
+      animation: hero-rise 1100ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+      animation-delay: calc(400ms + var(--order) * 180ms);
+    }
+
+    .line {
+      animation-name: name-hero-rise;
+    }
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+@keyframes name-hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(105%);
+  }
+}
