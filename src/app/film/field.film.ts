@@ -1,12 +1,13 @@
-import type { PictureBox, ScenePicture } from '../interfaces';
+import type { PictureBox, PicturePose, ScenePicture } from '../interfaces';
 import type { FilmPointer } from '../interfaces/film-pointer.interface';
 import type { Grain } from '../interfaces/grain.interface';
-import type { GrainSeed } from '../interfaces/grain-seed.interface';
 import type { PortraitTones } from '../interfaces/portrait-tones.interface';
 import type { Shot } from '../interfaces/shot.interface';
+import { FineGrains } from './fine-grains.film';
 import { BAYER, HERO_LOOK, heroBrightness, heroDither } from './hero-look.film';
 import { clamp, smoothstep } from './math.film';
 import { PHONE_BREAKPOINT, pictureBox } from './picture-box.film';
+import { buildGrain, pushGrain } from './picture-grain.film';
 import { readPortrait } from './portrait.film';
 import { seededRandom } from './random.film';
 import { SCENE_PICTURES } from './scenes.film';
@@ -14,40 +15,50 @@ import { SCENE_PICTURES } from './scenes.film';
 /** The brightnesses a grain at rest can take. */
 const LEVEL = [0, 0.33, 0.6, 0.8];
 const SEED = 7;
-/** About how many cells the pictures are drawn for, whatever the screen's size. */
-const DESKTOP_GRAINS = 25000;
-/** A phone's pictures are small, so their grains are sized to the picture, in units of its scale. */
-const PHONE_GRAIN = 0.026;
+/** Grains that build a picture. Most are fine ones, which show only in pictures. */
+const PHONE_GRAINS = 24000;
+const DESKTOP_GRAINS = 36000;
+/** Size in pixels of a phone's background grains, close to its picture grains. */
+const PHONE_DUST = 2;
+/** How far fast scrolling blows a picture's grains about, in units of the picture's scale.
+ *  A small picture has to hold its shape better to stay readable. */
+const SWAY = 0.06;
+const PHONE_SWAY = 0.03;
+/** Wind too weak to move a grain by a visible amount. */
+const CALM_WIND = 0.01;
 /** On a very large screen the cells grow rather than pass this many. */
 const MOST_CELLS = 140000;
-/** The share of grains that build pictures; the rest stay in the background. */
+/** The share of grid cells that help build pictures; the rest stay in the background. */
 const BUILT_SHARE = 0.54;
 const PHONE_BUILT_SHARE = 0.8;
 /** How strongly the drifting light shows behind a chapter's picture. */
 const BACKGROUND_LIGHT = 0.62;
 const PHONE_BACKGROUND_LIGHT = 0.45;
-/** Pixels over which a picture fades out before it reaches a phone's text. */
-const TEXT_FADE = 18;
-/** Squared reach, in pixels, of the pointer's light and of its push. */
+/** Squared reach, in pixels, of the pointer's light. */
 const GLOW_REACH = 32000;
-const PUSH_REACH = 12000;
 
-/** Every grain on the stage: a grid cell each, with a place in every picture. */
+/**
+ * Every grain on the stage. The first `cells` fill a grid, which is the landing picture and
+ * the background. The fine grains come after them.
+ */
 export class Field {
   readonly count: number;
   /** x, y, size and brightness for each grain. */
   readonly data: Float32Array;
 
+  private readonly cells: number;
   private readonly columns: number;
   private readonly cell: number;
   private readonly phone: boolean;
-  /** Size in pixels of a grain that takes part in a picture. */
-  private readonly pictureGrain: number;
+  /** Size in pixels of a background grain behind a chapter's picture. */
+  private readonly dust: number;
   /** How many grains, by rank, take part in pictures. */
   private readonly built: number;
-  /** Grains ranked from here on are the background of a picture. Those between
-   *  sit it out, so a finer grid does not crowd the background. */
-  private readonly background: number;
+  private readonly fine: FineGrains;
+  /** Which share of the picture grains the next frame moves, and the frames since anything changed. */
+  private turn = 0;
+  private still = 0;
+  private last = '';
   private readonly portrait: PortraitTones;
   private readonly heroDither: Float32Array;
   private readonly random: Float32Array;
@@ -61,8 +72,6 @@ export class Field {
   private readonly scatterRow: Float64Array;
 
   // Scratch objects, reused so that a frame allocates nothing per grain.
-  private readonly seed: GrainSeed = { a: 0, b: 0, c: 0, d: 0 };
-  private readonly drawn: Grain = { x: 0, y: 0, size: 1, brightness: 0 };
   private readonly start: Grain = { x: 0, y: 0, size: 1, brightness: 0 };
   private readonly end: Grain = { x: 0, y: 0, size: 1, brightness: 0 };
   private readonly moving: Grain = { x: 0, y: 0, size: 1, brightness: 0 };
@@ -76,50 +85,59 @@ export class Field {
   ) {
     this.phone = width < PHONE_BREAKPOINT;
     this.cell = Math.max(HERO_LOOK.cellSize, Math.sqrt((width * height) / MOST_CELLS));
+    this.dust = this.phone ? PHONE_DUST : this.cell / 2;
     this.columns = Math.ceil(width / this.cell);
     const rows = Math.ceil(height / this.cell);
-    const count = (this.count = this.columns * rows);
+    const cells = (this.cells = this.columns * rows);
+    const builders = Math.floor(cells * (this.phone ? PHONE_BUILT_SHARE : BUILT_SHARE));
+    this.built = Math.max(builders, this.phone ? PHONE_GRAINS : DESKTOP_GRAINS);
+    const count = (this.count = cells + this.built - builders);
     this.data = new Float32Array(count * 4);
-    this.random = new Float32Array(count * 4);
-    this.rank = new Int32Array(count);
-    this.threshold = new Float32Array(count);
+    this.random = new Float32Array(cells * 4);
+    this.rank = new Int32Array(cells);
+    this.threshold = new Float32Array(cells);
     this.driftDown = new Float64Array(this.columns);
     this.driftAcross = new Float64Array(rows);
     this.scatterColumn = new Float64Array(this.columns);
     this.scatterRow = new Float64Array(rows);
-    this.shuffle();
+    const fineData = this.data.subarray(cells * 4);
+    this.fine = new FineGrains(fineData, this.deal(builders), this.built, width, height);
     this.dither();
-    const pictureCell = Math.max(6, Math.sqrt((width * height) / DESKTOP_GRAINS));
-    const pictureCells = Math.ceil(width / pictureCell) * Math.ceil(height / pictureCell);
-    this.pictureGrain = pictureCell - 1;
-    this.built = Math.floor(
-      this.phone ? count * PHONE_BUILT_SHARE : Math.min(pictureCells * BUILT_SHARE, count),
-    );
-    this.background = Math.max(this.built, Math.floor(count * BUILT_SHARE));
     const pictureRows = Math.ceil((stageHeight - HERO_LOOK.footer) / this.cell);
     const read = image
       ? readPortrait(image, { columns: this.columns, rows, width, pictureRows })
       : null;
-    this.portrait = read ?? { tone: new Float32Array(count), cover: new Float32Array(count) };
-    this.heroDither = heroDither(this.columns, count, this.portrait.cover);
+    this.portrait = read ?? { tone: new Float32Array(cells), cover: new Float32Array(cells) };
+    this.heroDither = heroDither(this.columns, cells, this.portrait.cover);
   }
 
-  /** Draws each grain's seeds, then deals the grains out in a random order. */
-  private shuffle(): void {
-    const { count, random, rank } = this;
+  /**
+   * Draws each cell's seeds, then ranks the grains in a random order. The first `built` ranks
+   * go to the grid's `builders` and to the fine grains, whose ranks are returned.
+   */
+  private deal(builders: number): Int32Array {
+    const { cells, built, random, rank } = this;
     const next = seededRandom(SEED);
-    for (let i = 0; i < count * 4; i++) random[i] = next();
-    for (let i = 0; i < count; i++) rank[i] = i;
-    for (let i = count - 1; i > 0; i--) {
-      const j = Math.floor(next() * (i + 1));
-      const held = rank[i];
-      rank[i] = rank[j];
-      rank[j] = held;
-    }
+    const shuffled = (length: number): Int32Array => {
+      const order = Int32Array.from({ length }, (_, i) => i);
+      for (let i = length - 1; i > 0; i--) {
+        const j = Math.floor(next() * (i + 1));
+        const held = order[i];
+        order[i] = order[j];
+        order[j] = held;
+      }
+      return order;
+    };
+    for (let i = 0; i < cells * 4; i++) random[i] = next();
+    const grid = shuffled(cells);
+    const order = shuffled(built);
+    for (let i = 0; i < cells; i++)
+      rank[i] = grid[i] < builders ? order[grid[i]] : built + grid[i] - builders;
+    return order.subarray(builders);
   }
 
   private dither(): void {
-    for (let i = 0; i < this.count; i++) {
+    for (let i = 0; i < this.cells; i++) {
       const c = i % this.columns;
       const r = Math.floor(i / this.columns);
       this.threshold[i] =
@@ -127,25 +145,34 @@ export class Field {
     }
   }
 
-  /** Writes one frame into `data`. */
-  compute(shot: Shot, now: number, wind: number, pointer: FilmPointer): void {
-    const { count, columns, cell, width, random, rank, data, built } = this;
+  /**
+   * Writes one frame into `data`. With `stride` above 1 the grains of a picture
+   * move in that many turns, for a device that cannot move them all in time. Returns whether
+   * any of them moved.
+   */
+  compute(shot: Shot, now: number, wind: number, pointer: FilmPointer, stride = 1): boolean {
+    const { cells, columns, cell, width, random, rank, data, built } = this;
     const { from, to, fromProgress, toProgress, travel } = shot;
     const fromPicture = SCENE_PICTURES[from];
     const toPicture = SCENE_PICTURES[to];
     const fromBox = pictureBox(from, width, this.stageHeight, this.textTops[from]);
     const toBox = pictureBox(to, width, this.stageHeight, this.textTops[to]);
-    const { start, end, moving, drawn } = this;
-    drawn.x = 0;
-    drawn.y = 0;
-    drawn.size = 1;
-    drawn.brightness = 0;
+    const leaving: PicturePose = { picture: fromPicture, box: fromBox, progress: fromProgress };
+    const arriving: PicturePose = { picture: toPicture, box: toBox, progress: toProgress };
+    const { start, end, moving } = this;
     const time = now * 0.0013;
+    const sway = wind * toBox.scale * (this.phone ? PHONE_SWAY : SWAY);
     const travelling = travel > 0 && travel < 1;
     this.prepareWave(time);
     if (travelling) this.prepareScatter(from);
-    for (let i = 0; i < count; i++) {
+    const moves = this.changed(shot, wind, pointer, stride);
+    const turn = (this.turn = (this.turn + 1) % stride);
+    if (moves)
+      this.fine.compute({ from: leaving, to: arriving, travel, sway }, pointer, stride, turn);
+    const pictures = !!fromPicture.formation && !!toPicture.formation;
+    for (let i = 0; i < cells; i++) {
       const order = rank[i];
+      if (pictures && order < built && (!moves || i % stride !== turn)) continue;
       const i4 = i * 4;
       const column = i % columns;
       const row = (i / columns) | 0;
@@ -157,10 +184,7 @@ export class Field {
       const startsHome = home || !fromPicture.formation;
       const endsHome = home || !toPicture.formation;
       // Only a grain at rest shows this light, and it is the costliest part of the loop.
-      const background = order >= this.background;
-      const lit =
-        (startsHome && travel < 1 && (background || !fromPicture.formation)) ||
-        (endsHome && travel > 0 && (background || !toPicture.formation));
+      const lit = (startsHome && travel < 1) || (endsHome && travel > 0);
       const wave = lit ? this.wave(column, row, time) : 0;
       const arrived = travelling ? this.arrival(travel, homeX, homeY, random[i4]) : travel;
       this.rest(start, homeX, homeY, fromPicture);
@@ -177,12 +201,12 @@ export class Field {
             homeY,
             pointer,
           );
-        else this.build(start, fromPicture, fromBox, fromProgress, i, order);
+        else buildGrain(start, leaving, order, built, random, i4);
       }
       if (arrived > 0) {
         if (endsHome)
           end.brightness = this.homeTone(i, order, wave, toPicture, toBox, homeX, homeY, pointer);
-        else this.build(end, toPicture, toBox, toProgress, i, order);
+        else buildGrain(end, arriving, order, built, random, i4);
       }
       moving.x = start.x + (end.x - start.x) * arrived;
       moving.y = start.y + (end.y - start.y) * arrived;
@@ -191,14 +215,24 @@ export class Field {
       if (arrived > 0 && arrived < 1 && !(home && fromPicture.formation && toPicture.formation))
         this.scatter(moving, arrived, column, row, chance);
       if (!home || (!fromPicture.formation && arrived < 1)) {
-        moving.y += wind * (chance - 0.3) * (fromPicture.formation || arrived > 0 ? 34 : 10);
-        if (!startsHome) this.push(moving, pointer);
+        moving.y += (chance - 0.3) * (fromPicture.formation || arrived > 0 ? sway : wind * 10);
+        if (!startsHome) pushGrain(moving, pointer);
       }
       data[i4] = moving.x;
       data[i4 + 1] = moving.y;
       data[i4 + 2] = moving.size;
       data[i4 + 3] = moving.brightness;
     }
+    return moves;
+  }
+
+  /** Whether the picture's grains still have somewhere to go since the last frames. */
+  private changed(shot: Shot, wind: number, pointer: FilmPointer, stride: number): boolean {
+    const { from, to, fromProgress, toProgress, travel } = shot;
+    const key = [from, to, fromProgress, toProgress, travel, pointer.x, pointer.y].join();
+    this.still = key === this.last && Math.abs(wind) < CALM_WIND ? this.still + 1 : 0;
+    this.last = key;
+    return this.still < stride;
   }
 
   /**
@@ -250,31 +284,8 @@ export class Field {
   private rest(grain: Grain, x: number, y: number, picture: ScenePicture): void {
     grain.x = x;
     grain.y = y;
-    grain.size = picture.formation ? this.cell - 1 : this.cell;
+    grain.size = picture.formation ? this.dust : this.cell;
     grain.brightness = 0;
-  }
-
-  /** Puts grain `i`, of rank `order`, at its place in a picture, in stage pixels. */
-  private build(
-    grain: Grain,
-    picture: ScenePicture,
-    box: PictureBox,
-    progress: number,
-    i: number,
-    order: number,
-  ): void {
-    const { random, seed, drawn } = this;
-    const i4 = i * 4;
-    seed.a = random[i4];
-    seed.b = random[i4 + 1];
-    seed.c = random[i4 + 2];
-    seed.d = random[i4 + 3];
-    picture.formation?.(order, order / this.built, seed, progress, drawn);
-    grain.x = box.centreX + drawn.x * box.scale;
-    grain.y = box.centreY + drawn.y * box.scale;
-    grain.size = drawn.size * (this.phone ? box.scale * PHONE_GRAIN : this.pictureGrain);
-    grain.brightness = drawn.brightness;
-    if (box.textTop) grain.brightness *= smoothstep(box.textTop, box.textTop - TEXT_FADE, grain.y);
   }
 
   /** Throws a grain off its straight path while it travels between pictures. */
@@ -291,19 +302,6 @@ export class Field {
     grain.y += Math.sin(angle) * lift * this.height * 0.17;
     grain.brightness += lift * 0.12;
     grain.size *= 1 - lift * 0.15;
-  }
-
-  /** Parts the grains around the pointer and lights them. */
-  private push(grain: Grain, pointer: FilmPointer): void {
-    const dx = grain.x - pointer.x;
-    const dy = grain.y - pointer.y;
-    const distance = dx * dx + dy * dy;
-    if (distance < PUSH_REACH) {
-      const force = (1 - distance / PUSH_REACH) ** 2 * 0.5;
-      grain.x += dx * force;
-      grain.y += dy * force;
-      grain.brightness += force * 0.4;
-    }
   }
 
   /** The pointer's light on the landing picture, which trails behind it. */
@@ -334,7 +332,7 @@ export class Field {
       const light = this.heroLight(homeX - pointer.lightX, homeY - pointer.lightY);
       return heroBrightness(this.portrait, this.heroDither, i, wave, light);
     }
-    if (order < this.background) return 0;
+    if (order < this.built) return 0;
     const { width, phone } = this;
     const text = phone
       ? this.phoneText(homeY, box)

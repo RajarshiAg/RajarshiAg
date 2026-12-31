@@ -51,6 +51,7 @@ export const SCENE_PICTURES: readonly ScenePicture[] = [
   {
     formation: river,
     side: 1,
+    grain: 1.2,
     name: 'Learning the domain',
     labels: [{ text: 'triage', x: 0.12, y: 0.24, from: 0.35, align: 'center' }],
   },
@@ -77,6 +78,7 @@ export const SCENE_PICTURES: readonly ScenePicture[] = [
   {
     formation: hub,
     side: -1,
+    grain: 1.4,
     name: 'Shared LangGraph platform',
     labels: [{ text: 'central repo', x: 0, y: 0.5, from: 0.15, align: 'center' }],
   },
@@ -90,7 +92,7 @@ export const SCENE_PICTURES: readonly ScenePicture[] = [
       { text: 'auction record', x: 0.38, y: -1.1, from: 0.28 },
     ],
   },
-  { formation: branches, side: -1, name: 'Financial extraction' },
+  { formation: branches, side: -1, name: 'Financial extraction', grain: 1.5 },
   {
     formation: gate,
     side: 1,

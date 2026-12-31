@@ -7,10 +7,13 @@ import { TAU, clamp, fract, hash, mix, smoothstep } from '../math.film';
 const GATE_X = [-0.72, -0.1, 0.52];
 const RING_RADIUS = [0.7, 0.5, 0.32];
 const MIDLINE_Y = -0.2;
-/** Grains along one side of a tile. */
-const TILE_SIDE = 3;
-const TILE_GRAINS = TILE_SIDE * TILE_SIDE;
-const TILE_SPACING = 0.026;
+/** Few enough items that each can be followed to its verdict. */
+const ITEMS = 84;
+const ITEM_WIDTH = 0.1;
+const ITEM_HEIGHT = 0.13;
+/** Steps that spread the items evenly along and across the stream. */
+const ALONG = 0.61803399;
+const ACROSS = 0.75487767;
 
 /** One grain of a ring that stands for a check. */
 function ringGrain(seed: GrainSeed, progress: number, grain: Grain): void {
@@ -36,6 +39,11 @@ function streamHalfWidth(x: number): number {
   return mix(mix(0.62, 0.4, smoothstep(-0.95, -0.45, x)), 0.1, smoothstep(-0.2, 0.75, x));
 }
 
+/** Whether a point of an item, in -0.5..0.5 each way, is on a line of its text. */
+function onText(across: number, down: number): boolean {
+  return Math.abs(across) < 0.34 && Math.floor((down + 0.5) * 7) % 2 === 1;
+}
+
 // 3. Classification. A yes or no about each item, cheapest test first.
 export const classify: Formation = (index, share, seed, progress, grain) => {
   const slot = index % 8;
@@ -43,30 +51,20 @@ export const classify: Formation = (index, share, seed, progress, grain) => {
     ringGrain(seed, progress, grain);
     return;
   }
-  // two grains in seven pack nine to a tile: whole items you can follow to a verdict
-  const isTile = slot < 3;
-  const tileGrain = Math.floor(index / 8) * 2 + slot - 1;
-  const tileId = Math.floor(tileGrain / TILE_GRAINS);
-  const cell = tileGrain % TILE_GRAINS;
-  // the grains of one tile share their random numbers, so they travel together
-  const offset = isTile ? hash(tileId, 1) : seed.a;
-  const height = isTile ? hash(tileId, 2) : seed.b;
-  const chance = isTile ? hash(tileId, 3) : seed.c;
-  const variance = isTile ? hash(tileId, 4) : seed.d;
-  const gate = rejectingGate(chance);
+  // The grains of one item share its numbers, so they travel together as a page.
+  const item = (index - Math.floor(index / 8) - 1) % ITEMS;
+  const height = fract(item * ACROSS);
+  const variance = hash(item, 4);
+  const gate = rejectingGate(hash(item, 3));
 
-  let x = -1.8 + fract(offset + progress * (1.1 + variance * 0.25)) * 3.7;
-  const halfWidth = streamHalfWidth(x);
+  let x = -1.8 + fract(item * ALONG + progress * 1.2) * 3.7;
   const lane = Math.round((height * 2 - 1) * 2) / 2;
   let y =
-    MIDLINE_Y +
-    mix(
-      (height * 2 - 1) * halfWidth,
-      lane * 0.1 + (isTile ? 0 : (variance - 0.5) * 0.02),
-      smoothstep(0.4, 0.8, x),
-    );
-  y += Math.sin(x * 5 + height * 9 + progress * 6) * 0.08 * smoothstep(0.4, -1.2, x);
-  let brightness = isTile ? 0.72 : 0.26 + variance * 0.22;
+    MIDLINE_Y + mix((height * 2 - 1) * streamHalfWidth(x), lane * 0.12, smoothstep(0.4, 0.8, x));
+  y += Math.sin(x * 5 + height * 9 + progress * 6) * 0.05 * smoothstep(0.4, -1.2, x);
+  const across = seed.a - 0.5;
+  const down = seed.b - 0.5;
+  let brightness = 0.78;
   let spin = 0;
 
   if (gate < 3 && x > GATE_X[gate]) {
@@ -76,19 +74,16 @@ export const classify: Formation = (index, share, seed, progress, grain) => {
     y += past * past * 1.7 + past * 0.25;
     spin = past * (height > 0.5 ? 4 : -4);
     // gone before the text that sits under the picture on a phone
-    brightness *= clamp(1.15 - past * 0.85) * smoothstep(1.35, 0.6, y);
+    brightness *= clamp(0.85 - past * 0.7) * smoothstep(1.35, 0.6, y);
   } else if (gate === 3) {
-    brightness = mix(brightness, 1.1, smoothstep(-0.5, 0.6, x));
+    brightness = mix(brightness, 1.15, smoothstep(-0.5, 0.6, x));
   }
 
-  if (isTile) {
-    const across = ((cell % TILE_SIDE) - 1) * TILE_SPACING;
-    const down = (Math.floor(cell / TILE_SIDE) - 1) * TILE_SPACING;
-    x += across * Math.cos(spin) - down * Math.sin(spin);
-    y += across * Math.sin(spin) + down * Math.cos(spin);
-  }
+  if (onText(across, down)) brightness *= 0.5;
+  const right = across * ITEM_WIDTH;
+  const below = down * ITEM_HEIGHT;
+  grain.x = x + right * Math.cos(spin) - below * Math.sin(spin);
+  grain.y = y + right * Math.sin(spin) + below * Math.cos(spin);
   grain.brightness = brightness * smoothstep(-1.25, -0.85, x);
-  grain.x = x;
-  grain.y = y;
-  grain.size = isTile || gate === 3 ? 1.15 : 0.85;
+  grain.size = 1;
 };

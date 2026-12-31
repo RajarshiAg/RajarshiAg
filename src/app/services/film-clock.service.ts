@@ -8,6 +8,8 @@ import type { PageMode } from '../types/page-mode';
 
 /** How fast the page's picture closes on the real scroll position, per second. */
 const FOLLOW_RATE = 9;
+/** How fast the measured speed follows the real one, per second. */
+const VELOCITY_RATE = 10;
 /** Closer than this many pixels counts as arrived. */
 const ARRIVED = 0.2;
 const LONGEST_STEP = 0.05;
@@ -196,7 +198,7 @@ export class FilmClock {
     this.position += (target - this.position) * (1 - Math.exp(-step * FOLLOW_RATE));
     if (Math.abs(target - this.position) < ARRIVED) this.position = target;
     const speed = (this.position - before) / this.stageHeight / step;
-    this.velocity += (speed - this.velocity) * 0.15;
+    this.velocity += (speed - this.velocity) * (1 - Math.exp(-step * VELOCITY_RATE));
   }
 
   private playScenes(): void {

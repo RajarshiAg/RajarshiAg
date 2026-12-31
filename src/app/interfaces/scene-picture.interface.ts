@@ -9,6 +9,8 @@ export interface ScenePicture {
   /** Chapter name shown in the footer. */
   readonly name: string;
   readonly labels?: readonly PictureLabel[];
+  /** Above 1, a picture drawn on a coarse grid gets larger grains, to close its gaps. */
+  readonly grain?: number;
   /** Below 1, a picture that ends early plays slower, to keep moving while the text holds. */
   readonly pace?: number;
 }

@@ -11,6 +11,7 @@ export type { Keyframes } from './keyframes.interface';
 export type { LabelSpot } from './label-spot.interface';
 export type { PictureBox } from './picture-box.interface';
 export type { PictureLabel } from './picture-label.interface';
+export type { PicturePose } from './picture-pose.interface';
 export type { PortraitGrid } from './portrait-grid.interface';
 export type { PortraitTones } from './portrait-tones.interface';
 export type { Profile } from './profile.interface';

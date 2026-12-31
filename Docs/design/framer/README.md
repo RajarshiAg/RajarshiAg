@@ -41,3 +41,9 @@ Raj, 2026-12-31, after trying the site on a phone:
 - On a phone each picture fills the room above its text, in grains sized to the
   picture. An episode shows one beat at a time to make that room. No grain shows
   behind chapter text.
+- Pictures use much finer grains than the Framer version, on every screen size, and
+  fast scrolling blows them about less, so they stay sharp in motion. The dials are
+  at the top of `src/app/film/picture-grain.film.ts` and `field.film.ts`. The hero
+  portrait keeps its own grain size.
+- Auction classification shows whole pages passing three checks.
+- An Autoplay button scrolls the journey by itself. Any input takes over at once.

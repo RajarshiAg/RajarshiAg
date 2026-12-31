@@ -78,7 +78,8 @@ describe('Field', () => {
     field.compute({ from: 0, to: 0, fromProgress: 0, toProgress: 0, travel: 0 }, 5200, 0, away);
     const levels = new Set<number>();
     for (let at = 0; at < field.data.length; at += 4) {
-      expect(field.data[at + 2]).toBe(6);
+      // The fine grains lie unlit until there is a picture to build.
+      if (field.data[at + 3] > 0) expect(field.data[at + 2]).toBe(6);
       levels.add(Math.round(field.data[at + 3] * 100) / 100);
     }
     expect([...levels].sort()).toEqual([0, 0.15, 0.35, 0.6, 0.8]);

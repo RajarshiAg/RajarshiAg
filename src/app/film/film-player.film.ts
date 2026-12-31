@@ -12,7 +12,10 @@ import { SCENE_COUNT, SCENE_PICTURES } from './scenes.film';
 import { STILL_PROGRESS, shotAt, stillShot } from './shot.film';
 
 const PORTRAIT = '/portrait-grain.webp';
-const MAX_PIXEL_RATIO = 2;
+const MAX_PIXEL_RATIO = 3;
+/** Time a frame may spend moving grains. Past it, the fine grains take turns. */
+const GRAIN_BUDGET_MS = 5;
+const MOST_TURNS = 6;
 const MAX_WIND = 3;
 /** The time a still frame is drawn at, so that it is the same every time. */
 const STILL_TIME = 5200;
@@ -76,6 +79,8 @@ export function playFilm(
   /** The scene the labels were measured for, or -1 to measure again. */
   let labelScene = -1;
   let labelMode = clock.mode();
+  /** About how long all the grains take to move, in ms. */
+  let grainCost = 0;
   const widths: number[] = [];
   const spots: LabelSpot[] = [];
 
@@ -142,6 +147,14 @@ export function playFilm(
     pointer.lightY += (targetY - pointer.lightY) * HERO_LOOK.pointerDamping;
   };
 
+  /** Moves the grains, in as many turns as this device needs to keep up. */
+  const moveGrains = (grains: Field, shot: Shot, now: number, wind: number): void => {
+    const turns = clamp(Math.ceil(grainCost / GRAIN_BUDGET_MS), 1, MOST_TURNS);
+    const started = performance.now();
+    if (grains.compute(shot, now, wind, pointer, turns))
+      grainCost += ((performance.now() - started) * turns - grainCost) * 0.25;
+  };
+
   /** The veil behind the landing text comes and goes with the portrait. */
   const veilPortrait = ({ from, to, travel }: Shot): void => {
     const leaving = SCENE_PICTURES[from].formation ? 0 : 1 - travel;
@@ -177,7 +190,7 @@ export function playFilm(
       const shot = shotAt(scene, progress, clock.span(scene), SCENE_COUNT - 1);
       const wind = clamp(clock.velocity, -MAX_WIND, MAX_WIND);
       trailLight();
-      grains.compute(shot, now, wind, pointer);
+      moveGrains(grains, shot, now, wind);
       veilPortrait(shot);
     }
     playOpening(grains, now);
