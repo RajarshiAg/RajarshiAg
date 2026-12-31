@@ -18,7 +18,8 @@ export class PageFit {
     };
     const observer = new ResizeObserver(measure);
     observer.observe(probe);
-    observer.observe(document.body);
+    // A film's length is fixed, so larger text shows only on the columns themselves.
+    for (const column of page.querySelectorAll('.column')) observer.observe(column);
     void document.fonts?.ready.then(measure);
     measure();
     return () => {
