@@ -12,6 +12,7 @@ import {
 
 import { CHAPTERS } from '../../content/chapters.content';
 import { PROFILE } from '../../content/profile.generated.content';
+import { AutoScroll } from '../../services/auto-scroll.service';
 import { FilmClock } from '../../services/film-clock.service';
 
 /** Screens per second of downward scroll that put the bar away. */
@@ -36,6 +37,7 @@ const WIDE = '(min-width: 810px)';
 })
 export class JourneyNav {
   private readonly clock = inject(FilmClock);
+  private readonly autoScroll = inject(AutoScroll);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   private readonly bar = viewChild.required<ElementRef<HTMLElement>>('bar');
@@ -83,7 +85,7 @@ export class JourneyNav {
     this.bar().nativeElement.dataset['away'] = String(!visible);
   }
 
-  /** Hides on a quick scroll down and comes back on the way up. */
+  /** Hides on a quick scroll down or while the page plays itself, and comes back on the way up. */
   private follow(): void {
     const { velocity, gliding } = this.clock;
     this.travelling ||= gliding;
@@ -93,7 +95,11 @@ export class JourneyNav {
     }
     const limit = matchMedia(WIDE).matches ? HIDE_SPEED : HIDE_SPEED_PHONE;
     if (velocity < -STILL_SPEED || scrollY < TOP_PX) this.show(true);
-    else if (velocity > limit && !this.open() && !this.host.querySelector(':focus-visible'))
+    else if (
+      (velocity > limit || this.autoScroll.playing()) &&
+      !this.open() &&
+      !this.host.querySelector(':focus-visible')
+    )
       this.show(false);
   }
 

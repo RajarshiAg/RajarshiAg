@@ -9,6 +9,7 @@ import {
 import { Meta, Title } from '@angular/platform-browser';
 
 import { AboutText } from '../../components/about-text/about-text.component';
+import { AutoplayButton } from '../../components/autoplay-button/autoplay-button.component';
 import { BeliefText } from '../../components/belief-text/belief-text.component';
 import { ChapterFooter } from '../../components/chapter-footer/chapter-footer.component';
 import { ContactText } from '../../components/contact-text/contact-text.component';
@@ -35,6 +36,7 @@ import { SteadyZoom } from '../../services/steady-zoom.service';
   selector: 'app-journey',
   imports: [
     AboutText,
+    AutoplayButton,
     BeliefText,
     ChapterFooter,
     ContactText,
