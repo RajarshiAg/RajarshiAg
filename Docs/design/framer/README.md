@@ -20,9 +20,12 @@ The site is built from this folder. It was locked on 2026-12-31 and it wins over
 
 ## The one exception: the landing hero
 
-Raj, 2026-12-31: the hero's grains, noise and layout were tuned by hand over many
-trials, and that look wins over the Framer version. The hero therefore follows
-the original site (commit `d6a8cbc`): 6px solid cells, the original dither, film
-noise, bronzes, face contrast, text veil, type and layout. The dials are in
-`src/app/film/hero-look.film.ts`. The words, and the move into the first belief,
-still come from this design. The contact scene shows the same portrait.
+Raj, 2026-12-31: the portrait's look was tuned by hand over many trials and wins
+over the Framer version. Every size keeps the original site's grains, dither,
+film noise, bronzes, face contrast and drifting wave (commit `d6a8cbc`). The dials
+are in `src/app/film/hero-look.film.ts`.
+
+Below 1200px, the portrait and the text sit where this design puts them, which Raj
+prefers. From 1200px up, the layout is the original site's. The small text is
+cream instead of grey so that it reads over bright grains. Do not darken the face
+to make text readable. The contact scene shows the same portrait.

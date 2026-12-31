@@ -21,6 +21,7 @@
 
   @include tablet-down {
     --gutter: 60px;
+    --hero-gutter: var(--gutter);
   }
 
   @include phone {
@@ -38,7 +39,7 @@
   padding: 64px var(--gutter);
 }
 
-/* The same in every mode, so that the name wraps the same and the mode settles. */
+/* The side padding is the same in every mode, so that the name wraps the same and the mode settles. */
 .scene-hero .pin {
   padding-inline: var(--hero-gutter);
 }
@@ -108,6 +109,15 @@
   .scene-hero .pin {
     align-items: center;
     padding-block: calc(56px + clamp(48px, 6svh, 80px)) calc(48px + clamp(32px, 4svh, 48px));
+
+    @include tablet-down {
+      align-items: flex-end;
+      padding-block: 0 104px;
+    }
+
+    @include phone {
+      padding-bottom: 64px;
+    }
   }
 
   :is(a, button) {

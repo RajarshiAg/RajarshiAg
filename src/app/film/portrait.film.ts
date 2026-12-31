@@ -4,29 +4,43 @@ import type { PortraitGrid } from '../interfaces/portrait-grid.interface';
 import type { PortraitTones } from '../interfaces/portrait-tones.interface';
 import { HERO_LOOK } from './hero-look.film';
 import { clamp } from './math.film';
+import { SLIM_BREAKPOINT, PHONE_BREAKPOINT } from './picture-box.film';
 
-/** Grids narrower than these are phones and tablets. */
-const PHONE_COLUMNS = 75;
-const TABLET_COLUMNS = 130;
+/** On a phone the photograph runs past both edges, but leaves the text its half. */
+const PHONE_WIDTH = 1.12;
+const PHONE_HEIGHT = 0.54;
+/** The share of the photograph's width that the face starts at, and how much it spans. */
+const FACE_LEFT = 0.256;
+const FACE_SPAN = 0.48;
+/** Room the text needs beside the face on a tablet, in pixels and as a share of the columns. */
+const TEXT_WIDTH = 340;
+const TEXT_SHARE = 0.2;
 /** Bands of the photograph's height. */
 const FACE_TOP = 0.2;
 const FACE_BOTTOM = 0.76;
 const TORSO_TOP = 0.78;
 const DISSOLVE_TOP = 0.98;
 
-function place(image: PortraitImage, { columns, pictureRows }: PortraitGrid): Placement {
+/** Desktop keeps the original hero's place; phones and tablets take the locked design's. */
+function place(
+  image: PortraitImage,
+  { columns, pictureRows, width: stageWidth }: PortraitGrid,
+): Placement {
   const ratio = image.naturalWidth / image.naturalHeight;
-  if (columns < PHONE_COLUMNS) {
-    // The upper half of the screen, so the name has room below.
-    const width = Math.min(columns * 0.92, pictureRows * 0.44 * ratio);
-    const x = (columns - width) * 0.5;
-    return { x, y: pictureRows * 0.05, width, height: width / ratio };
+  if (stageWidth < PHONE_BREAKPOINT) {
+    const width = Math.min(columns * PHONE_WIDTH, pictureRows * PHONE_HEIGHT * ratio);
+    const height = width / ratio;
+    return { x: (columns - width) / 2, y: pictureRows * 0.03, width, height, melt: 0.3 };
   }
-  const tablet = columns < TABLET_COLUMNS;
-  const height = pictureRows * (tablet ? 0.88 : 0.96);
-  const width = height * ratio;
-  const x = tablet ? (columns - width) * 0.5 : columns - width * 0.9;
-  return { x, y: pictureRows - height, width, height };
+  let width = pictureRows * 0.96 * ratio;
+  let x = columns - width * 0.9;
+  const clear = columns * TEXT_SHARE + (TEXT_WIDTH * columns) / stageWidth;
+  if (stageWidth < SLIM_BREAKPOINT && x + width * FACE_LEFT < clear) {
+    width = Math.min(width, (columns - clear) / FACE_SPAN);
+    x = clear - width * FACE_LEFT;
+  }
+  const height = width / ratio;
+  return { x, y: pictureRows - height, width, height, melt: 0.03 };
 }
 
 /** The photograph drawn at one pixel per cell, as RGBA. Null without a 2D context. */
@@ -133,7 +147,7 @@ export function readPortrait(image: PortraitImage, grid: PortraitGrid): Portrait
     const depth = (row - at.y) / at.height;
     // The left and bottom edges of the photograph melt into the background.
     const left = clamp((column - at.x) / Math.max(1, at.width * 0.16));
-    const bottom = clamp((at.y + at.height - row) / Math.max(1, at.height * 0.03));
+    const bottom = clamp((at.y + at.height - row) / Math.max(1, at.height * at.melt));
     cover[i] = alpha[i] * left * bottom;
     if (alpha[i] <= 0.02) continue;
     const face =

@@ -55,7 +55,8 @@ grains behind it.
 
 ## The landing portrait
 
-It follows the site's original hero, not the Framer version. Its grain size, noise,
+It looks like the site's original hero, not the Framer version. Below 1200px it is
+placed as in Framer; from 1200px up it keeps the original layout. Its grain size, noise,
 contrast and light were tuned by hand and live in `film/hero-look.film.ts`. Do not
 change them without asking.
 

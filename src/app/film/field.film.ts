@@ -90,7 +90,9 @@ export class Field {
     this.built = Math.floor(Math.min(pictureCells * BUILT_SHARE, count));
     this.background = Math.max(this.built, Math.floor(count * BUILT_SHARE));
     const pictureRows = Math.ceil((stageHeight - HERO_LOOK.footer) / this.cell);
-    const read = image ? readPortrait(image, { columns: this.columns, rows, pictureRows }) : null;
+    const read = image
+      ? readPortrait(image, { columns: this.columns, rows, width, pictureRows })
+      : null;
     this.portrait = read ?? { tone: new Float32Array(count), cover: new Float32Array(count) };
     this.heroDither = heroDither(this.columns, count, this.portrait.cover);
   }

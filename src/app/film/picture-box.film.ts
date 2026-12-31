@@ -4,7 +4,7 @@ import { SCENE_PICTURES } from './scenes.film';
 /** Stages narrower than this are phones. */
 export const PHONE_BREAKPOINT = 810;
 /** Desktop stages narrower than this keep picture and labels out of the text column. */
-const SLIM_BREAKPOINT = 1200;
+export const SLIM_BREAKPOINT = 1200;
 /** On phones, chapter text needs about this much room at the bottom. */
 const CHAPTER_TEXT_HEIGHT = 480;
 

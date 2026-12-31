@@ -37,6 +37,11 @@ canvas {
    bottom edges, clear of the footer. */
 .veil {
   --footer: 48px;
+  --middle: 38%;
+
+  @include tablet-down {
+    --middle: 50%;
+  }
 
   position: absolute;
   inset: 0;
@@ -45,7 +50,7 @@ canvas {
       to right,
       rgb(from var(--ink) r g b / 15%) 0%,
       rgb(from var(--ink) r g b / 42%) 12%,
-      rgb(from var(--ink) r g b / 38%) 32%,
+      rgb(from var(--ink) r g b / var(--middle)) 32%,
       transparent 55%
     ),
     linear-gradient(
@@ -54,6 +59,20 @@ canvas {
       var(--ink) calc(100svh - var(--footer))
     ),
     linear-gradient(to bottom, var(--ink) 0%, transparent calc((100svh - var(--footer)) * 0.12));
+}
+
+/* On a phone the text sits under the face, so the face is left alone. */
+@include phone {
+  .veil {
+    background:
+      linear-gradient(
+        to bottom,
+        transparent 46%,
+        rgb(from var(--ink) r g b / 62%) 60%,
+        rgb(from var(--ink) r g b / 62%) 100%
+      ),
+      linear-gradient(to bottom, var(--ink) 0%, transparent 8%);
+  }
 }
 
 span {
