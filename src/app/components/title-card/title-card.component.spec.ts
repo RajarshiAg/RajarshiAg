@@ -9,11 +9,11 @@ import { TitleCard } from './title-card.component';
 @Component({
   imports: [Scene, TitleCard],
   template: `<section [appScene]="1">
-    <app-title-card [scene]="scene" [phoneSize]="54" />
+    <app-title-card [scene]="scene" />
   </section>`,
 })
 class Host {
-  readonly scene: TitleScene = { kind: 'title', headline: 'The impact' };
+  readonly scene: TitleScene = { kind: 'title', headline: 'The impact', phoneSize: 54 };
 }
 
 describe('TitleCard', () => {

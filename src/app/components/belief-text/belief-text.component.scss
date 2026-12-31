@@ -1,4 +1,5 @@
 @use '../../styles/mixins' as *;
+@use '../../styles/scene-text' as *;
 
 :host {
   gap: 26px;
@@ -13,27 +14,13 @@
 }
 
 .headline {
-  @include text-size(56, 40, 34);
-
-  margin: 0;
-  color: var(--paper);
-  font-weight: 500;
-  line-height: 1.05;
-  letter-spacing: -0.035em;
+  @include headline(56, 40, 34, -0.035em);
 
   @include tablet-down {
-    line-height: 1.06;
     letter-spacing: -0.03em;
   }
 }
 
 .evidence {
-  @include text-size(20, 17);
-
-  margin: 0;
-  color: var(--paper-dim);
-  font-weight: 400;
-  line-height: 1.4;
-  letter-spacing: -0.01em;
-  text-wrap: pretty;
+  @include body(20, 17, 17);
 }

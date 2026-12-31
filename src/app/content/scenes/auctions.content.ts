@@ -5,6 +5,7 @@ export const AUCTIONS_SCENES: readonly SceneContent[] = [
   {
     kind: 'title',
     headline: 'What I did',
+    phoneSize: 64,
   },
   {
     kind: 'episode',

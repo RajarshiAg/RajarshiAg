@@ -5,6 +5,7 @@ export const IMPACT_SCENES: readonly SceneContent[] = [
   {
     kind: 'title',
     headline: 'The impact',
+    phoneSize: 54,
   },
   {
     kind: 'proof',

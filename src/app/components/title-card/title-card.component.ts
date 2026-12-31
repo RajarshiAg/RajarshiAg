@@ -15,8 +15,6 @@ const EM_PER_LETTER = 0.52;
 })
 export class TitleCard {
   readonly scene = input.required<TitleScene>();
-  /** The largest size on a phone, in the design's pixels. */
-  readonly phoneSize = input(64);
 
   protected readonly widthInEm = computed(() => this.scene().headline.length * EM_PER_LETTER);
 }

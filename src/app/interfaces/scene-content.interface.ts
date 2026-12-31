@@ -20,6 +20,8 @@ export interface BeliefScene extends Headed {
 /** Opens a chapter with its name alone. */
 export interface TitleScene extends Headed {
   readonly kind: 'title';
+  /** The largest size on a phone, in pixels. */
+  readonly phoneSize: number;
 }
 
 export interface EpisodeScene extends Headed {

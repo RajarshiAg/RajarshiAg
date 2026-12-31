@@ -7,13 +7,20 @@ const expected = design.scenes.map(({ kind, text }) => {
   return name ? { kind, headline: String(name).replace(/\s+/g, ' '), ...rest } : { kind, ...rest };
 });
 
+// Text size is layout, which the design file does not hold.
+const written = SCENES.map((scene) => {
+  if (scene.kind !== 'title') return scene;
+  const { phoneSize, ...rest } = scene;
+  return rest;
+});
+
 describe('scene content', () => {
   it('has all 22 scenes', () => {
     expect(SCENES).toHaveLength(22);
   });
 
   it('matches the design word for word, in order', () => {
-    expect(SCENES).toStrictEqual(expected);
+    expect(written).toStrictEqual(expected);
   });
 
   it('dates nothing but the two education entries', () => {
