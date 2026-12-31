@@ -10,6 +10,7 @@
 
 .journey {
   --gutter: 90px;
+  --hero-gutter: calc((100% - min(1680px, 92%)) / 2 + clamp(20px, 3.5vw, 64px));
 
   position: relative;
   background: var(--ink);
@@ -100,12 +101,9 @@
   }
 
   .scene-hero .pin {
-    align-items: flex-end;
-    padding-bottom: 104px;
-
-    @include phone {
-      padding-bottom: 64px;
-    }
+    align-items: center;
+    padding: calc(56px + clamp(48px, 6svh, 80px)) var(--hero-gutter)
+      calc(48px + clamp(32px, 4svh, 48px));
   }
 
   :is(a, button) {

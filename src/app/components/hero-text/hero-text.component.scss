@@ -1,22 +1,8 @@
 @use '../../styles/mixins' as *;
 
-:host {
-  gap: 30px;
-
-  @include phone {
-    gap: 18px;
-  }
-}
-
-// The landing column is wider than the others, so it must outrank `.column`.
 :host(.column) {
-  width: 60%;
-  max-width: 720px;
-
-  @include phone {
-    width: 100%;
-    max-width: none;
-  }
+  width: 100%;
+  max-width: 82ch;
 }
 
 h1,
@@ -25,71 +11,115 @@ p {
 }
 
 h1 {
+  perspective: 1000px;
   font-family: 'Dancing Script', cursive;
+  font-size: clamp(3.75rem, 1.6rem + 8.5vw, 8.5rem);
   font-weight: 700;
-  line-height: 0.95;
-  letter-spacing: -0.01em;
-
-  @include text-size(164, 104, 84);
-
-  span {
-    display: block;
-  }
+  line-height: 1.15;
+  letter-spacing: 0.015em;
 }
 
-.titles {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  text-wrap: pretty;
+.line {
+  display: block;
+  /* Room for the script's tails. */
+  padding: 0.08em 0 0.28em;
+  margin: -0.08em 0 -0.28em;
+}
+
+.word {
+  display: inline-block;
+  transition:
+    transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 200ms ease;
 }
 
 .title {
+  overflow: hidden;
+  margin-top: clamp(18px, 2.4svh, 28px);
   color: var(--bronze);
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
+  font-size: clamp(1.35rem, 0.6rem + 2vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
 
-  @include text-size(32, 26, 24);
+.rise {
+  display: inline-block;
 }
 
 .other-titles {
-  font-weight: 500;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  overflow: hidden;
+  margin-top: clamp(8px, 1.2svh, 14px);
+  color: var(--paper-dim);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(0.85rem, 0.75rem + 0.3vw, 0.98rem);
+  line-height: 1.55;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
 
-  @include text-size(19, 17, 15);
+.lead {
+  color: var(--paper);
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-size: clamp(1.2rem, 0.9rem + 0.7vw, 1.55rem);
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.mark {
+  color: var(--bronze);
+  opacity: 0.7;
 }
 
 .subhead {
-  max-width: 460px;
-
-  @include text-size(19, 17, 15);
-
-  @include phone {
-    color: var(--paper-dim);
-  }
+  max-width: 65ch;
+  margin-top: clamp(16px, 2.2svh, 28px);
+  color: var(--paper-dim);
+  font-size: clamp(1.15rem, 0.4rem + 1.1vw, 1.45rem);
+  line-height: 1.5;
+  letter-spacing: normal;
 }
 
-// The opening, once a page load. `translate` leaves `transform` to the scroll motion.
 @include allows-motion {
   :host-context(.js) {
-    h1,
-    .titles {
-      animation: hero-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    .word {
+      pointer-events: auto;
     }
 
-    h1 {
-      animation-delay: 550ms;
+    .word:hover {
+      color: var(--bronze);
+      transform: translate3d(var(--shift-x, 0), var(--shift-y, -6px), 24px)
+        rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(1.04);
+      transition-duration: 60ms;
     }
 
-    .titles {
-      animation-delay: 850ms;
+    /* The opening, once a page load. The grains start first. */
+    .line,
+    .rise {
+      animation: hero-rise 1100ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+      animation-delay: calc(400ms + var(--order) * 180ms);
+    }
+
+    .line {
+      animation-name: name-hero-rise;
     }
   }
 }
 
 @keyframes hero-rise {
   from {
+    transform: translateY(105%);
+  }
+}
+
+@keyframes name-hero-rise {
+  from {
     opacity: 0;
-    translate: 0 44px;
+    transform: translateY(60%);
   }
 }

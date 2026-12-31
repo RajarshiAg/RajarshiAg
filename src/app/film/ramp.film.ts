@@ -4,12 +4,13 @@ import { clamp } from './math.film';
 /** Grains dimmer than this are not drawn. */
 export const MIN_BRIGHTNESS = 0.07;
 
+/** The four bronzes at 0.15 to 0.8 are the landing picture's own palette. */
 export const RAMP: readonly RampStop[] = [
   { at: 0, colour: [14, 14, 14] },
-  { at: 0.15, colour: [32, 24, 15] },
-  { at: 0.35, colour: [66, 48, 29] },
-  { at: 0.6, colour: [116, 83, 48] },
-  { at: 0.8, colour: [164, 121, 74] },
+  { at: 0.15, colour: [30, 22, 14] },
+  { at: 0.35, colour: [64, 46, 28] },
+  { at: 0.6, colour: [112, 80, 46] },
+  { at: 0.8, colour: [160, 118, 72] },
   { at: 0.96, colour: [208, 161, 98] },
   { at: 1.15, colour: [237, 231, 214] },
 ];

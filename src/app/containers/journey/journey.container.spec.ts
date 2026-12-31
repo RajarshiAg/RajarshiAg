@@ -27,14 +27,18 @@ describe('Journey', () => {
     vi.unstubAllGlobals();
   });
 
-  it('renders all 22 headlines, in order', async () => {
+  it('renders every heading of the 22 scenes, in order', async () => {
     const fixture = TestBed.createComponent(Journey);
     await fixture.whenStable();
 
-    const headings = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('main h2'));
+    const headings = Array.from<HTMLElement>(
+      fixture.nativeElement.querySelectorAll('main :is(h1, h2, h3)'),
+    );
     const shown = headings.map((h) => h.textContent?.replace(/\s+/g, ' ').trim());
+    const expected = SCENES.flatMap((scene) =>
+      'role' in scene ? [scene.role, scene.headline] : [scene.headline],
+    );
 
-    expect(shown).toHaveLength(22);
-    expect(shown).toEqual(SCENES.map((scene) => scene.headline));
+    expect(shown).toEqual(expected);
   });
 });

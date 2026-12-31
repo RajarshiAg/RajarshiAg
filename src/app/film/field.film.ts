@@ -1,24 +1,24 @@
 import type { PictureBox, ScenePicture } from '../interfaces';
+import type { FilmPointer } from '../interfaces/film-pointer.interface';
 import type { Grain } from '../interfaces/grain.interface';
 import type { GrainSeed } from '../interfaces/grain-seed.interface';
+import type { PortraitTones } from '../interfaces/portrait-tones.interface';
 import type { Shot } from '../interfaces/shot.interface';
+import { BAYER, HERO_LOOK, heroBrightness, heroDither } from './hero-look.film';
 import { clamp, smoothstep } from './math.film';
 import { PHONE_BREAKPOINT, pictureBox } from './picture-box.film';
 import { readPortrait } from './portrait.film';
 import { seededRandom } from './random.film';
 import { SCENE_PICTURES } from './scenes.film';
 
-/** 8 x 8 ordered dither matrix. */
-const BAYER = [
-  0, 48, 12, 60, 3, 51, 15, 63, 32, 16, 44, 28, 35, 19, 47, 31, 8, 56, 4, 52, 11, 59, 7, 55, 40, 24,
-  36, 20, 43, 27, 39, 23, 2, 50, 14, 62, 1, 49, 13, 61, 34, 18, 46, 30, 33, 17, 45, 29, 10, 58, 6,
-  54, 9, 57, 5, 53, 42, 26, 38, 22, 41, 25, 37, 21,
-];
 /** The brightnesses a grain at rest can take. */
 const LEVEL = [0, 0.33, 0.6, 0.8];
 const SEED = 7;
+/** About how many cells the pictures are drawn for, whatever the screen's size. */
 const PHONE_GRAINS = 12000;
 const DESKTOP_GRAINS = 25000;
+/** On a very large screen the cells grow rather than pass this many. */
+const MOST_CELLS = 110000;
 /** The share of grains that build pictures; the rest stay in the background. */
 const BUILT_SHARE = 0.54;
 /** Squared reach, in pixels, of the pointer's light and of its push. */
@@ -34,10 +34,15 @@ export class Field {
   private readonly columns: number;
   private readonly cell: number;
   private readonly phone: boolean;
+  /** Size in pixels of a grain that takes part in a picture. */
+  private readonly pictureGrain: number;
   /** How many grains, by rank, take part in pictures. */
   private readonly built: number;
-  private readonly tone: Float32Array;
-  private readonly alpha: Float32Array;
+  /** Grains ranked from here on are the background of a picture. Those between
+   *  sit it out, so a finer grid does not crowd the background. */
+  private readonly background: number;
+  private readonly portrait: PortraitTones;
+  private readonly heroDither: Float32Array;
   private readonly random: Float32Array;
   private readonly rank: Int32Array;
   private readonly threshold: Float32Array;
@@ -62,10 +67,7 @@ export class Field {
     private readonly stageHeight = height,
   ) {
     this.phone = width < PHONE_BREAKPOINT;
-    this.cell = Math.max(
-      this.phone ? 5 : 6,
-      Math.sqrt((width * height) / (this.phone ? PHONE_GRAINS : DESKTOP_GRAINS)),
-    );
+    this.cell = Math.max(HERO_LOOK.cellSize, Math.sqrt((width * height) / MOST_CELLS));
     this.columns = Math.ceil(width / this.cell);
     const rows = Math.ceil(height / this.cell);
     const count = (this.count = this.columns * rows);
@@ -79,11 +81,18 @@ export class Field {
     this.scatterRow = new Float64Array(rows);
     this.shuffle();
     this.dither();
-    this.built = Math.floor(count * BUILT_SHARE);
-    const grid = { columns: this.columns, rows, cell: this.cell, phone: this.phone };
-    const portrait = image ? readPortrait(image, grid) : null;
-    this.tone = portrait?.tone ?? new Float32Array(count);
-    this.alpha = portrait?.alpha ?? new Float32Array(count);
+    const pictureCell = Math.max(
+      this.phone ? 5 : 6,
+      Math.sqrt((width * height) / (this.phone ? PHONE_GRAINS : DESKTOP_GRAINS)),
+    );
+    const pictureCells = Math.ceil(width / pictureCell) * Math.ceil(height / pictureCell);
+    this.pictureGrain = pictureCell - 1;
+    this.built = Math.floor(Math.min(pictureCells * BUILT_SHARE, count));
+    this.background = Math.max(this.built, Math.floor(count * BUILT_SHARE));
+    const pictureRows = Math.ceil((stageHeight - HERO_LOOK.footer) / this.cell);
+    const read = image ? readPortrait(image, { columns: this.columns, rows, pictureRows }) : null;
+    this.portrait = read ?? { tone: new Float32Array(count), cover: new Float32Array(count) };
+    this.heroDither = heroDither(this.columns, count, this.portrait.cover);
   }
 
   /** Draws each grain's seeds, then deals the grains out in a random order. */
@@ -110,7 +119,7 @@ export class Field {
   }
 
   /** Writes one frame into `data`. */
-  compute(shot: Shot, now: number, wind: number, pointerX: number, pointerY: number): void {
+  compute(shot: Shot, now: number, wind: number, pointer: FilmPointer): void {
     const { count, columns, cell, width, random, rank, data, built } = this;
     const { from, to, fromProgress, toProgress, travel } = shot;
     const fromPicture = SCENE_PICTURES[from];
@@ -139,19 +148,19 @@ export class Field {
       const startsHome = home || !fromPicture.formation;
       const endsHome = home || !toPicture.formation;
       // Only a grain at rest shows this light, and it is the costliest part of the loop.
-      const light =
-        (startsHome && travel < 1) || (endsHome && travel > 0)
-          ? this.wave(column, row, time) + this.glow(homeX - pointerX, homeY - pointerY)
-          : 0;
+      const wave =
+        (startsHome && travel < 1) || (endsHome && travel > 0) ? this.wave(column, row, time) : 0;
       const arrived = travelling ? this.arrival(travel, homeX, homeY, random[i4]) : travel;
-      this.rest(start, homeX, homeY);
-      this.rest(end, homeX, homeY);
+      this.rest(start, homeX, homeY, fromPicture);
+      this.rest(end, homeX, homeY, toPicture);
       if (arrived < 1) {
-        if (startsHome) start.brightness = this.homeTone(i, light, fromPicture, homeX, homeY);
+        if (startsHome)
+          start.brightness = this.homeTone(i, order, wave, fromPicture, homeX, homeY, pointer);
         else this.build(start, fromPicture, fromBox, fromProgress, i, order);
       }
       if (arrived > 0) {
-        if (endsHome) end.brightness = this.homeTone(i, light, toPicture, homeX, homeY);
+        if (endsHome)
+          end.brightness = this.homeTone(i, order, wave, toPicture, homeX, homeY, pointer);
         else this.build(end, toPicture, toBox, toProgress, i, order);
       }
       moving.x = start.x + (end.x - start.x) * arrived;
@@ -162,11 +171,11 @@ export class Field {
         this.scatter(moving, arrived, column, row, chance);
       if (!home || (!fromPicture.formation && arrived < 1)) {
         moving.y += wind * (chance - 0.3) * (fromPicture.formation || arrived > 0 ? 34 : 10);
-        if (!startsHome) this.push(moving, pointerX, pointerY);
+        if (!startsHome) this.push(moving, pointer);
       }
       data[i4] = moving.x;
       data[i4 + 1] = moving.y;
-      data[i4 + 2] = moving.size * (cell - 1);
+      data[i4 + 2] = moving.size;
       data[i4 + 3] = moving.brightness;
     }
   }
@@ -216,11 +225,11 @@ export class Field {
     return distance < GLOW_REACH ? 0.34 * (1 - distance / GLOW_REACH) ** 2 : 0;
   }
 
-  /** A grain in its own grid cell, unlit. */
-  private rest(grain: Grain, x: number, y: number): void {
+  /** A grain in its own grid cell, unlit. The landing picture is solid; others show the grid. */
+  private rest(grain: Grain, x: number, y: number, picture: ScenePicture): void {
     grain.x = x;
     grain.y = y;
-    grain.size = 1;
+    grain.size = picture.formation ? this.cell - 1 : this.cell;
     grain.brightness = 0;
   }
 
@@ -242,7 +251,7 @@ export class Field {
     picture.formation?.(order, order / this.built, seed, progress, drawn);
     grain.x = box.centreX + drawn.x * box.scale;
     grain.y = box.centreY + drawn.y * box.scale;
-    grain.size = drawn.size;
+    grain.size = drawn.size * this.pictureGrain;
     grain.brightness = drawn.brightness;
   }
 
@@ -263,9 +272,9 @@ export class Field {
   }
 
   /** Parts the grains around the pointer and lights them. */
-  private push(grain: Grain, pointerX: number, pointerY: number): void {
-    const dx = grain.x - pointerX;
-    const dy = grain.y - pointerY;
+  private push(grain: Grain, pointer: FilmPointer): void {
+    const dx = grain.x - pointer.x;
+    const dy = grain.y - pointer.y;
     const distance = dx * dx + dy * dy;
     if (distance < PUSH_REACH) {
       const force = (1 - distance / PUSH_REACH) ** 2 * 0.5;
@@ -275,35 +284,39 @@ export class Field {
     }
   }
 
-  /** The level of a grain at rest: dim near the text, or part of the portrait. */
+  /** The pointer's light on the landing picture, which trails behind it. */
+  private heroLight(dx: number, dy: number): number {
+    const distance = (dx * dx + dy * dy) / (this.cell * this.cell);
+    return distance < HERO_LOOK.pointerReach
+      ? (1 - distance / HERO_LOOK.pointerReach) * HERO_LOOK.pointerLight
+      : 0;
+  }
+
+  /** The level of a grain at rest: part of the landing picture, or dim near the text. */
   private homeTone(
     i: number,
+    order: number,
     wave: number,
     picture: ScenePicture,
     homeX: number,
     homeY: number,
+    pointer: FilmPointer,
   ): number {
-    const { width, height, phone } = this;
-    let tone = wave;
-    if (picture.formation) {
-      const text = phone
-        ? homeY / height
-        : picture.side
-          ? picture.side > 0
-            ? 1 - homeX / width
-            : homeX / width
-          : 0.4;
-      tone = wave * (0.62 - 0.66 * smoothstep(0.3, 0.62, text));
-    } else {
-      const cover = this.alpha[i];
-      tone =
-        wave *
-          (1 - cover) *
-          (phone
-            ? 1 - 0.8 * smoothstep(0.5, 0.75, homeY / height)
-            : 1 - 0.35 * smoothstep(0.5, 0.1, homeX / width)) +
-        (this.tone[i] + (wave - 0.1) * 0.13) * cover;
+    if (!picture.formation) {
+      const light = this.heroLight(homeX - pointer.lightX, homeY - pointer.lightY);
+      return heroBrightness(this.portrait, this.heroDither, i, wave, light);
     }
+    if (order < this.background) return 0;
+    const { width, height, phone } = this;
+    const text = phone
+      ? homeY / height
+      : picture.side
+        ? picture.side > 0
+          ? 1 - homeX / width
+          : homeX / width
+        : 0.4;
+    const glow = this.glow(homeX - pointer.x, homeY - pointer.y);
+    const tone = (wave + glow) * (0.62 - 0.66 * smoothstep(0.3, 0.62, text));
     return LEVEL[clamp(Math.floor(tone * 3 + this.threshold[i]), 0, 3)];
   }
 }

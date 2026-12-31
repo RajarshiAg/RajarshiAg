@@ -26,6 +26,7 @@ export class HeroText {
   readonly scene = input.required<HeroScene>();
 
   protected readonly nameLines = computed(() => this.scene().headline.split(' '));
+  protected readonly otherTitles = computed(() => this.scene().otherTitles.split(' / '));
 
   constructor() {
     const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -55,5 +56,18 @@ export class HeroText {
       void Promise.allSettled(rises.map((rise) => rise.finished)).then(stop);
       hurry();
     });
+  }
+
+  /** Tips a word of the name towards the mouse. */
+  protected tilt(event: PointerEvent): void {
+    if (event.pointerType !== 'mouse') return;
+    const word = event.currentTarget as HTMLElement;
+    const box = word.getBoundingClientRect();
+    const across = ((event.clientX - box.left) / box.width - 0.5) * 2;
+    const down = ((event.clientY - box.top) / box.height - 0.5) * 2;
+    word.style.setProperty('--tilt-x', `${-down * 16}deg`);
+    word.style.setProperty('--tilt-y', `${across * 18}deg`);
+    word.style.setProperty('--shift-x', `${across * 6}px`);
+    word.style.setProperty('--shift-y', `${down * 4}px`);
   }
 }

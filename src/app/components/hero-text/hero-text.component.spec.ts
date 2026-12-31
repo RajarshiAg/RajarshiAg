@@ -40,7 +40,7 @@ describe('HeroText', () => {
 
     expect(page.querySelectorAll('h1')).toHaveLength(1);
     expect(heading.textContent?.trim()).toBe('Rajarshi Agarwal');
-    expect(Array.from(heading.querySelectorAll('span'), (s) => s.textContent)).toEqual([
+    expect(Array.from(heading.querySelectorAll('.line'), (s) => s.textContent)).toEqual([
       'Rajarshi',
       'Agarwal',
     ]);

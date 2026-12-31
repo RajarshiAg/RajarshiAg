@@ -6,7 +6,7 @@ describe('ramp', () => {
   });
 
   it('blends between two stops', () => {
-    expect(rampColour(0.25)).toBe('rgb(49,36,22)');
+    expect(rampColour(0.25)).toBe('rgb(47,34,21)');
   });
 
   it('holds the end colours outside the ramp', () => {

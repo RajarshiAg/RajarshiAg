@@ -1,5 +1,6 @@
-/** One entry per grid cell: how light the portrait is there, and how much it covers. */
+/** The portrait read into the grain grid, one value per cell. */
 export interface PortraitTones {
-  tone: Float32Array;
-  alpha: Float32Array;
+  readonly tone: Float32Array;
+  /** How much of the cell the portrait covers, 0..1. */
+  readonly cover: Float32Array;
 }

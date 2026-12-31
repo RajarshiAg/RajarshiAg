@@ -24,6 +24,7 @@ export class GrainFilm {
   protected readonly clock = inject(FilmClock);
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
+  private readonly veil = viewChild.required<ElementRef<HTMLElement>>('veil');
   private readonly labels = viewChild.required<ElementRef<HTMLElement>>('labels');
 
   constructor() {
@@ -31,7 +32,9 @@ export class GrainFilm {
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       const labels = Array.from(this.labels().nativeElement.children) as HTMLElement[];
-      destroyRef.onDestroy(playFilm(host, this.canvas().nativeElement, labels, this.clock));
+      destroyRef.onDestroy(
+        playFilm(host, this.canvas().nativeElement, labels, this.veil().nativeElement, this.clock),
+      );
     });
   }
 }

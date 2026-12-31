@@ -1,6 +1,7 @@
 import type { PortraitGrid } from '../interfaces/portrait-grid.interface';
 import type { PortraitTones } from '../interfaces/portrait-tones.interface';
-import { clamp, mix } from './math.film';
+import { HERO_LOOK } from './hero-look.film';
+import { clamp } from './math.film';
 
 type PortraitImage = CanvasImageSource & { naturalWidth: number; naturalHeight: number };
 
@@ -12,28 +13,28 @@ interface Placement {
   height: number;
 }
 
-/** The share of the image's width that the face starts at, and how much it spans. */
-const FACE_LEFT = 0.256;
-const FACE_SPAN = 0.48;
-/** Room the text needs on a narrow desktop, beside a share of the columns. */
-const TEXT_WIDTH = 340;
-/** The band of the photograph's height that holds the face. */
-const FACE_TOP = 0.14;
-const BODY_TOP = 0.66;
+/** Grids narrower than these are phones and tablets. */
+const PHONE_COLUMNS = 75;
+const TABLET_COLUMNS = 130;
+/** Bands of the photograph's height. */
+const FACE_TOP = 0.2;
+const FACE_BOTTOM = 0.76;
+const TORSO_TOP = 0.78;
+const DISSOLVE_TOP = 0.98;
 
-function place(image: PortraitImage, { columns, rows, cell, phone }: PortraitGrid): Placement {
+function place(image: PortraitImage, { columns, pictureRows }: PortraitGrid): Placement {
   const ratio = image.naturalWidth / image.naturalHeight;
-  let width = phone ? columns * 1.12 : rows * 0.96 * ratio;
-  let x = phone ? (columns - width) / 2 : columns - width * 0.9;
-  // Narrow desktop: the face spans 0.256 to 0.736 of the image, so hold it between the text and the right edge.
-  const clear = columns * 0.2 + TEXT_WIDTH / cell;
-  if (!phone && x + width * FACE_LEFT < clear) {
-    width = Math.min(width, (columns - clear) / FACE_SPAN);
-    x = clear - width * FACE_LEFT;
+  if (columns < PHONE_COLUMNS) {
+    // The upper half of the screen, so the name has room below.
+    const width = Math.min(columns * 0.92, pictureRows * 0.44 * ratio);
+    const x = (columns - width) * 0.5;
+    return { x, y: pictureRows * 0.05, width, height: width / ratio };
   }
-  const height = width / ratio;
-  const y = phone ? rows * 0.03 : rows - height;
-  return { x, y, width, height };
+  const tablet = columns < TABLET_COLUMNS;
+  const height = pictureRows * (tablet ? 0.88 : 0.96);
+  const width = height * ratio;
+  const x = tablet ? (columns - width) * 0.5 : columns - width * 0.9;
+  return { x, y: pictureRows - height, width, height };
 }
 
 /** The photograph drawn at one pixel per cell, as RGBA. Null without a 2D context. */
@@ -52,66 +53,101 @@ function samplePixels(
   return context.getImageData(0, 0, columns, rows).data;
 }
 
-/** Raises local contrast across the face and returns the values it changed, sorted. */
+/** Brightness as black-and-white film sees it: red is held back, so lips stay darker than skin. */
+function filmLuminance(red: number, green: number, blue: number): number {
+  const lips = Math.max(0, red - green - 0.1) * 0.7;
+  return Math.max(0, red * 0.299 + green * 0.587 + blue * 0.114 - lips);
+}
+
+/** Deepens dark features and lifts light ones across the face. */
 function sharpenFace(
   luminance: Float32Array,
-  sharp: Float32Array,
   alpha: Float32Array,
   { columns, rows }: PortraitGrid,
   at: Placement,
-): number[] {
-  const face: number[] = [];
-  for (let r = 2; r < rows - 2; r++)
-    for (let c = 2; c < columns - 2; c++) {
-      const i = r * columns + c;
-      const depth = (r - at.y) / at.height;
-      if (alpha[i] < 0.2 || depth < FACE_TOP || depth > BODY_TOP) continue;
+): Float32Array {
+  const sharp = luminance.slice();
+  const top = Math.max(2, Math.floor(at.y + at.height * FACE_TOP));
+  const bottom = Math.min(rows - 3, Math.ceil(at.y + at.height * FACE_BOTTOM));
+  for (let row = top; row <= bottom; row++) {
+    for (let column = 2; column < columns - 2; column++) {
+      const i = row * columns + column;
+      if (alpha[i] < 0.2) continue;
       const near =
-        (luminance[i - 1] + luminance[i + 1] + luminance[i - columns] + luminance[i + columns]) / 4;
+        (luminance[i - columns] + luminance[i + columns] + luminance[i - 1] + luminance[i + 1]) / 4;
       const far =
-        (luminance[i - 2] +
-          luminance[i + 2] +
-          luminance[i - 2 * columns] +
-          luminance[i + 2 * columns]) /
+        (luminance[i - 2 * columns] +
+          luminance[i + 2 * columns] +
+          luminance[i - 2] +
+          luminance[i + 2]) /
         4;
-      const diff = luminance[i] - (near * 0.55 + far * 0.45);
-      sharp[i] = clamp(luminance[i] + diff * (diff < 0 ? 1.28 : 0.77));
-      face.push(sharp[i]);
+      const detail = luminance[i] - (near * 0.55 + far * 0.45);
+      const boost = HERO_LOOK.face.sharpness * (detail < 0 ? 1.5 : 0.9);
+      sharp[i] = clamp(luminance[i] + detail * boost);
     }
-  return face.sort((a, b) => a - b);
+  }
+  return sharp;
+}
+
+/** The darker and lighter ends of the face, so a bright shirt cannot flatten it. */
+function faceRange(
+  sharp: Float32Array,
+  alpha: Float32Array,
+  columns: number,
+  at: Placement,
+): { low: number; span: number } {
+  const face = sharp
+    .filter((_, i) => {
+      const depth = (Math.floor(i / columns) - at.y) / at.height;
+      return alpha[i] > 0.1 && depth >= FACE_TOP && depth <= FACE_BOTTOM;
+    })
+    .sort();
+  const low = face[Math.floor(face.length * 0.12)] ?? 0.11;
+  const high = face[Math.floor(face.length * 0.9)] ?? 0.7;
+  return { low, span: Math.max(0.12, high - low) };
+}
+
+function shirtTone(luminance: number, depth: number): number {
+  const tie = luminance < 0.45;
+  const cloth = tie
+    ? 0.16 + luminance * 0.22
+    : HERO_LOOK.shirt.brightness + Math.min(1, luminance) * 0.14;
+  const dissolve = Math.max(0, (depth - DISSOLVE_TOP) / (1 - DISSOLVE_TOP)) ** 1.6;
+  return cloth * Math.max(0, 1 - dissolve);
 }
 
 /** Reads the photograph into a tone and a coverage for every grid cell. */
 export function readPortrait(image: PortraitImage, grid: PortraitGrid): PortraitTones | null {
-  const { columns, rows, phone } = grid;
-  const count = columns * rows;
+  const { columns, rows } = grid;
   const at = place(image, grid);
   const pixels = samplePixels(image, grid, at);
   if (!pixels) return null;
+  const count = columns * rows;
+  const alpha = Float32Array.from({ length: count }, (_, i) => pixels[i * 4 + 3] / 255);
+  const luminance = Float32Array.from(
+    { length: count },
+    (_, i) =>
+      filmLuminance(pixels[i * 4] / 255, pixels[i * 4 + 1] / 255, pixels[i * 4 + 2] / 255) *
+      alpha[i],
+  );
+  const sharp = sharpenFace(luminance, alpha, grid, at);
+  const { low, span } = faceRange(sharp, alpha, columns, at);
   const tone = new Float32Array(count);
-  const alpha = new Float32Array(count);
-  const luminance = new Float32Array(count);
+  const cover = new Float32Array(count);
   for (let i = 0; i < count; i++) {
-    alpha[i] = pixels[i * 4 + 3] / 255;
-    luminance[i] =
-      (0.2126 * pixels[i * 4] + 0.7152 * pixels[i * 4 + 1] + 0.0722 * pixels[i * 4 + 2]) / 255;
+    if (alpha[i] <= 0.01) continue;
+    const column = i % columns;
+    const row = Math.floor(i / columns);
+    const depth = (row - at.y) / at.height;
+    // The left and bottom edges of the photograph melt into the background.
+    const left = clamp((column - at.x) / Math.max(1, at.width * 0.16));
+    const bottom = clamp((at.y + at.height - row) / Math.max(1, at.height * 0.03));
+    cover[i] = alpha[i] * left * bottom;
+    if (alpha[i] <= 0.02) continue;
+    const face =
+      clamp((sharp[i] - low) / span) ** HERO_LOOK.face.contrast * HERO_LOOK.face.brightness;
+    const torso = clamp((depth - TORSO_TOP) / 0.08);
+    tone[i] = face * (1 - torso) + shirtTone(sharp[i], depth) * torso;
   }
-  const sharp = luminance.slice();
-  const face = sharpenFace(luminance, sharp, alpha, grid, at);
-  // Stretch the face between its darker and lighter ends.
-  const low = face[Math.floor(face.length * 0.12)] ?? 0.1;
-  const high = face[Math.floor(face.length * 0.9)] ?? 0.7;
-  for (let i = 0; i < count; i++) {
-    const c = i % columns;
-    const r = Math.floor(i / columns);
-    const depth = (r - at.y) / at.height;
-    const lit = clamp((sharp[i] - low) / Math.max(0.12, high - low)) ** 1.1 * 0.92;
-    const body = luminance[i] < 0.45 ? 0.16 + luminance[i] * 0.22 : 0.42 + luminance[i] * 0.14;
-    tone[i] = mix(lit, body, clamp((depth - BODY_TOP) / 0.06));
-    // Fade the left and bottom edges of the photograph away.
-    alpha[i] *=
-      clamp((c - at.x) / (at.width * 0.16)) *
-      clamp((at.y + at.height - r) / (phone ? at.height * 0.3 : at.height * 0.03));
-  }
-  return { tone, alpha };
+  return { tone, cover };
 }

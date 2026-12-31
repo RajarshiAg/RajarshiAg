@@ -9,6 +9,7 @@ export type { EducationEntry } from './education-entry.interface';
 export type { Episode } from './episode.interface';
 export type { Face } from './face.interface';
 export type { Figure } from './figure.interface';
+export type { FilmPointer } from './film-pointer.interface';
 export type { GrainRenderer } from './grain-renderer.interface';
 export type { GrainSeed } from './grain-seed.interface';
 export type { Grain } from './grain.interface';

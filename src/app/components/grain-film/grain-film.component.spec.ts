@@ -38,6 +38,7 @@ describe('GrainFilm', () => {
       type === '2d' ? context : null) as HTMLCanvasElement['getContext']);
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(400);
     vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(300);
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
     vi.stubGlobal(
       'ResizeObserver',
       class {

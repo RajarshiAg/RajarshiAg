@@ -1,6 +1,8 @@
-import type { LabelSpot } from '../interfaces';
+import type { LabelSpot, Shot } from '../interfaces';
+import type { FilmPointer } from '../interfaces/film-pointer.interface';
 import type { FilmClock } from '../services/film-clock.service';
 import { Field } from './field.film';
+import { HERO_LOOK } from './hero-look.film';
 import { labelOpacity, layoutLabels } from './label-layout.film';
 import { clamp } from './math.film';
 import { OPENING_CUT_MS, OPENING_MS, applyOpening } from './opening.film';
@@ -24,6 +26,11 @@ type FilmSource = Pick<
   'onFrame' | 'chapter' | 'progress' | 'span' | 'velocity' | 'stageHeight' | 'calm' | 'mode'
 >;
 
+/** Where the light on the landing picture first falls, as a share of the stage. */
+const LIGHT_START_X = 0.65;
+const LIGHT_START_Y = 0.45;
+const NO_POINTER: Readonly<FilmPointer> = { x: AWAY, y: AWAY, lightX: AWAY, lightY: AWAY };
+
 /** The opening plays once per page load. */
 let openingPlayed = false;
 
@@ -43,6 +50,7 @@ export function playFilm(
   stage: HTMLElement,
   canvas: HTMLCanvasElement,
   labels: readonly HTMLElement[],
+  veil: HTMLElement,
   clock: FilmSource,
 ): () => void {
   const renderer = createGrainRenderer(canvas);
@@ -53,8 +61,12 @@ export function playFilm(
   let field: Field | null = null;
   let built = { width: 0, height: 0, stage: 0 };
   let portrait: HTMLImageElement | null = null;
-  let pointerX = AWAY;
-  let pointerY = AWAY;
+  const finePointer = matchMedia('(pointer: fine)').matches;
+  const pointer: FilmPointer = { x: AWAY, y: AWAY, lightX: AWAY, lightY: AWAY };
+  if (finePointer) {
+    pointer.lightX = width * LIGHT_START_X;
+    pointer.lightY = height * LIGHT_START_Y;
+  }
   let opening: { born: number; cut: number } | null = null;
   /** The still frame on the canvas, or -1 when it must be drawn again. */
   let stillScene = -1;
@@ -112,6 +124,23 @@ export function playFilm(
     else applyOpening(grains.data, width, height, progress, keep);
   };
 
+  /** The light rests mid-stage until the mouse moves, then trails it. */
+  const trailLight = (): void => {
+    if (!finePointer) return;
+    const moved = pointer.x !== AWAY;
+    const targetX = moved ? pointer.x : width / 2;
+    const targetY = moved ? pointer.y : height / 2;
+    pointer.lightX += (targetX - pointer.lightX) * HERO_LOOK.pointerDamping;
+    pointer.lightY += (targetY - pointer.lightY) * HERO_LOOK.pointerDamping;
+  };
+
+  /** The veil behind the landing text comes and goes with the portrait. */
+  const veilPortrait = ({ from, to, travel }: Shot): void => {
+    const leaving = SCENE_PICTURES[from].formation ? 0 : 1 - travel;
+    const arriving = SCENE_PICTURES[to].formation ? 0 : travel;
+    veil.style.opacity = (leaving + arriving).toFixed(3);
+  };
+
   const current = (): Field => {
     const same =
       built.width === width && built.height === height && built.stage === clock.stageHeight;
@@ -130,11 +159,15 @@ export function playFilm(
     if (calm && scene === stillScene) return;
     stillScene = calm ? scene : -1;
     const progress = calm ? STILL_PROGRESS : clock.progress(scene);
-    if (calm) grains.compute(stillShot(scene), STILL_TIME, 0, AWAY, AWAY);
-    else {
+    if (calm) {
+      grains.compute(stillShot(scene), STILL_TIME, 0, NO_POINTER);
+      veilPortrait(stillShot(scene));
+    } else {
       const shot = shotAt(scene, progress, clock.span(scene), SCENE_COUNT - 1);
       const wind = clamp(clock.velocity, -MAX_WIND, MAX_WIND);
-      grains.compute(shot, now, wind, pointerX, pointerY);
+      trailLight();
+      grains.compute(shot, now, wind, pointer);
+      veilPortrait(shot);
     }
     playOpening(grains, now);
     renderer.draw(grains.data, grains.count);
@@ -143,8 +176,8 @@ export function playFilm(
 
   const onPointerMove = (event: PointerEvent): void => {
     if (event.pointerType !== 'mouse') return;
-    pointerX = event.clientX;
-    pointerY = event.clientY;
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
   };
   // A phone's toolbars leave the stage's size alone, so scrolling never rebuilds.
   const observer = new ResizeObserver(() => {

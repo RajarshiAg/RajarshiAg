@@ -33,6 +33,29 @@ canvas {
   height: 100%;
 }
 
+/* Quietens the grains behind the landing text and melts the picture's top and
+   bottom edges, clear of the footer. */
+.veil {
+  --footer: 48px;
+
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      to right,
+      rgb(from var(--ink) r g b / 15%) 0%,
+      rgb(from var(--ink) r g b / 42%) 12%,
+      rgb(from var(--ink) r g b / 38%) 32%,
+      transparent 55%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent calc((100svh - var(--footer)) * 0.94),
+      var(--ink) calc(100svh - var(--footer))
+    ),
+    linear-gradient(to bottom, var(--ink) 0%, transparent calc((100svh - var(--footer)) * 0.12));
+}
+
 span {
   position: absolute;
   left: 0;

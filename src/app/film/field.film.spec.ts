@@ -64,10 +64,23 @@ describe('Field', () => {
       const field = fields.get(size) ?? new Field(width, height, null);
       fields.set(size, field);
       const shot = { from, fromProgress, to, toProgress, travel };
-      field.compute(shot, now, wind, pointerX, pointerY);
+      const pointer = { x: pointerX, y: pointerY, lightX: pointerX, lightY: pointerY };
+      field.compute(shot, now, wind, pointer);
       const sums = [0, 0, 0, 0];
       field.data.forEach((value, at) => (sums[at % 4] += value * weight(at >> 2)));
       sums.forEach((sum, at) => expect(sum).toBeCloseTo(expected[at], 0));
     }
+  });
+
+  it('draws the landing picture as solid cells in its own four bronzes', () => {
+    const field = new Field(1200, 800, null);
+    const away = { x: -999, y: -999, lightX: -999, lightY: -999 };
+    field.compute({ from: 0, to: 0, fromProgress: 0, toProgress: 0, travel: 0 }, 5200, 0, away);
+    const levels = new Set<number>();
+    for (let at = 0; at < field.data.length; at += 4) {
+      expect(field.data[at + 2]).toBe(6);
+      levels.add(Math.round(field.data[at + 3] * 100) / 100);
+    }
+    expect([...levels].sort()).toEqual([0, 0.15, 0.35, 0.6, 0.8]);
   });
 });

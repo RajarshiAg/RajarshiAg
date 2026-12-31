@@ -1,12 +1,22 @@
 <h1 appMotion="heroName">
   @for (line of nameLines(); track $index) {
-    <span>{{ line }}</span
+    <span class="line" [style.--order]="$index"
+      ><span class="word" (pointermove)="tilt($event)">{{ line }}</span></span
     >&ngsp;
   }
 </h1>
 
-<div class="titles" appMotion="heroText">
-  <p class="title">{{ scene().title }}</p>
-  <p class="other-titles">{{ scene().otherTitles }}</p>
+<div appMotion="heroText">
+  <p class="title">
+    <span class="rise" style="--order: 2">{{ scene().title }}</span>
+  </p>
+  <p class="other-titles">
+    @for (title of otherTitles(); track title; let first = $first) {
+      <span class="rise" [class.lead]="first" [style.--order]="$index + 3">{{ title }}</span>
+      @if (!$last) {
+        <span class="mark" aria-hidden="true">{{ first ? '/' : '·' }}</span>
+      }
+    }
+  </p>
   <p class="subhead">{{ scene().subhead }}</p>
 </div>
