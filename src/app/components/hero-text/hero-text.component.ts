@@ -26,7 +26,8 @@ export class HeroText {
   readonly scene = input.required<HeroScene>();
 
   protected readonly nameLines = computed(() => this.scene().headline.split(' '));
-  protected readonly otherTitles = computed(() => this.scene().otherTitles.split(' / '));
+  protected readonly secondTitle = computed(() => this.scene().otherTitles.split(' / ')[0]);
+  protected readonly lesserTitles = computed(() => this.scene().otherTitles.split(' / ').slice(1));
 
   constructor() {
     const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

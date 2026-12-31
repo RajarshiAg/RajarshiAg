@@ -15,7 +15,7 @@ export const RAMP: readonly RampStop[] = [
   { at: 1.15, colour: [237, 231, 214] },
 ];
 
-/** The CSS colour of a grain of the given brightness. */
+/** The CSS colour of a grain of the given brightness, blended between two stops. */
 export function rampColour(brightness: number): string {
   let i = 1;
   while (i < RAMP.length - 1 && RAMP[i].at < brightness) i++;
@@ -24,4 +24,14 @@ export function rampColour(brightness: number): string {
   const t = clamp((brightness - from.at) / (to.at - from.at));
   const channels = from.colour.map((value, k) => Math.round(value + (to.colour[k] - value) * t));
   return `rgb(${channels.join(',')})`;
+}
+
+/** Shades per unit of brightness. More than the eye can tell apart. */
+const SHADES = 64;
+const shades: string[] = [];
+
+/** `rampColour` from a small table, for drawing tens of thousands of grains a frame. */
+export function grainColour(brightness: number): string {
+  const shade = Math.round(brightness * SHADES);
+  return (shades[shade] ??= rampColour(shade / SHADES));
 }

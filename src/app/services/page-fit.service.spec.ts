@@ -44,11 +44,11 @@ describe('PageFit', () => {
   };
 
   it('keeps the film when every column fits', () => {
-    expect(watch(page(200, 736)).mode()).toBe('film');
+    expect(watch(page(200, 688)).mode()).toBe('film');
   });
 
   it('flows the page when one column is too tall, and stays there', () => {
-    const { mode } = watch(page(200, 737));
+    const { mode } = watch(page(200, 689));
     expect(mode()).toBe('flow');
     resize();
     expect(mode()).toBe('flow');

@@ -4,6 +4,7 @@ export type { AboutEntry } from './about-entry.interface';
 export type { ActiveSection } from './active-section.interface';
 export type { Beat } from './beat.interface';
 export type { Belief } from './belief.interface';
+export type { ChapterLink } from './chapter-link.interface';
 export type { ContactLink } from './contact-link.interface';
 export type { EducationEntry } from './education-entry.interface';
 export type { Episode } from './episode.interface';

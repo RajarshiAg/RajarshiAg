@@ -1,0 +1,212 @@
+@use '../../styles/mixins' as *;
+
+// No height, so the page stays clickable everywhere the menu is not.
+:host {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  height: 0;
+  pointer-events: none;
+}
+
+.bar {
+  position: relative;
+  container-type: inline-size;
+
+  &[data-away='true'] {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+
+  @include allows-motion {
+    transition:
+      transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.25s;
+  }
+}
+
+.fade {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 104px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--ink) 94%, transparent),
+    color-mix(in srgb, var(--ink) 86%, transparent) 45%,
+    color-mix(in srgb, var(--ink) 40%, transparent) 74%,
+    transparent
+  );
+
+  @include phone {
+    height: 72px;
+  }
+}
+
+.row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 7.5cqw 0;
+
+  @include phone {
+    padding: 4px 24px 0;
+  }
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin-right: -10px;
+}
+
+a,
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--paper);
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+
+  &:focus-visible {
+    outline: 2px solid var(--bronze);
+    outline-offset: 2px;
+  }
+
+  @include allows-motion {
+    transition: color 0.2s;
+  }
+}
+
+.name {
+  margin-left: -10px;
+  padding: 0 10px;
+  font-family: 'Dancing Script', cursive;
+  font-size: 1.625rem;
+  font-weight: 600;
+}
+
+.link {
+  position: relative;
+  padding: 0 10px;
+  color: var(--paper-dim);
+  font-size: 0.9375rem;
+
+  &:hover,
+  &[aria-current] {
+    color: var(--paper);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    margin-left: -3px;
+    background: var(--bronze);
+    opacity: 0;
+
+    @include allows-motion {
+      transition: opacity 0.2s;
+    }
+  }
+
+  &[aria-current]::after {
+    opacity: 1;
+  }
+}
+
+// Useless without script, so it only takes the links' place when script runs.
+.menu {
+  display: none;
+  margin: 0 -10px 0 0;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.panel {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--ink);
+  pointer-events: auto;
+
+  ul {
+    width: 100%;
+    margin: auto 0;
+    padding: 96px 24px 48px;
+  }
+
+  @include allows-motion {
+    animation: panel-in 0.2s ease-out;
+  }
+}
+
+.big {
+  display: flex;
+  justify-content: flex-start;
+  gap: 16px;
+  padding: 8px 0;
+  font-size: clamp(2.125rem, 11.5vw, 4rem);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+
+  &[aria-current]::after {
+    content: '';
+    width: 12px;
+    height: 12px;
+    background: var(--bronze);
+  }
+}
+
+@include phone {
+  // Without script the links wrap under the name and scroll away with it.
+  :host {
+    position: relative;
+    background: var(--ink);
+  }
+
+  :host-context(.js) {
+    position: fixed;
+    background: none;
+
+    .links {
+      display: none;
+    }
+
+    .menu {
+      display: inline-flex;
+    }
+  }
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+  }
+}

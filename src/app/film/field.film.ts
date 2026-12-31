@@ -18,7 +18,7 @@ const SEED = 7;
 const PHONE_GRAINS = 12000;
 const DESKTOP_GRAINS = 25000;
 /** On a very large screen the cells grow rather than pass this many. */
-const MOST_CELLS = 110000;
+const MOST_CELLS = 140000;
 /** The share of grains that build pictures; the rest stay in the background. */
 const BUILT_SHARE = 0.54;
 /** Squared reach, in pixels, of the pointer's light and of its push. */
@@ -148,8 +148,11 @@ export class Field {
       const startsHome = home || !fromPicture.formation;
       const endsHome = home || !toPicture.formation;
       // Only a grain at rest shows this light, and it is the costliest part of the loop.
-      const wave =
-        (startsHome && travel < 1) || (endsHome && travel > 0) ? this.wave(column, row, time) : 0;
+      const background = order >= this.background;
+      const lit =
+        (startsHome && travel < 1 && (background || !fromPicture.formation)) ||
+        (endsHome && travel > 0 && (background || !toPicture.formation));
+      const wave = lit ? this.wave(column, row, time) : 0;
       const arrived = travelling ? this.arrival(travel, homeX, homeY, random[i4]) : travel;
       this.rest(start, homeX, homeY, fromPicture);
       this.rest(end, homeX, homeY, toPicture);

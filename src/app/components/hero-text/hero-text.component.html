@@ -11,11 +11,17 @@
     <span class="rise" style="--order: 2">{{ scene().title }}</span>
   </p>
   <p class="other-titles">
-    @for (title of otherTitles(); track title; let first = $first) {
-      <span class="rise" [class.lead]="first" [style.--order]="$index + 3">{{ title }}</span>
-      @if (!$last) {
-        <span class="mark" aria-hidden="true">{{ first ? '/' : '·' }}</span>
-      }
+    <span class="rise second" style="--order: 3">{{ secondTitle() }}</span>
+    @if (lesserTitles().length) {
+      <span class="slash" aria-hidden="true">/</span>
+      <span class="rise lesser" style="--order: 4">
+        @for (title of lesserTitles(); track title; let last = $last) {
+          <span>{{ title }}</span>
+          @if (!last) {
+            <span class="dot" aria-hidden="true">·</span>
+          }
+        }
+      </span>
     }
   </p>
   <p class="subhead">{{ scene().subhead }}</p>

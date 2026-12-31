@@ -1,5 +1,5 @@
 import type { GrainRenderer } from '../interfaces/grain-renderer.interface';
-import { MIN_BRIGHTNESS, rampColour } from './ramp.film';
+import { MIN_BRIGHTNESS, grainColour } from './ramp.film';
 
 export function createCanvasRenderer(canvas: HTMLCanvasElement): GrainRenderer | null {
   const context = canvas.getContext('2d');
@@ -21,7 +21,7 @@ export function createCanvasRenderer(canvas: HTMLCanvasElement): GrainRenderer |
         const brightness = data[i + 3];
         if (brightness < MIN_BRIGHTNESS) continue;
         const size = data[i + 2];
-        context.fillStyle = rampColour(brightness);
+        context.fillStyle = grainColour(brightness);
         context.fillRect(data[i] - size / 2, data[i + 1] - size / 2, size, size);
       }
     },

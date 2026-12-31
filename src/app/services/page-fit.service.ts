@@ -2,8 +2,8 @@ import { Service, inject } from '@angular/core';
 
 import { FilmClock } from './film-clock.service';
 
-/** Room a column must leave free on the stage, in pixels. */
-const CLEARANCE = 64;
+/** Room a centred column must leave free, in pixels: the menu's height above and below. */
+const CLEARANCE = 112;
 
 /** Lays the page out as a plain flow when a scene's text cannot fit the stage. */
 @Service()

@@ -38,6 +38,11 @@
   padding: 64px var(--gutter);
 }
 
+/* The same in every mode, so that the name wraps the same and the mode settles. */
+.scene-hero .pin {
+  padding-inline: var(--hero-gutter);
+}
+
 /* The text of one scene. The picture takes the other side; on a phone it sits above. */
 .column {
   display: flex;
@@ -102,8 +107,7 @@
 
   .scene-hero .pin {
     align-items: center;
-    padding: calc(56px + clamp(48px, 6svh, 80px)) var(--hero-gutter)
-      calc(48px + clamp(32px, 4svh, 48px));
+    padding-block: calc(56px + clamp(48px, 6svh, 80px)) calc(48px + clamp(32px, 4svh, 48px));
   }
 
   :is(a, button) {

@@ -9,10 +9,13 @@ import {
 
 import { AboutText } from '../../components/about-text/about-text.component';
 import { BeliefText } from '../../components/belief-text/belief-text.component';
+import { ChapterFooter } from '../../components/chapter-footer/chapter-footer.component';
 import { ContactText } from '../../components/contact-text/contact-text.component';
 import { EpisodeText } from '../../components/episode-text/episode-text.component';
 import { GrainFilm } from '../../components/grain-film/grain-film.component';
 import { HeroText } from '../../components/hero-text/hero-text.component';
+import { JourneyActions } from '../../components/journey-actions/journey-actions.component';
+import { JourneyNav } from '../../components/journey-nav/journey-nav.component';
 import { ProofText } from '../../components/proof-text/proof-text.component';
 import { TitleCard } from '../../components/title-card/title-card.component';
 import { CONTACT_LINKS } from '../../content/contact.content';
@@ -28,10 +31,13 @@ import { PageFit } from '../../services/page-fit.service';
   imports: [
     AboutText,
     BeliefText,
+    ChapterFooter,
     ContactText,
     EpisodeText,
     GrainFilm,
     HeroText,
+    JourneyActions,
+    JourneyNav,
     Motion,
     ProofText,
     Scene,

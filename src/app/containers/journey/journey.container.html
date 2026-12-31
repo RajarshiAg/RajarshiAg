@@ -1,3 +1,4 @@
+<app-journey-nav />
 <app-grain-film />
 <div #probe class="probe" aria-hidden="true"></div>
 
@@ -5,6 +6,7 @@
   @for (scene of scenes; track $index) {
     <section
       [appScene]="$index"
+      [id]="'scene-' + $index"
       [style.--span]="scene.span"
       [class.scene-hero]="scene.content.kind === 'hero'"
     >
@@ -50,7 +52,9 @@
               appMotion="column"
               [class.column-right]="scene.side === -1"
               [scene]="scene.content"
-            />
+            >
+              <app-journey-actions />
+            </app-about-text>
           }
           @case ('contact') {
             <app-contact-text class="column" [scene]="scene.content" [links]="contactLinks" />
@@ -60,3 +64,4 @@
     </section>
   }
 </main>
+<app-chapter-footer />

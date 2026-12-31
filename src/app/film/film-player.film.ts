@@ -16,6 +16,11 @@ const MAX_PIXEL_RATIO = 2;
 const MAX_WIND = 3;
 /** The time a still frame is drawn at, so that it is the same every time. */
 const STILL_TIME = 5200;
+const STILL_PORTRAIT_TIME = 0;
+/** How long the first frame waits for the portrait, so the opening can build it. */
+const PORTRAIT_WAIT_MS = 1200;
+/** A size has to hold this long before the grains are dealt out again. */
+const SETTLE_MS = 120;
 /** Scrolled past this, the reader has left the top. */
 const TOP = 4;
 /** A pointer position that touches no grain. */
@@ -29,7 +34,6 @@ type FilmSource = Pick<
 /** Where the light on the landing picture first falls, as a share of the stage. */
 const LIGHT_START_X = 0.65;
 const LIGHT_START_Y = 0.45;
-const NO_POINTER: Readonly<FilmPointer> = { x: AWAY, y: AWAY, lightX: AWAY, lightY: AWAY };
 
 /** The opening plays once per page load. */
 let openingPlayed = false;
@@ -59,14 +63,18 @@ export function playFilm(
   let width = stage.clientWidth;
   let height = stage.clientHeight;
   let field: Field | null = null;
-  let built = { width: 0, height: 0, stage: 0 };
+  let built = { width: 0, stage: 0, key: '' };
+  let pending = { key: '', since: 0 };
   let portrait: HTMLImageElement | null = null;
   const finePointer = matchMedia('(pointer: fine)').matches;
-  const pointer: FilmPointer = { x: AWAY, y: AWAY, lightX: AWAY, lightY: AWAY };
-  if (finePointer) {
-    pointer.lightX = width * LIGHT_START_X;
-    pointer.lightY = height * LIGHT_START_Y;
-  }
+  /** No mouse yet, and its light where the landing picture first shows it. */
+  const restingPointer = (): FilmPointer => ({
+    x: AWAY,
+    y: AWAY,
+    lightX: finePointer ? width * LIGHT_START_X : AWAY,
+    lightY: finePointer ? height * LIGHT_START_Y : AWAY,
+  });
+  const pointer = restingPointer();
   let opening: { born: number; cut: number } | null = null;
   /** The still frame on the canvas, or -1 when it must be drawn again. */
   let stillScene = -1;
@@ -81,10 +89,13 @@ export function playFilm(
     labelScene = -1;
   };
 
+  const pixelRatio = (): number => Math.min(MAX_PIXEL_RATIO, devicePixelRatio || 1);
+  const sizeKey = (): string => [width, height, clock.stageHeight, pixelRatio()].join();
+
   const rebuild = (): Field => {
-    built = { width, height, stage: clock.stageHeight };
+    built = { width, stage: clock.stageHeight, key: sizeKey() };
     field = new Field(width, height, portrait, built.stage);
-    renderer.resize(width, height, Math.min(MAX_PIXEL_RATIO, devicePixelRatio || 1));
+    renderer.resize(width, height, pixelRatio());
     redraw();
     return field;
   };
@@ -106,7 +117,7 @@ export function playFilm(
     if (clock.mode() === 'flow') return;
     if (scene !== labelScene) measureLabels(scene);
     const list = SCENE_PICTURES[scene].labels ?? [];
-    layoutLabels(list, pictureBox(scene, width, built.stage), widths, width, spots);
+    layoutLabels(list, pictureBox(scene, built.width, built.stage), widths, built.width, spots);
     spots.forEach((spot, i) => {
       const { style } = labels[i];
       style.opacity = labelOpacity(list[i], progress).toFixed(3);
@@ -141,15 +152,17 @@ export function playFilm(
     veil.style.opacity = (leaving + arriving).toFixed(3);
   };
 
-  const current = (): Field => {
-    const same =
-      built.width === width && built.height === height && built.stage === clock.stageHeight;
-    return field && same ? field : rebuild();
+  const current = (now: number): Field => {
+    if (!field) return rebuild();
+    const key = sizeKey();
+    if (key === built.key) return field;
+    if (key !== pending.key) pending = { key, since: now };
+    return now - pending.since < SETTLE_MS ? field : rebuild();
   };
 
   const frame = (now: number): void => {
     if (!width || !height) return;
-    const grains = current();
+    const grains = current(now);
     if (clock.mode() !== labelMode) {
       labelMode = clock.mode();
       labelScene = -1;
@@ -160,7 +173,8 @@ export function playFilm(
     stillScene = calm ? scene : -1;
     const progress = calm ? STILL_PROGRESS : clock.progress(scene);
     if (calm) {
-      grains.compute(stillShot(scene), STILL_TIME, 0, NO_POINTER);
+      const time = SCENE_PICTURES[scene].formation ? STILL_TIME : STILL_PORTRAIT_TIME;
+      grains.compute(stillShot(scene), time, 0, restingPointer());
       veilPortrait(stillShot(scene));
     } else {
       const shot = shotAt(scene, progress, clock.span(scene), SCENE_COUNT - 1);
@@ -193,17 +207,23 @@ export function playFilm(
 
   let stopped = false;
   let stopFrames: (() => void) | null = null;
-  loadPortrait().then((image) => {
-    if (stopped) return;
-    portrait = image;
+  const start = (): void => {
+    if (stopped || stopFrames) return;
     if (!openingPlayed && !clock.calm() && clock.mode() !== 'flow' && scrollY < TOP)
       opening = { born: 0, cut: 0 };
     openingPlayed = true;
     stopFrames = clock.onFrame(frame);
+  };
+  const waiting = setTimeout(start, PORTRAIT_WAIT_MS);
+  loadPortrait().then((image) => {
+    portrait = image;
+    field = null;
+    start();
   });
 
   return () => {
     stopped = true;
+    clearTimeout(waiting);
     stopFrames?.();
     observer.disconnect();
     removeEventListener('pointermove', onPointerMove);

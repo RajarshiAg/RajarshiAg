@@ -51,27 +51,33 @@ h1 {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 10px;
+  gap: 10px;
   overflow: hidden;
   margin-top: clamp(8px, 1.2svh, 14px);
+}
+
+.second {
+  font-size: clamp(1.2rem, 0.9rem + 0.7vw, 1.55rem);
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+.slash {
+  color: var(--bronze);
+  font-size: 1.1em;
+  opacity: 0.6;
+}
+
+.lesser {
   color: var(--paper-dim);
   font-family: 'JetBrains Mono', monospace;
   font-size: clamp(0.85rem, 0.75rem + 0.3vw, 0.98rem);
-  line-height: 1.55;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.lead {
-  color: var(--paper);
-  font-family: 'Outfit', system-ui, sans-serif;
-  font-size: clamp(1.2rem, 0.9rem + 0.7vw, 1.55rem);
-  font-weight: 600;
-  letter-spacing: normal;
-  text-transform: none;
-}
-
-.mark {
+.dot {
+  margin: 0 4px;
   color: var(--bronze);
   opacity: 0.7;
 }
@@ -120,6 +126,6 @@ h1 {
 @keyframes name-hero-rise {
   from {
     opacity: 0;
-    transform: translateY(60%);
+    transform: translateY(105%);
   }
 }
