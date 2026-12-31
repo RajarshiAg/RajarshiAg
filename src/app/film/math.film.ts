@@ -25,6 +25,14 @@ export const hash = (a: number, b: number): number =>
 export const gauss = (value: number, centre: number, width: number): number =>
   Math.exp(-(((value - centre) / width) ** 2));
 
+// The sines and cosines of the last camera asked for: most pictures hold it still for a whole frame.
+let lastTilt = 0;
+let cosTilt = 1;
+let sinTilt = 0;
+let lastYaw = 0;
+let cosYaw = 1;
+let sinYaw = 0;
+
 /** Rotates a point about the y axis, then the x axis, and projects it onto the grain. */
 export function project(
   grain: Grain,
@@ -34,10 +42,16 @@ export function project(
   tilt: number,
   yaw: number,
 ): void {
-  const cosYaw = Math.cos(yaw);
-  const sinYaw = Math.sin(yaw);
-  const cosTilt = Math.cos(tilt);
-  const sinTilt = Math.sin(tilt);
+  if (yaw !== lastYaw) {
+    lastYaw = yaw;
+    cosYaw = Math.cos(yaw);
+    sinYaw = Math.sin(yaw);
+  }
+  if (tilt !== lastTilt) {
+    lastTilt = tilt;
+    cosTilt = Math.cos(tilt);
+    sinTilt = Math.sin(tilt);
+  }
   const x1 = x * cosYaw + z * sinYaw;
   const z1 = z * cosYaw - x * sinYaw;
   const y1 = y * cosTilt - z1 * sinTilt;

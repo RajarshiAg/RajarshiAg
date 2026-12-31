@@ -1,2 +1,3 @@
 # Generated from profile.yaml by scripts/build-profile.mjs.
 src/app/content/profile.generated.content.ts
+src/app/film/film.golden.json
