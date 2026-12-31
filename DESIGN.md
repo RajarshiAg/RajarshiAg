@@ -48,7 +48,7 @@ grains behind it.
 - Everything is a function of scroll. Scrolling back plays it backwards.
 - Scrolling is native. The picture follows it softly, and nothing takes over the
   wheel or the finger.
-- Headlines light up word by word, then the supporting text rises in order.
+- A scene's text arrives and leaves as one block, once its picture has formed.
 - The only timed motion is the opening, once per page load, and it hurries if the
   reader scrolls.
 - With reduced motion, scenes are still pictures with a clean cut between them.
