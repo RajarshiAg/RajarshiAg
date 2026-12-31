@@ -24,6 +24,8 @@ const PHONE_DUST = 2;
  *  A small picture has to hold its shape better to stay readable. */
 const SWAY = 0.06;
 const PHONE_SWAY = 0.03;
+/** The same for the landing picture, in pixels at the usual grain size. */
+const HERO_SWAY = 10;
 /** Wind too weak to move a grain by a visible amount. */
 const CALM_WIND = 0.01;
 /** On a very large screen the cells grow rather than pass this many. */
@@ -54,6 +56,15 @@ export class Field {
   private readonly dust: number;
   /** How many grains, by rank, take part in pictures. */
   private readonly built: number;
+  /** Grains of this rank and above show only on the landing picture. */
+  private readonly shown: number;
+  /** Size of a grain against the usual one. */
+  private readonly grainScale: number;
+  /** The drifting light is worked out once for a block of this many cells each way, so it
+   *  looks and costs the same however fine the grains are. */
+  private readonly block: number;
+  private readonly blockColumns: number;
+  private readonly waves: Float64Array | null;
   private readonly fine: FineGrains;
   /** Which share of the picture grains the next frame moves, and the frames since anything changed. */
   private turn = 0;
@@ -84,20 +95,31 @@ export class Field {
     private readonly textTops: readonly number[] = [],
   ) {
     this.phone = width < PHONE_BREAKPOINT;
-    this.cell = Math.max(HERO_LOOK.cellSize, Math.sqrt((width * height) / MOST_CELLS));
+    const grain = this.phone ? HERO_LOOK.phoneCellSize : HERO_LOOK.cellSize;
+    this.cell = Math.max(grain, Math.sqrt((width * height) / MOST_CELLS));
+    this.grainScale = grain / HERO_LOOK.cellSize;
+    this.block = Math.round(1 / this.grainScale);
     this.dust = this.phone ? PHONE_DUST : this.cell / 2;
     this.columns = Math.ceil(width / this.cell);
     const rows = Math.ceil(height / this.cell);
     const cells = (this.cells = this.columns * rows);
-    const builders = Math.floor(cells * (this.phone ? PHONE_BUILT_SHARE : BUILT_SHARE));
+    const share = this.phone ? PHONE_BUILT_SHARE : BUILT_SHARE;
+    const most = this.phone ? PHONE_GRAINS : cells;
+    const builders = Math.min(most, Math.floor(cells * share));
+    // Finer cells must not crowd the background behind a picture.
+    const background = Math.ceil(cells * (1 - share) * this.grainScale ** 2);
     this.built = Math.max(builders, this.phone ? PHONE_GRAINS : DESKTOP_GRAINS);
+    this.shown = this.built + background;
     const count = (this.count = cells + this.built - builders);
     this.data = new Float32Array(count * 4);
     this.random = new Float32Array(cells * 4);
     this.rank = new Int32Array(cells);
     this.threshold = new Float32Array(cells);
-    this.driftDown = new Float64Array(this.columns);
-    this.driftAcross = new Float64Array(rows);
+    this.blockColumns = Math.ceil(this.columns / this.block);
+    this.driftDown = new Float64Array(this.blockColumns);
+    this.driftAcross = new Float64Array(Math.ceil(rows / this.block));
+    this.waves =
+      this.block > 1 ? new Float64Array(this.driftDown.length * this.driftAcross.length) : null;
     this.scatterColumn = new Float64Array(this.columns);
     this.scatterRow = new Float64Array(rows);
     const fineData = this.data.subarray(cells * 4);
@@ -169,11 +191,19 @@ export class Field {
     const turn = (this.turn = (this.turn + 1) % stride);
     if (moves)
       this.fine.compute({ from: leaving, to: arriving, travel, sway }, pointer, stride, turn);
+    if (!fromPicture.formation && travel <= 0) {
+      this.landing(time, wind, pointer);
+      return moves;
+    }
     const pictures = !!fromPicture.formation && !!toPicture.formation;
     for (let i = 0; i < cells; i++) {
       const order = rank[i];
-      if (pictures && order < built && (!moves || i % stride !== turn)) continue;
+      if ((pictures ? order < built : travelling) && (!moves || i % stride !== turn)) continue;
       const i4 = i * 4;
+      if (pictures && order >= this.shown) {
+        data.fill(0, i4, i4 + 4);
+        continue;
+      }
       const column = i % columns;
       const row = (i / columns) | 0;
       const homeX = (column + 0.5) * cell;
@@ -215,7 +245,9 @@ export class Field {
       if (arrived > 0 && arrived < 1 && !(home && fromPicture.formation && toPicture.formation))
         this.scatter(moving, arrived, column, row, chance);
       if (!home || (!fromPicture.formation && arrived < 1)) {
-        moving.y += (chance - 0.3) * (fromPicture.formation || arrived > 0 ? sway : wind * 10);
+        moving.y +=
+          (chance - 0.3) *
+          (fromPicture.formation || arrived > 0 ? sway : wind * HERO_SWAY * this.grainScale);
         if (!startsHome) pushGrain(moving, pointer);
       }
       data[i4] = moving.x;
@@ -224,6 +256,25 @@ export class Field {
       data[i4 + 3] = moving.brightness;
     }
     return moves;
+  }
+
+  /** The landing picture at rest: every grain in its cell, moved only by the wind. */
+  private landing(time: number, wind: number, pointer: FilmPointer): void {
+    const { cells, columns, cell, random, data, portrait } = this;
+    const sway = wind * HERO_SWAY * this.grainScale;
+    for (let i = 0; i < cells; i++) {
+      const i4 = i * 4;
+      const column = i % columns;
+      const row = (i / columns) | 0;
+      const x = (column + 0.5) * cell;
+      const y = (row + 0.5) * cell;
+      const light = this.heroLight(x - pointer.lightX, y - pointer.lightY);
+      const wave = this.wave(column, row, time);
+      data[i4] = x;
+      data[i4 + 1] = y + (random[i4 + 1] - 0.3) * sway;
+      data[i4 + 2] = cell;
+      data[i4 + 3] = heroBrightness(portrait, this.heroDither, i, wave, light);
+    }
   }
 
   /** Whether the picture's grains still have somewhere to go since the last frames. */
@@ -245,11 +296,14 @@ export class Field {
   }
 
   private prepareWave(time: number): void {
-    const { driftDown, driftAcross } = this;
+    const { driftDown, driftAcross, waves, blockColumns } = this;
     for (let row = 0; row < driftAcross.length; row++)
       driftAcross[row] = 6 * Math.sin(row * 0.08 + time * 0.6);
     for (let column = 0; column < driftDown.length; column++)
       driftDown[column] = 6 * Math.cos(column * 0.09 - time * 0.5);
+    if (!waves) return;
+    for (let i = 0; i < waves.length; i++)
+      waves[i] = this.drift(i % blockColumns, (i / blockColumns) | 0, time);
   }
 
   private prepareScatter(from: number): void {
@@ -262,6 +316,12 @@ export class Field {
 
   /** The slow wave of light that drifts over the grains at rest. */
   private wave(column: number, row: number, time: number): number {
+    const { waves, block } = this;
+    if (!waves) return this.drift(column, row, time);
+    return waves[((row / block) | 0) * this.blockColumns + ((column / block) | 0)];
+  }
+
+  private drift(column: number, row: number, time: number): number {
     const across = column + this.driftAcross[row];
     const down = row + this.driftDown[column];
     return (
@@ -332,7 +392,7 @@ export class Field {
       const light = this.heroLight(homeX - pointer.lightX, homeY - pointer.lightY);
       return heroBrightness(this.portrait, this.heroDither, i, wave, light);
     }
-    if (order < this.built) return 0;
+    if (order < this.built || order >= this.shown) return 0;
     const { width, phone } = this;
     const text = phone
       ? this.phoneText(homeY, box)

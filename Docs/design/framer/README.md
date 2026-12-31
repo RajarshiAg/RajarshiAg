@@ -44,6 +44,9 @@ Raj, 2026-12-31, after trying the site on a phone:
 - Pictures use much finer grains than the Framer version, on every screen size, and
   fast scrolling blows them about less, so they stay sharp in motion. The dials are
   at the top of `src/app/film/picture-grain.film.ts` and `field.film.ts`. The hero
-  portrait keeps its own grain size.
+  portrait keeps its own grain size on desktop and tablet. On phones its grains are a third
+  of that size (`phoneCellSize` in `hero-look.film.ts`), so the face is recognisable.
 - Auction classification shows whole pages passing three checks.
-- An Autoplay button scrolls the journey by itself. Any input takes over at once.
+- An autoplay button, made of grains that change between a play and a pause mark inside a
+  ring that fills with the journey, scrolls the page by itself. It leaves the scene it is
+  pressed in straight away, then goes at a reading pace. Any scroll, touch or click takes over.

@@ -7,6 +7,8 @@ import type { PortraitTones } from '../interfaces/portrait-tones.interface';
 export const HERO_LOOK = {
   /** Size of one grain in CSS pixels: 6 fine, 8 halftone, 10 newspaper print. */
   cellSize: 6,
+  /** The same on a phone, where the face is small and needs finer grains to be recognised. */
+  phoneCellSize: 2,
   face: {
     /** 0.65 moody, 0.72 balanced, 0.85 bright. */
     brightness: 0.72,

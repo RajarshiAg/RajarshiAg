@@ -8,14 +8,22 @@ import { FilmClock } from './film-clock.service';
 const SECONDS = SCENES.map(readingSeconds);
 /** Screens per second between scenes, where there is nothing to read. */
 const PASSING_SPEED = 0.45;
+/** Screens per second out of the scene it starts in, so that a press shows at once. */
+const STARTING_SPEED = 0.7;
 /** Share of a scene over which the pace changes from passing to reading, and back. */
 const ARRIVING = 0.12;
 const LEAVING = 0.88;
 /** How quickly the page picks up a new pace, per second. */
 const EASE_RATE = 3;
 const LONGEST_STEP = 0.05;
-/** Further than this from where the page was put, someone else has scrolled it. */
+/** How far the page may lag behind where it was put before someone else must have scrolled
+ *  it: a few pixels, and what it covers in this many seconds. Some browsers report late. */
 const NUDGED_PX = 4;
+const LATE_SECONDS = 0.25;
+/** Keys that scroll or move about the page. Others, as for a screenshot, stop nothing. */
+const TAKE_OVER_KEYS = new Set(
+  'ArrowUp ArrowDown PageUp PageDown Home End Tab Escape Enter'.split(' ').concat(' '),
+);
 
 /** Scrolls the page by itself at a reading pace until the reader takes over. */
 @Service()
@@ -25,6 +33,8 @@ export class AutoScroll {
   private readonly clock = inject(FilmClock);
   private position = 0;
   private speed = 0;
+  /** The scene it was started in, which the reader has already seen. */
+  private startScene = 0;
   private previousFrame = 0;
   private stopFrames?: () => void;
   private controls?: Element;
@@ -34,15 +44,17 @@ export class AutoScroll {
   play(controls: Element): void {
     if (this.playing()) return;
     this.controls = controls;
-    if (scrollY >= this.end() - 1) scrollTo({ top: 0, behavior: 'instant' });
+    const restart = scrollY >= this.end() - 1;
+    if (restart) scrollTo({ top: 0, behavior: 'instant' });
     this.position = scrollY;
-    this.speed = 0;
+    this.speed = STARTING_SPEED / 2;
+    this.startScene = restart ? 0 : this.clock.chapter();
     this.previousFrame = 0;
     this.playing.set(true);
     this.stopFrames = this.clock.onFrame(this.step);
     addEventListener('wheel', this.takeOver, { passive: true });
     addEventListener('pointerdown', this.takeOver);
-    addEventListener('keydown', this.takeOver);
+    addEventListener('keydown', this.takeOverByKey);
     document.addEventListener('visibilitychange', this.pause);
     // A phone would dim its screen while the page plays. Not every browser can stop that.
     this.wakeLock = navigator.wakeLock?.request('screen').catch(() => undefined);
@@ -54,7 +66,7 @@ export class AutoScroll {
     this.stopFrames?.();
     removeEventListener('wheel', this.takeOver);
     removeEventListener('pointerdown', this.takeOver);
-    removeEventListener('keydown', this.takeOver);
+    removeEventListener('keydown', this.takeOverByKey);
     document.removeEventListener('visibilitychange', this.pause);
     void this.wakeLock?.then((lock) => lock?.release());
   };
@@ -63,10 +75,15 @@ export class AutoScroll {
     if (!this.controls?.contains(event.target as Node)) this.pause();
   };
 
+  private readonly takeOverByKey = (event: KeyboardEvent): void => {
+    if (TAKE_OVER_KEYS.has(event.key)) this.takeOver(event);
+  };
+
   private readonly step = (now: number): void => {
     const elapsed = this.previousFrame ? (now - this.previousFrame) / 1000 : 0;
     this.previousFrame = now;
-    if (Math.abs(scrollY - this.position) > NUDGED_PX) {
+    const late = this.speed * this.clock.stageHeight * LATE_SECONDS;
+    if (Math.abs(scrollY - this.position) > NUDGED_PX + late) {
       this.pause();
       return;
     }
@@ -83,6 +100,8 @@ export class AutoScroll {
   /** Screens per second here: slow enough to read the scene, quicker between scenes. */
   private pace(): number {
     const scene = this.clock.chapter();
+    // Lingering here would look as if nothing had started.
+    if (scene === this.startScene) return STARTING_SPEED;
     const progress = clamp(this.clock.progress(scene));
     const reading = (this.clock.span(scene) * (LEAVING - ARRIVING)) / SECONDS[scene];
     const passing =

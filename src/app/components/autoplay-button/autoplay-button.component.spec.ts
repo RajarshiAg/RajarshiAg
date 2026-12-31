@@ -13,7 +13,10 @@ describe('AutoplayButton', () => {
   const render = async () => {
     TestBed.configureTestingModule({
       providers: [
-        { provide: FilmClock, useValue: { mode: signal('film'), calm } },
+        {
+          provide: FilmClock,
+          useValue: { mode: signal('film'), calm, onFrame: () => () => undefined },
+        },
         { provide: AutoScroll, useValue: autoScroll },
       ],
     });
@@ -25,12 +28,13 @@ describe('AutoplayButton', () => {
 
   it('plays, then offers to pause', async () => {
     const { fixture, button } = await render();
+    expect(button()?.getAttribute('aria-label')).toBe('Autoplay the journey');
     button()?.click();
     expect(autoScroll.play).toHaveBeenCalledWith(fixture.nativeElement);
 
     playing.set(true);
     await fixture.whenStable();
-    expect(button()?.textContent?.trim()).toBe('Pause');
+    expect(button()?.getAttribute('aria-label')).toBe('Pause autoplay');
     button()?.click();
     expect(autoScroll.pause).toHaveBeenCalled();
   });

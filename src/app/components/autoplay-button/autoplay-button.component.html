@@ -1,12 +1,11 @@
 @if (offered()) {
-  <button type="button" (click)="toggle()">
-    <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-      @if (playing()) {
-        <path d="M2 1h3v10H2zM7 1h3v10H7z" />
-      } @else {
-        <path d="M2 1l9 5-9 5z" />
-      }
-    </svg>
-    {{ playing() ? 'Pause' : 'Autoplay' }}
+  <button
+    type="button"
+    [attr.aria-label]="playing() ? 'Pause autoplay' : 'Autoplay the journey'"
+    (click)="toggle()"
+    (pointerenter)="hovered.set($event.pointerType === 'mouse')"
+    (pointerleave)="hovered.set(false)"
+  >
+    <canvas #mark aria-hidden="true"></canvas>
   </button>
 }

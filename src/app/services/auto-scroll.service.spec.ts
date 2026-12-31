@@ -48,8 +48,33 @@ describe('AutoScroll', () => {
     expect(scrollY).toBeGreaterThan(110);
   });
 
-  it.each(['wheel', 'pointerdown', 'keydown'])('gives way to a %s at once', (type) => {
-    document.body.dispatchEvent(new Event(type, { bubbles: true }));
+  it('leaves the scene it starts in without lingering', () => {
+    run(120);
+    expect(scrollY).toBeGreaterThan(700);
+  });
+
+  it('carries on when the browser reports the scroll position late', () => {
+    const put: number[] = [100, 100];
+    vi.stubGlobal('scrollTo', ({ top = 0 }: ScrollToOptions) => {
+      put.push(top);
+      vi.stubGlobal('scrollY', put.at(-3));
+    });
+    run(120);
+    expect(auto.playing()).toBe(true);
+    expect(scrollY).toBeGreaterThan(700);
+  });
+
+  it('is not stopped by a key that scrolls nothing', () => {
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Meta', bubbles: true }));
+    expect(auto.playing()).toBe(true);
+  });
+
+  it.each([
+    new Event('wheel', { bubbles: true }),
+    new Event('pointerdown', { bubbles: true }),
+    new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }),
+  ])('gives way to the reader at once', (input) => {
+    document.body.dispatchEvent(input);
     expect(auto.playing()).toBe(false);
     expect(stopFrames).toHaveBeenCalled();
   });

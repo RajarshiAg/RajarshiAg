@@ -1,10 +1,8 @@
-@use '../../styles/mixins' as *;
-
-/* Sits in the chapter footer's bar, at its right end. */
+/* Stands on the chapter footer's bar, at its right end, and rises a little above it. */
 :host {
   position: fixed;
-  right: var(--gutter, 24px);
-  bottom: 0;
+  right: calc(var(--gutter, 24px) - 8px);
+  bottom: 5px;
   z-index: 6;
 }
 
@@ -13,33 +11,22 @@
 }
 
 button {
-  @include text-size(14);
-
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 44px;
-  margin-right: -12px;
-  padding: 0 12px;
+  display: block;
+  padding: 0;
   border: 0;
-  background: none;
-  color: var(--bronze);
-  font-family: inherit;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  border-radius: 50%;
+  background: var(--ink);
   cursor: pointer;
   // Quick taps must not zoom the page.
   touch-action: manipulation;
 
-  &:hover {
-    color: var(--paper);
-  }
-
-  &:focus-visible {
-    outline-offset: -3px;
+  &:active {
+    transform: scale(0.94);
   }
 }
 
-svg {
-  fill: currentColor;
+canvas {
+  display: block;
+  width: 52px;
+  height: 52px;
 }
