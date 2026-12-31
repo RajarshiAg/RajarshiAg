@@ -18,6 +18,9 @@ export class App {
     // The root scroll container is the document, so the one Lenis instance and
     // its one rAF loop belong to the root component — not to a page that a
     // route change could swap out from under the scroll position.
-    afterNextRender(() => initSmoothScroll(destroyRef, scroll));
+    // The new page at /next scrolls natively. This goes when it becomes the home page (#18).
+    afterNextRender(() => {
+      if (location.pathname !== '/next') initSmoothScroll(destroyRef, scroll);
+    });
   }
 }

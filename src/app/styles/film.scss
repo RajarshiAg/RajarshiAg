@@ -1,0 +1,76 @@
+/* How scenes lie on the page.
+
+   By default a scene is a plain block, so the page reads top to bottom with no
+   script. While the page is a film each scene becomes a long track that overlaps
+   the next by one screen, and its pin hands straight over to the next pin.
+
+   `--span` is the scene's scroll length in screens. Lengths use svh, which a
+   phone's toolbars do not change as they come and go, so nothing jumps. */
+@use './mixins' as *;
+
+.journey {
+  --gutter: 90px;
+
+  position: relative;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: 'Outfit', system-ui, sans-serif;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+
+  @include tablet-down {
+    --gutter: 60px;
+  }
+
+  @include phone {
+    --gutter: 24px;
+  }
+}
+
+.scene {
+  position: relative;
+}
+
+.pin {
+  display: flex;
+  align-items: center;
+  padding: 64px var(--gutter);
+}
+
+.js .journey[data-mode='film'] {
+  .scene {
+    height: calc((var(--span) + 1) * 100svh);
+    margin-top: -100svh;
+    /* Scenes overlap. Only links and buttons take the pointer. */
+    pointer-events: none;
+  }
+
+  .scene:first-of-type {
+    margin-top: 0;
+  }
+
+  .pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding-block: 0;
+
+    @include phone {
+      align-items: flex-end;
+      padding-bottom: 64px;
+    }
+  }
+
+  :is(a, button) {
+    pointer-events: auto;
+  }
+
+  [data-unseen='true'] :is(a, button) {
+    pointer-events: none;
+  }
+}
+
+.journey[data-mode='flow'] [data-motion] {
+  opacity: 1 !important;
+  transform: none !important;
+}

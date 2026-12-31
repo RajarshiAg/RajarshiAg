@@ -1,0 +1,58 @@
+@use '../../styles/mixins' as *;
+
+:host {
+  display: block;
+}
+
+.probe {
+  position: fixed;
+  top: 0;
+  width: 0;
+  height: 100svh;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+main {
+  position: relative;
+  z-index: 1;
+}
+
+.column {
+  width: 42%;
+  max-width: 560px;
+
+  @include tablet-down {
+    width: 50%;
+  }
+
+  @include phone {
+    width: 100%;
+  }
+}
+
+.column-right {
+  margin-left: auto;
+}
+
+.column-centre {
+  margin-inline: auto;
+  text-align: center;
+}
+
+h2 {
+  margin: 0;
+  font-family: inherit;
+  font-size: 56px;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+
+  @include tablet-down {
+    font-size: 40px;
+  }
+
+  @include phone {
+    font-size: 34px;
+  }
+}

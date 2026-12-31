@@ -44,3 +44,11 @@
   --hair: rgba(237, 231, 214, 0.18);
   --hair-2: rgba(237, 231, 214, 0.08);
 }
+
+/* The locked design's four colours (Docs/design/framer/layout-spec.md). */
+:root {
+  --ink: #0e0e0e;
+  --paper: #ede7d6;
+  --paper-dim: #a29a87;
+  --bronze: #cb9c5e;
+}

@@ -1,0 +1,68 @@
+@use '../../styles/mixins' as *;
+
+:host {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100lvh;
+  overflow: hidden;
+  background: var(--ink);
+  pointer-events: none;
+}
+
+:host-context(html:not(.js)) {
+  display: none;
+}
+
+/* A plain page scrolls its text over the grains, so they stay faint. */
+:host([data-mode='flow']) {
+  opacity: 0.2;
+
+  .labels {
+    display: none;
+  }
+}
+
+canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  padding: 3px 8px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  &.big {
+    font-size: 26px;
+  }
+}
+
+@media (max-width: 999.98px) {
+  span {
+    font-size: 11px;
+
+    &.big {
+      font-size: 17px;
+    }
+  }
+}
+
+@include phone {
+  span {
+    padding: 1px 6px;
+  }
+}

@@ -1,0 +1,23 @@
+<app-grain-film />
+<div #probe class="probe" aria-hidden="true"></div>
+
+<main>
+  @for (scene of scenes; track $index) {
+    <section [appScene]="$index" [style.--span]="scene.span">
+      <div class="pin">
+        <div
+          class="column"
+          [class.column-centre]="scene.side === 0"
+          [class.column-right]="scene.side === -1"
+          [appMotion]="scene.motion"
+        >
+          <h2
+            [appScrollWords]="scene.headline"
+            [from]="scene.window[0]"
+            [to]="scene.window[1]"
+          ></h2>
+        </div>
+      </div>
+    </section>
+  }
+</main>

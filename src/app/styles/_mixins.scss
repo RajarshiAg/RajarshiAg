@@ -46,3 +46,19 @@ $bp-wide: 960px;
     @content;
   }
 }
+
+/* The locked design's two breakpoints. Desktop styles are the default. */
+$bp-phone: 809.98px;
+$bp-tablet: 1199.98px;
+
+@mixin tablet-down {
+  @media (max-width: $bp-tablet) {
+    @content;
+  }
+}
+
+@mixin phone {
+  @media (max-width: $bp-phone) {
+    @content;
+  }
+}
