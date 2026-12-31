@@ -55,7 +55,7 @@ every request (including the server's own), and a wildcard turns the guard off.
 
 - `Docs/design/BRIEF.md` — the design contract
 - `Docs/design/PALETTE.md` — the token source of truth
-- `PRODUCT.md` — the only source for every figure and its conditions
+- `PRODUCT.md` — the only source for every figure and its conditions (gitignored, local only)
 - `.scratch/` — current specs, tickets and verification evidence
 
 ## Additional Resources

@@ -60,3 +60,7 @@ src/**/*.js
 /.claude/skills/
 /skills-lock.json
 *:Zone.Identifier
+
+# Private working notes and resume drafts — keep local, never commit
+/PRODUCT.md
+/Docs/*.docx
