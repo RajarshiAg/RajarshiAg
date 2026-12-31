@@ -37,6 +37,36 @@
   padding: 64px var(--gutter);
 }
 
+/* The text of one scene. The picture takes the other side; on a phone it sits above. */
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 42%;
+  max-width: 560px;
+
+  @include tablet-down {
+    width: 50%;
+  }
+
+  @include phone {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.column-right {
+  margin-left: auto;
+}
+
+.column-centre {
+  align-items: center;
+  width: auto;
+  max-width: 100%;
+  margin-inline: auto;
+  text-align: center;
+}
+
 .js .journey[data-mode='film'] {
   .scene {
     height: calc((var(--span) + 1) * 100svh);
@@ -57,6 +87,23 @@
 
     @include phone {
       align-items: flex-end;
+      padding-bottom: 64px;
+    }
+  }
+
+  /* Title cards sit in the middle of a phone, not under a picture. */
+  .pin:has(> .column-centre) {
+    @include phone {
+      align-items: center;
+      padding-bottom: 0;
+    }
+  }
+
+  .scene-hero .pin {
+    align-items: flex-end;
+    padding-bottom: 104px;
+
+    @include phone {
       padding-bottom: 64px;
     }
   }

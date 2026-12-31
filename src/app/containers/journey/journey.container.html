@@ -3,20 +3,60 @@
 
 <main>
   @for (scene of scenes; track $index) {
-    <section [appScene]="$index" [style.--span]="scene.span">
+    <section
+      [appScene]="$index"
+      [style.--span]="scene.span"
+      [class.scene-hero]="scene.content.kind === 'hero'"
+    >
       <div class="pin">
-        <div
-          class="column"
-          [class.column-centre]="scene.side === 0"
-          [class.column-right]="scene.side === -1"
-          [appMotion]="scene.motion"
-        >
-          <h2
-            [appScrollWords]="scene.headline"
-            [from]="scene.window[0]"
-            [to]="scene.window[1]"
-          ></h2>
-        </div>
+        @switch (scene.content.kind) {
+          @case ('hero') {
+            <app-hero-text class="column" [scene]="scene.content" />
+          }
+          @case ('belief') {
+            <app-belief-text
+              class="column"
+              appMotion="column"
+              [class.column-right]="scene.side === -1"
+              [scene]="scene.content"
+            />
+          }
+          @case ('title') {
+            <app-title-card
+              class="column column-centre"
+              appMotion="column"
+              [scene]="scene.content"
+              [phoneSize]="scene.content.headline.length > 10 ? 54 : 64"
+            />
+          }
+          @case ('episode') {
+            <app-episode-text
+              class="column"
+              appMotion="column"
+              [class.column-right]="scene.side === -1"
+              [scene]="scene.content"
+            />
+          }
+          @case ('proof') {
+            <app-proof-text
+              class="column"
+              appMotion="column"
+              [class.column-right]="scene.side === -1"
+              [scene]="scene.content"
+            />
+          }
+          @case ('about') {
+            <app-about-text
+              class="column"
+              appMotion="column"
+              [class.column-right]="scene.side === -1"
+              [scene]="scene.content"
+            />
+          }
+          @case ('contact') {
+            <app-contact-text class="column" [scene]="scene.content" [links]="contactLinks" />
+          }
+        }
       </div>
     </section>
   }

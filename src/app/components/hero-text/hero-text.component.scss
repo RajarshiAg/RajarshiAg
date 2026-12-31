@@ -1,0 +1,95 @@
+@use '../../styles/mixins' as *;
+
+:host {
+  gap: 30px;
+
+  @include phone {
+    gap: 18px;
+  }
+}
+
+// The landing column is wider than the others, so it must outrank `.column`.
+:host(.column) {
+  width: 60%;
+  max-width: 720px;
+
+  @include phone {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-family: 'Dancing Script', cursive;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+
+  @include text-size(164, 104, 84);
+
+  span {
+    display: block;
+  }
+}
+
+.titles {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-wrap: pretty;
+}
+
+.title {
+  color: var(--bronze);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+
+  @include text-size(32, 26, 24);
+}
+
+.other-titles {
+  font-weight: 500;
+
+  @include text-size(19, 17, 15);
+}
+
+.subhead {
+  max-width: 460px;
+
+  @include text-size(19, 17, 15);
+
+  @include phone {
+    color: var(--paper-dim);
+  }
+}
+
+// The opening, once a page load. `translate` leaves `transform` to the scroll motion.
+@include allows-motion {
+  :host-context(.js) {
+    h1,
+    .titles {
+      animation: hero-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    h1 {
+      animation-delay: 550ms;
+    }
+
+    .titles {
+      animation-delay: 850ms;
+    }
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    translate: 0 44px;
+  }
+}

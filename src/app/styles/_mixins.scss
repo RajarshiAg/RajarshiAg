@@ -1,3 +1,5 @@
+@use 'sass:math';
+
 /* Breakpoints and the media queries built on them.
 
    Emits nothing on its own, so a component may @use it freely — unlike
@@ -60,5 +62,23 @@ $bp-tablet: 1199.98px;
 @mixin phone {
   @media (max-width: $bp-phone) {
     @content;
+  }
+}
+
+/* A text size on desktop, tablet and phone, given in the design's pixels and
+   written in rem so it follows the reader's own text size. */
+@mixin text-size($desktop, $tablet: $desktop, $phone: $tablet) {
+  font-size: math.div($desktop, 16) * 1rem;
+
+  @if $tablet != $desktop {
+    @include tablet-down {
+      font-size: math.div($tablet, 16) * 1rem;
+    }
+  }
+
+  @if $phone != $tablet {
+    @include phone {
+      font-size: math.div($phone, 16) * 1rem;
+    }
   }
 }

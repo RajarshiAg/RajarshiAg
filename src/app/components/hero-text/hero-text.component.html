@@ -1,0 +1,12 @@
+<h1 appMotion="heroName">
+  @for (line of nameLines(); track $index) {
+    <span>{{ line }}</span
+    >&ngsp;
+  }
+</h1>
+
+<div class="titles" appMotion="heroText">
+  <p class="title">{{ scene().title }}</p>
+  <p class="other-titles">{{ scene().otherTitles }}</p>
+  <p class="subhead">{{ scene().subhead }}</p>
+</div>

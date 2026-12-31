@@ -1,0 +1,8 @@
+<h2 class="role" appMotion="role">{{ scene().role }}</h2>
+<h3 class="headline" [appScrollWords]="scene().headline" [from]="0.08" [to]="0.4"></h3>
+<p class="evidence" appMotion="evidence">{{ scene().evidence }}</p>
+<p class="learning" appMotion="beat3">{{ scene().learning }}</p>
+<app-figure-row appMotion="figures" [figures]="scene().figures" />
+<div appMotion="figures">
+  <ng-content />
+</div>

@@ -1,0 +1,48 @@
+@use '../../styles/mixins' as *;
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+dl {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 28px;
+  margin: 0;
+
+  @include tablet-down {
+    gap: 20px;
+  }
+
+  @include phone {
+    gap: 28px;
+  }
+}
+
+/* The label comes first for screen readers, the value first on screen.
+   flex-end is the top here, which keeps the values level. */
+div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+dt {
+  color: var(--paper-dim);
+  @include text-size(14, 14, 13);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+dd {
+  margin: 0;
+  color: var(--bronze);
+  @include text-size(32, 26, 24);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}

@@ -1,0 +1,26 @@
+@use '../../styles/mixins' as *;
+@use '../../styles/scene-text' as *;
+
+:host {
+  gap: 24px;
+
+  @include tablet-down {
+    gap: 18px;
+  }
+
+  @include phone {
+    gap: 14px;
+  }
+}
+
+.role {
+  @include role;
+}
+
+.headline {
+  @include headline(48, 36, 30);
+}
+
+.evidence {
+  @include body(18, 17, 16);
+}
