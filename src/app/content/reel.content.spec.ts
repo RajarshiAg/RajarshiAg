@@ -35,7 +35,9 @@ describe('published figures', () => {
   it('publishes the headcount change without its reasons', () => {
     const headcount = IMPACT.find((m) => /headcount/i.test(m.label));
     expect(headcount).toBeDefined();
-    expect(headcount!.condition).not.toMatch(/layoff|redundan|maternity|leave|left|resign/i);
+    expect(headcount!.condition).toBe(
+      'While coverage went from UK/DACH and US to NA, EMEA and APAC.',
+    );
   });
 
   it('publishes the ~90%-faster figure once, on one pipeline only', () => {

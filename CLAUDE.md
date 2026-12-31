@@ -135,6 +135,8 @@ build, tests, review, and verification — they do NOT re-derive design.
   its §4 anti-goals and §7 constraints as hard acceptance criteria.
 - `Docs/reference/DIRECTION.md` — pinned palette, type, and motion references.
 - `PRODUCT.md` — the only source of truth for every figure and its conditions.
+  Gitignored, so it exists only on the owner's machine: if it is missing, ask the
+  owner for the figure and never commit the file.
 - `profile.yaml` — identity and contact data.
 
 **Rules for ECC skills operating in this repo:**
