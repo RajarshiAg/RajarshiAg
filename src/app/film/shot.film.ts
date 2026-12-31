@@ -1,10 +1,14 @@
 import type { Shot } from '../interfaces';
+import { SCENE_PICTURES } from './scenes.film';
 
 /** How many screens of scroll the change from one scene to the next takes. */
 export const FADE = 0.45;
 const USUAL_SPAN = 1.4;
 /** The pose of a scene that holds still. */
 export const STILL_PROGRESS = 0.7;
+
+const paced = (scene: number, progress: number): number =>
+  progress * (SCENE_PICTURES[scene].pace ?? 1);
 
 /**
  * Which two pictures are on stage, and how far the grains are between them. The
@@ -26,8 +30,8 @@ export function shotAt(scene: number, progress: number, span: number, lastScene:
     from,
     to,
     travel,
-    fromProgress: from === scene ? progress : 1,
-    toProgress: to === scene ? progress : 0,
+    fromProgress: paced(from, from === scene ? progress : 1),
+    toProgress: paced(to, to === scene ? progress : 0),
   };
 }
 

@@ -9,4 +9,6 @@ export interface ScenePicture {
   /** Chapter name shown in the footer. */
   readonly name: string;
   readonly labels?: readonly PictureLabel[];
+  /** Below 1, a picture that ends early plays slower, to keep moving while the text holds. */
+  readonly pace?: number;
 }

@@ -29,8 +29,10 @@ describe('TEXT_MOTION', () => {
 
   // Copied from the prototype's text timing.
   it('keeps the locked design timing', () => {
+    // The prototype dims the last of two beats while it is still being read.
+    const { lastOfTwo: _, ...designed } = TEXT_MOTION;
     const table = Object.fromEntries(
-      Object.entries(TEXT_MOTION).map(([name, f]) => [name, [f.stops, f.opacity, f.y]]),
+      Object.entries(designed).map(([name, f]) => [name, [f.stops, f.opacity, f.y]]),
     );
 
     expect(table).toEqual({

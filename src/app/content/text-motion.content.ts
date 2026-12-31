@@ -11,6 +11,7 @@ export const TEXT_MOTION: Readonly<Record<TextMotion, Keyframes>> = {
   // Beats stay on the page. The one being read is at full strength.
   beat1: { stops: [0.27, 0.34, 0.45, 0.5], opacity: [0, 1, 1, 0.58], y: [36, 0, 0, 0] },
   beat2: { stops: [0.43, 0.5, 0.61, 0.66], opacity: [0, 1, 1, 0.58], y: [36, 0, 0, 0] },
+  lastOfTwo: { stops: [0.43, 0.5], opacity: [0, 1], y: [36, 0] },
   beat3: { stops: [0.59, 0.66], opacity: [0, 1], y: [36, 0] },
   figures: { stops: [0.68, 0.76], opacity: [0, 1], y: [30, 0] },
   finale: { stops: [0.3, 0.62], opacity: [0, 1], y: [60, 0] },

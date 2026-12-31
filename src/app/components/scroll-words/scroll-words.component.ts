@@ -11,7 +11,6 @@ import {
 
 import { Scene } from '../../directives/scene.directive';
 import { interpolate } from '../../helpers/keyframes.helper';
-import { FilmClock } from '../../services/film-clock.service';
 
 const DIM = 0.35;
 /** A word's ramp overlaps its neighbours, and is never too short to be seen. */
@@ -39,7 +38,6 @@ export class ScrollWords {
   private readonly spans = viewChildren<ElementRef<HTMLElement>>('word');
 
   constructor() {
-    const clock = inject(FilmClock);
     const scene = inject(Scene);
     const destroyRef = inject(DestroyRef);
 
@@ -49,7 +47,7 @@ export class ScrollWords {
       const step = (this.to() - this.from()) / styles.length;
       const length = Math.max(step * OVERLAP, SHORTEST_RAMP);
       const written: string[] = [];
-      const stop = clock.onProgress(scene.index(), (progress) => {
+      const stop = scene.onText((progress) => {
         styles.forEach((style, word) => {
           const lit = this.from() + step * word;
           const opacity = interpolate(

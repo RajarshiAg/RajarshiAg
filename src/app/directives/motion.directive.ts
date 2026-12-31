@@ -2,7 +2,6 @@ import { DestroyRef, Directive, ElementRef, afterNextRender, inject, input } fro
 
 import { TEXT_MOTION } from '../content/text-motion.content';
 import { interpolate } from '../helpers/keyframes.helper';
-import { FilmClock } from '../services/film-clock.service';
 import type { TextMotion } from '../types/text-motion';
 import { Scene } from './scene.directive';
 
@@ -21,15 +20,15 @@ export class Motion {
 
   constructor() {
     const { style, dataset } = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-    const clock = inject(FilmClock);
     const scene = inject(Scene);
     const destroyRef = inject(DestroyRef);
 
     afterNextRender(() => {
       const { stops, opacity, y } = TEXT_MOTION[this.motion()];
-      const stop = clock.onProgress(scene.index(), (progress) => {
+      const stop = scene.onText((progress) => {
         const shown = interpolate(progress, stops, opacity);
         style.opacity = shown.toFixed(3);
+        style.setProperty('--shown', style.opacity);
         style.transform = `translateY(${interpolate(progress, stops, y).toFixed(2)}px)`;
         dataset['unseen'] = String(shown < UNSEEN);
       });

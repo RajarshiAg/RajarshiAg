@@ -10,8 +10,9 @@
   flex-direction: column;
   height: 44px;
   padding: 0 var(--gutter, 24px);
-  // Solid, so the name keeps its contrast whatever passes behind it.
-  background: var(--ink);
+  // Nearly solid, so the name keeps its contrast whatever passes behind it. A fully
+  // solid bar makes Chrome skip a strip of its height at the top of the canvas.
+  background: rgb(from var(--ink) r g b / 99%);
   pointer-events: none;
 }
 

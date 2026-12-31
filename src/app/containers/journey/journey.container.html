@@ -6,6 +6,7 @@
   @for (scene of scenes; track $index) {
     <section
       [appScene]="$index"
+      [timing]="scene.timing"
       [id]="'scene-' + $index"
       [style.--span]="scene.span"
       [class.scene-hero]="scene.content.kind === 'hero'"

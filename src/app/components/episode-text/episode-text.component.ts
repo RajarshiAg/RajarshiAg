@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 
 import { Motion } from '../../directives/motion.directive';
 import type { EpisodeScene } from '../../interfaces';
@@ -16,5 +16,7 @@ import { ScrollWords } from '../scroll-words/scroll-words.component';
 export class EpisodeText {
   readonly scene = input.required<EpisodeScene>();
 
-  protected readonly beatMotions: readonly TextMotion[] = ['beat1', 'beat2', 'beat3'];
+  protected readonly beatMotions = computed<readonly TextMotion[]>(() =>
+    this.scene().beats.length === 2 ? ['beat1', 'lastOfTwo'] : ['beat1', 'beat2', 'beat3'],
+  );
 }

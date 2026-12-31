@@ -23,10 +23,27 @@ h3 {
   @include headline(44, 32, 28);
 }
 
+.beats {
+  display: grid;
+  gap: inherit;
+}
+
 p {
   @include body(18, 16, 15, var(--paper));
 
   @include phone {
     line-height: 1.38;
+  }
+}
+
+/* A phone has no room for every beat at once, so each one takes the last one's
+   place. A read beat rests at 58%, which is stretched here to nothing. That also
+   holds the next beat back until the last one is gone. */
+@include phone {
+  @include allows-motion {
+    :host-context(.js .journey[data-mode='film']) p {
+      grid-area: 1 / 1;
+      opacity: calc((var(--shown) - 0.58) / 0.42) !important;
+    }
   }
 }

@@ -9,6 +9,8 @@ import { SLIM_BREAKPOINT, PHONE_BREAKPOINT } from './picture-box.film';
 /** On a phone the photograph runs past both edges, but leaves the text its half. */
 const PHONE_WIDTH = 1.12;
 const PHONE_HEIGHT = 0.54;
+/** Slightly above the stage: the photo has empty space over the hair. */
+const PHONE_TOP = -0.02;
 /** The share of the photograph's width that the face starts at, and how much it spans. */
 const FACE_LEFT = 0.256;
 const FACE_SPAN = 0.48;
@@ -30,7 +32,7 @@ function place(
   if (stageWidth < PHONE_BREAKPOINT) {
     const width = Math.min(columns * PHONE_WIDTH, pictureRows * PHONE_HEIGHT * ratio);
     const height = width / ratio;
-    return { x: (columns - width) / 2, y: pictureRows * 0.03, width, height, melt: 0.3 };
+    return { x: (columns - width) / 2, y: pictureRows * PHONE_TOP, width, height, melt: 0.3 };
   }
   let width = pictureRows * 0.96 * ratio;
   let x = columns - width * 0.9;

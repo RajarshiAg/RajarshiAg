@@ -5,28 +5,29 @@ import { SCENE_PICTURES } from './scenes.film';
 export const PHONE_BREAKPOINT = 810;
 /** Desktop stages narrower than this keep picture and labels out of the text column. */
 export const SLIM_BREAKPOINT = 1200;
-/** On phones, chapter text needs about this much room at the bottom. */
-const CHAPTER_TEXT_HEIGHT = 480;
+/** Room kept free above a phone's picture and between it and the text. */
+const PHONE_TOP = 26;
+const PHONE_GAP = 22;
+/** How tall a picture and its labels are, in units of its scale. */
+const PICTURE_HEIGHT = 2.35;
+/** Where text starts on a phone before it is measured, as a share of the stage. */
+const USUAL_TEXT_TOP = 0.45;
 
-/** Scenes whose chapter text sits under the picture on phones. */
-const isPhoneChapter = (scene: number): boolean =>
-  scene > 5 && scene !== 13 && scene !== 14 && scene < 21;
-
-function phoneChapterBox(width: number, height: number): PictureBox {
-  const room = Math.max(120, height - CHAPTER_TEXT_HEIGHT);
+/** On a phone the picture fills the room above its scene's text. */
+function phoneSideBox(width: number, height: number, measured: number): PictureBox {
+  const textTop = measured || height * USUAL_TEXT_TOP;
+  const room = Math.max(120, textTop - PHONE_TOP - PHONE_GAP);
   return {
     centreX: width * 0.5,
-    centreY: Math.min(height * 0.235, room * 0.545),
-    scale: Math.min(width * 0.4, height * 0.17, room * 0.45),
+    centreY: PHONE_TOP + room / 2,
+    scale: Math.min(width * 0.42, room / PICTURE_HEIGHT),
+    textTop,
   };
 }
 
-function phoneBox(side: number, width: number, height: number): PictureBox {
-  return {
-    centreX: width * 0.5,
-    centreY: side ? height * 0.235 : height * 0.5,
-    scale: side ? Math.min(width * 0.4, height * 0.17) : width * 0.5,
-  };
+function phoneBox(side: number, width: number, height: number, textTop: number): PictureBox {
+  if (side) return phoneSideBox(width, height, textTop);
+  return { centreX: width * 0.5, centreY: height * 0.5, scale: width * 0.5 };
 }
 
 function desktopBox(side: number, width: number, height: number): PictureBox {
@@ -39,10 +40,9 @@ function desktopBox(side: number, width: number, height: number): PictureBox {
   };
 }
 
-/** Where a scene's picture stands on a stage of the given size. */
-export function pictureBox(scene: number, width: number, height: number): PictureBox {
+/** Where a scene's picture stands on a stage of the given size. `textTop` matters on phones. */
+export function pictureBox(scene: number, width: number, height: number, textTop = 0): PictureBox {
   const { side } = SCENE_PICTURES[scene];
-  if (width < PHONE_BREAKPOINT && isPhoneChapter(scene)) return phoneChapterBox(width, height);
-  if (width < PHONE_BREAKPOINT) return phoneBox(side, width, height);
+  if (width < PHONE_BREAKPOINT) return phoneBox(side, width, height, textTop);
   return desktopBox(side, width, height);
 }

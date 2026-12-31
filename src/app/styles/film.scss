@@ -98,6 +98,14 @@
     }
   }
 
+  /* With its toolbar away a phone shows more of the page. The text shares that room out. */
+  .scene:not(.scene-hero) .column {
+    @include phone {
+      translate: 0 calc((100dvh - 100svh) / 2);
+      transition: translate 300ms ease-out;
+    }
+  }
+
   /* Title cards sit in the middle of a phone, not under a picture. */
   .pin:has(> .column-centre) {
     @include phone {

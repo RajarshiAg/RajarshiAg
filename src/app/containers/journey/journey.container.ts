@@ -21,12 +21,15 @@ import { ProofText } from '../../components/proof-text/proof-text.component';
 import { TitleCard } from '../../components/title-card/title-card.component';
 import { CONTACT_LINKS } from '../../content/contact.content';
 import { PROFILE } from '../../content/profile.generated.content';
-import { SCENES, SCENE_SPANS } from '../../content/scenes.content';
+import { SCENE_TIMING } from '../../content/scene-timing.content';
+import { SCENES } from '../../content/scenes.content';
 import { Motion } from '../../directives/motion.directive';
 import { Scene } from '../../directives/scene.directive';
+import { sceneSpan } from '../../helpers/scene-timing.helper';
 import { SCENE_PICTURES } from '../../film/scenes.film';
 import { FilmClock } from '../../services/film-clock.service';
 import { PageFit } from '../../services/page-fit.service';
+import { SteadyZoom } from '../../services/steady-zoom.service';
 
 @Component({
   selector: 'app-journey',
@@ -58,7 +61,8 @@ export class Journey {
   protected readonly contactLinks = CONTACT_LINKS;
   protected readonly scenes = SCENES.map((content, index) => ({
     content,
-    span: SCENE_SPANS[content.kind],
+    timing: SCENE_TIMING[content.kind],
+    span: sceneSpan(SCENE_TIMING[content.kind]),
     side: SCENE_PICTURES[index].side,
   }));
 
@@ -71,12 +75,14 @@ export class Journey {
 
     const page = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const fit = inject(PageFit);
+    const zoom = inject(SteadyZoom);
     const destroyRef = inject(DestroyRef);
 
     afterNextRender(() => {
       const probe = this.probe().nativeElement;
       destroyRef.onDestroy(this.clock.start(probe));
       destroyRef.onDestroy(fit.watch(probe, page));
+      destroyRef.onDestroy(zoom.watch());
     });
   }
 }

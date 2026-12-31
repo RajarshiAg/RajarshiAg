@@ -1,5 +1,8 @@
 import { DestroyRef, Directive, ElementRef, afterNextRender, inject, input } from '@angular/core';
 
+import { textProgress } from '../helpers/scene-timing.helper';
+import type { SceneTiming } from '../interfaces';
+import type { ProgressListener } from '../types/clock-listeners';
 import { FilmClock } from '../services/film-clock.service';
 
 /** Fainter than this, focused text counts as not showing. */
@@ -18,6 +21,8 @@ const READING_POINT = 0.8;
 export class Scene {
   readonly index = input.required<number>({ alias: 'appScene' });
 
+  readonly timing = input<SceneTiming>();
+
   private readonly clock = inject(FilmClock);
 
   constructor() {
@@ -26,6 +31,14 @@ export class Scene {
     afterNextRender({
       earlyRead: () => destroyRef.onDestroy(this.clock.register(this.index(), element)),
     });
+  }
+
+  /** Calls back with the text's progress, which stands still while the scene holds. */
+  onText(listener: ProgressListener): () => void {
+    const timing = this.timing();
+    return this.clock.onProgress(this.index(), (progress) =>
+      listener(timing && !this.clock.calm() ? textProgress(progress, timing) : progress),
+    );
   }
 
   /** Focus can land on a link whose scene is not showing. Show it. */

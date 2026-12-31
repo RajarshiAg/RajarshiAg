@@ -26,5 +26,6 @@ export type {
   TitleScene,
 } from './scene-content.interface';
 export type { ScenePicture } from './scene-picture.interface';
+export type { SceneTiming } from './scene-timing.interface';
 export type { SceneTrack } from './scene-track.interface';
 export type { Shot } from './shot.interface';

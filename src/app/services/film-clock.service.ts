@@ -16,6 +16,8 @@ const GLIDE_MS = 160;
 /** The pose a scene holds when the reader asked for less movement. */
 const CALM_PROGRESS = 0.8;
 
+const textOf = (scene: HTMLElement): HTMLElement | null => scene.querySelector('.column');
+
 /**
  * The one clock the whole page runs on.
  *
@@ -39,6 +41,9 @@ export class FilmClock {
   total = 0;
   /** Height of the visible stage with a phone's toolbars showing. */
   stageHeight = 1;
+
+  /** Where each scene's text starts, in pixels from the top of the stage. */
+  textTops: readonly number[] = [];
 
   private readonly tracks: (SceneTrack | undefined)[] = [];
   private readonly progressListeners = new Map<number, Set<ProgressListener>>();
@@ -74,6 +79,10 @@ export class FilmClock {
     const observer = new ResizeObserver(measure);
     observer.observe(probe);
     observer.observe(document.body);
+    for (const track of this.tracks) {
+      const text = track && textOf(track.element);
+      if (text) observer.observe(text);
+    }
     addEventListener('wheel', stopGlide, { passive: true });
     addEventListener('touchstart', stopGlide, { passive: true });
     measure();
@@ -165,6 +174,8 @@ export class FilmClock {
       track.top = box.top + scrollY;
       track.length = Math.max(1, box.height - overlap);
     }
+    // offsetTop ignores transforms, so moving text reads the same as resting text.
+    this.textTops = this.tracks.map((track) => (track && textOf(track.element)?.offsetTop) || 0);
   }
 
   private readonly tick = (now: number): void => {

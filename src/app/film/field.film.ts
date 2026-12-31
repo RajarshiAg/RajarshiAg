@@ -15,12 +15,19 @@ import { SCENE_PICTURES } from './scenes.film';
 const LEVEL = [0, 0.33, 0.6, 0.8];
 const SEED = 7;
 /** About how many cells the pictures are drawn for, whatever the screen's size. */
-const PHONE_GRAINS = 12000;
 const DESKTOP_GRAINS = 25000;
+/** A phone's pictures are small, so their grains are sized to the picture, in units of its scale. */
+const PHONE_GRAIN = 0.026;
 /** On a very large screen the cells grow rather than pass this many. */
 const MOST_CELLS = 140000;
 /** The share of grains that build pictures; the rest stay in the background. */
 const BUILT_SHARE = 0.54;
+const PHONE_BUILT_SHARE = 0.8;
+/** How strongly the drifting light shows behind a chapter's picture. */
+const BACKGROUND_LIGHT = 0.62;
+const PHONE_BACKGROUND_LIGHT = 0.45;
+/** Pixels over which a picture fades out before it reaches a phone's text. */
+const TEXT_FADE = 18;
 /** Squared reach, in pixels, of the pointer's light and of its push. */
 const GLOW_REACH = 32000;
 const PUSH_REACH = 12000;
@@ -65,6 +72,7 @@ export class Field {
     private readonly height: number,
     image: HTMLImageElement | null,
     private readonly stageHeight = height,
+    private readonly textTops: readonly number[] = [],
   ) {
     this.phone = width < PHONE_BREAKPOINT;
     this.cell = Math.max(HERO_LOOK.cellSize, Math.sqrt((width * height) / MOST_CELLS));
@@ -81,13 +89,12 @@ export class Field {
     this.scatterRow = new Float64Array(rows);
     this.shuffle();
     this.dither();
-    const pictureCell = Math.max(
-      this.phone ? 5 : 6,
-      Math.sqrt((width * height) / (this.phone ? PHONE_GRAINS : DESKTOP_GRAINS)),
-    );
+    const pictureCell = Math.max(6, Math.sqrt((width * height) / DESKTOP_GRAINS));
     const pictureCells = Math.ceil(width / pictureCell) * Math.ceil(height / pictureCell);
     this.pictureGrain = pictureCell - 1;
-    this.built = Math.floor(Math.min(pictureCells * BUILT_SHARE, count));
+    this.built = Math.floor(
+      this.phone ? count * PHONE_BUILT_SHARE : Math.min(pictureCells * BUILT_SHARE, count),
+    );
     this.background = Math.max(this.built, Math.floor(count * BUILT_SHARE));
     const pictureRows = Math.ceil((stageHeight - HERO_LOOK.footer) / this.cell);
     const read = image
@@ -126,8 +133,8 @@ export class Field {
     const { from, to, fromProgress, toProgress, travel } = shot;
     const fromPicture = SCENE_PICTURES[from];
     const toPicture = SCENE_PICTURES[to];
-    const fromBox = pictureBox(from, width, this.stageHeight);
-    const toBox = pictureBox(to, width, this.stageHeight);
+    const fromBox = pictureBox(from, width, this.stageHeight, this.textTops[from]);
+    const toBox = pictureBox(to, width, this.stageHeight, this.textTops[to]);
     const { start, end, moving, drawn } = this;
     drawn.x = 0;
     drawn.y = 0;
@@ -160,12 +167,21 @@ export class Field {
       this.rest(end, homeX, homeY, toPicture);
       if (arrived < 1) {
         if (startsHome)
-          start.brightness = this.homeTone(i, order, wave, fromPicture, homeX, homeY, pointer);
+          start.brightness = this.homeTone(
+            i,
+            order,
+            wave,
+            fromPicture,
+            fromBox,
+            homeX,
+            homeY,
+            pointer,
+          );
         else this.build(start, fromPicture, fromBox, fromProgress, i, order);
       }
       if (arrived > 0) {
         if (endsHome)
-          end.brightness = this.homeTone(i, order, wave, toPicture, homeX, homeY, pointer);
+          end.brightness = this.homeTone(i, order, wave, toPicture, toBox, homeX, homeY, pointer);
         else this.build(end, toPicture, toBox, toProgress, i, order);
       }
       moving.x = start.x + (end.x - start.x) * arrived;
@@ -256,8 +272,9 @@ export class Field {
     picture.formation?.(order, order / this.built, seed, progress, drawn);
     grain.x = box.centreX + drawn.x * box.scale;
     grain.y = box.centreY + drawn.y * box.scale;
-    grain.size = drawn.size * this.pictureGrain;
+    grain.size = drawn.size * (this.phone ? box.scale * PHONE_GRAIN : this.pictureGrain);
     grain.brightness = drawn.brightness;
+    if (box.textTop) grain.brightness *= smoothstep(box.textTop, box.textTop - TEXT_FADE, grain.y);
   }
 
   /** Throws a grain off its straight path while it travels between pictures. */
@@ -297,12 +314,18 @@ export class Field {
       : 0;
   }
 
+  /** How close a grain is to a phone's text, on the scale `homeTone` fades by. */
+  private phoneText(homeY: number, { textTop }: PictureBox): number {
+    return textTop ? (homeY / textTop) * 0.64 : homeY / this.height;
+  }
+
   /** The level of a grain at rest: part of the landing picture, or dim near the text. */
   private homeTone(
     i: number,
     order: number,
     wave: number,
     picture: ScenePicture,
+    box: PictureBox,
     homeX: number,
     homeY: number,
     pointer: FilmPointer,
@@ -312,16 +335,19 @@ export class Field {
       return heroBrightness(this.portrait, this.heroDither, i, wave, light);
     }
     if (order < this.background) return 0;
-    const { width, height, phone } = this;
+    const { width, phone } = this;
     const text = phone
-      ? homeY / height
+      ? this.phoneText(homeY, box)
       : picture.side
         ? picture.side > 0
           ? 1 - homeX / width
           : homeX / width
         : 0.4;
+    const light = phone ? PHONE_BACKGROUND_LIGHT : BACKGROUND_LIGHT;
     const glow = this.glow(homeX - pointer.x, homeY - pointer.y);
-    const tone = (wave + glow) * (0.62 - 0.66 * smoothstep(0.3, 0.62, text));
+    const strength = light - 0.66 * smoothstep(0.3, 0.62, text);
+    // Below zero the dark half of the wave would light up again, right behind the text.
+    const tone = (wave + glow) * (phone ? Math.max(0, strength) : strength);
     return LEVEL[clamp(Math.floor(tone * 3 + this.threshold[i]), 0, 3)];
   }
 }

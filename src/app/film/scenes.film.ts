@@ -23,7 +23,7 @@ import { drive } from './formations/drive.formation';
 /** The picture behind each scene, in page order. */
 export const SCENE_PICTURES: readonly ScenePicture[] = [
   { formation: null, side: 1, name: 'Rajarshi Agarwal' },
-  { formation: sortByHand, side: 1, name: 'How I work' },
+  { formation: sortByHand, side: 1, name: 'How I work', pace: 0.86 },
   {
     formation: sieves,
     side: -1,
@@ -37,6 +37,7 @@ export const SCENE_PICTURES: readonly ScenePicture[] = [
   {
     formation: dial,
     side: 1,
+    pace: 0.84,
     name: 'How I work',
     labels: [{ text: 'analyst time', x: 0, y: 1.13, from: 0.15, align: 'center' }],
   },
@@ -82,6 +83,7 @@ export const SCENE_PICTURES: readonly ScenePicture[] = [
   {
     formation: extract,
     side: 1,
+    pace: 0.92,
     name: 'Auction extraction',
     labels: [
       { text: 'article', x: -1.12, y: -1.1, from: 0.12 },
@@ -146,6 +148,7 @@ export const SCENE_PICTURES: readonly ScenePicture[] = [
   {
     formation: drive,
     side: -1,
+    pace: 0.85,
     name: 'About',
     labels: [
       { text: 'plan', x: -0.86, y: 0.86, from: 0.16, align: 'center' },

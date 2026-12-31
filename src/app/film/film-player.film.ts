@@ -58,7 +58,7 @@ export function playFilm(
   let width = stage.clientWidth;
   let height = stage.clientHeight;
   let field: Field | null = null;
-  let built = { width: 0, stage: 0, key: '' };
+  let built = { width: 0, stage: 0, textTops: clock.textTops, key: '' };
   let pending = { key: '', since: 0 };
   let portrait: HTMLImageElement | null = null;
   const finePointer = matchMedia('(pointer: fine)').matches;
@@ -85,11 +85,12 @@ export function playFilm(
   };
 
   const pixelRatio = (): number => Math.min(MAX_PIXEL_RATIO, devicePixelRatio || 1);
-  const sizeKey = (): string => [width, height, clock.stageHeight, pixelRatio()].join();
+  const sizeKey = (): string =>
+    [width, height, clock.stageHeight, pixelRatio(), clock.textTops].join();
 
   const rebuild = (): Field => {
-    built = { width, stage: clock.stageHeight, key: sizeKey() };
-    field = new Field(width, height, portrait, built.stage);
+    built = { width, stage: clock.stageHeight, textTops: clock.textTops, key: sizeKey() };
+    field = new Field(width, height, portrait, built.stage, built.textTops);
     renderer.resize(width, height, pixelRatio());
     redraw();
     return field;
@@ -112,7 +113,8 @@ export function playFilm(
     if (clock.mode() === 'flow') return;
     if (scene !== labelScene) measureLabels(scene);
     const list = SCENE_PICTURES[scene].labels ?? [];
-    layoutLabels(list, pictureBox(scene, built.width, built.stage), widths, built.width, spots);
+    const box = pictureBox(scene, built.width, built.stage, built.textTops[scene]);
+    layoutLabels(list, box, widths, built.width, spots);
     spots.forEach((spot, i) => {
       const { style } = labels[i];
       style.opacity = labelOpacity(list[i], progress).toFixed(3);

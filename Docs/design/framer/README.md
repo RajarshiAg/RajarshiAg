@@ -18,7 +18,9 @@ The site is built from this folder. It was locked on 2026-12-31 and it wins over
 - Native scrolling. Nothing may take over the wheel or the finger.
 - Without JavaScript or with reduced motion, every word is still there to read.
 
-## The one exception: the landing hero
+## Later changes from Raj
+
+### The landing hero
 
 Raj, 2026-12-31: the portrait's look was tuned by hand over many trials and wins
 over the Framer version. Every size keeps the original site's grains, dither,
@@ -29,3 +31,13 @@ Below 1200px, the portrait and the text sit where this design puts them, which R
 prefers. From 1200px up, the layout is the original site's. The small text is
 cream instead of grey so that it reads over bright grains. Do not darken the face
 to make text readable. The contact scene shows the same portrait.
+
+### Phones and reading holds
+
+Raj, 2026-12-31, after trying the site on a phone:
+
+- Every scene holds its text still for a stretch of scroll while the picture keeps
+  moving. Lengths are in `src/app/content/scene-timing.content.ts`.
+- On a phone each picture fills the room above its text, in grains sized to the
+  picture. An episode shows one beat at a time to make that room. No grain shows
+  behind chapter text.
