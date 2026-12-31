@@ -3,6 +3,10 @@
 Produced by `impeccable shape`. Confirmed structure; motion and theming settled here.
 This brief is the contract the build works from. It contains no code.
 
+> **Superseded in part, 2026-12-31.** The site is now built from
+> [`framer/`](framer/README.md). Sections 3, 5 and 6 describe the earlier reel,
+> which no longer exists. The audience, anti-goals and content rules still hold.
+
 ---
 
 ## 1. Job and audience

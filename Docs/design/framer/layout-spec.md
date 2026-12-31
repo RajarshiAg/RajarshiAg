@@ -59,6 +59,6 @@ Progress t runs 0 to 1 inside each scene. Exact curves are in Journey.tsx. Which
 - Scroll length: hero 120vh, belief and proof 150vh, title 120vh, episode and about 210vh, contact 90vh.
 
 ## For the build
-- Portrait: `public/photo-cutout.png` in the repo, the same image Framer uses.
+- Portrait: `public/portrait-grain.webp`, made from `Docs/reference/photos/photo-cutout.png`, the same image Framer uses.
 - Sections have `pointer-events: none` so they do not cover each other. Links and buttons must set `pointer-events: auto`.
 - `stillAt` in scenes.json is the t shown in the `stills/` pictures.

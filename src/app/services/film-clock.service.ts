@@ -1,12 +1,10 @@
+import type { FrameListener, ProgressListener } from '../types/clock-listeners';
 import { Service, afterRenderEffect, signal } from '@angular/core';
 
 import { clamp, smoothstep } from '../film/math.film';
 import { prefersReducedMotion } from '../helpers/reduced-motion.helper';
 import type { SceneTrack } from '../interfaces';
 import type { PageMode } from '../types/page-mode';
-
-type FrameListener = (now: number) => void;
-type ProgressListener = (progress: number) => void;
 
 /** How fast the page's picture closes on the real scroll position, per second. */
 const FOLLOW_RATE = 9;

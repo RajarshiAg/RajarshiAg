@@ -1,17 +1,9 @@
+import type { Placement } from '../interfaces/placement.interface';
+import type { PortraitImage } from '../types/portrait-image';
 import type { PortraitGrid } from '../interfaces/portrait-grid.interface';
 import type { PortraitTones } from '../interfaces/portrait-tones.interface';
 import { HERO_LOOK } from './hero-look.film';
 import { clamp } from './math.film';
-
-type PortraitImage = CanvasImageSource & { naturalWidth: number; naturalHeight: number };
-
-/** Where the photograph lies on the grid, in cells. */
-interface Placement {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
 
 /** Grids narrower than these are phones and tablets. */
 const PHONE_COLUMNS = 75;

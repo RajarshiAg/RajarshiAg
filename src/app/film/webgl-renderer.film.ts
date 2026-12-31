@@ -1,3 +1,4 @@
+import type { GrainProgram } from '../interfaces/grain-program.interface';
 import type { GrainRenderer } from '../interfaces/grain-renderer.interface';
 import { MIN_BRIGHTNESS, RAMP } from './ramp.film';
 
@@ -21,13 +22,6 @@ const RAMP_STEPS = RAMP.slice(1)
 const VERTEX_SHADER = `attribute vec4 g;uniform vec2 r;uniform float d;varying float b;void main(){gl_Position=vec4(g.x/r.x*2.-1.,1.-g.y/r.y*2.,0.,1.);gl_PointSize=g.z*d;b=g.w;}`;
 
 const FRAGMENT_SHADER = `precision mediump float;varying float b;void main(){if(b<${MIN_BRIGHTNESS})discard;vec3 c=${glslColour(RAMP[0].colour)};${RAMP_STEPS}gl_FragColor=vec4(c,1.);}`;
-
-interface GrainProgram {
-  program: WebGLProgram;
-  buffer: WebGLBuffer;
-  stage: WebGLUniformLocation | null;
-  ratio: WebGLUniformLocation | null;
-}
 
 function compile(gl: WebGLRenderingContext, type: number, source: string): WebGLShader | null {
   const shader = gl.createShader(type);

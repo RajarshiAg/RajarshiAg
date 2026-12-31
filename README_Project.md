@@ -1,7 +1,10 @@
 # RajarshiAg
 
-Rajarshi Agarwal's portfolio — a single prerendered Angular page. The design
-contract is `Docs/design/BRIEF.md`; every figure traces to `PRODUCT.md`.
+Rajarshi Agarwal's portfolio — a single prerendered Angular page. The design is
+locked in `Docs/design/framer/`; every figure traces to `PRODUCT.md`.
+
+One portrait made of grains takes itself apart as you scroll and rebuilds as a
+new picture for every scene.
 
 ## Prerequisites
 
@@ -38,7 +41,17 @@ that the file is missing. Recover with `node scripts/build-profile.mjs`.
 | `pnpm start` | Dev server on http://localhost:4200 |
 | `pnpm build` | Production build — SSR + prerender — into `dist/` |
 | `pnpm test` | Unit tests (Vitest) |
+| `pnpm a11y` | Builds, then runs the browser checks: axe, keyboard, reflow, reduced motion, no JavaScript |
 | `pnpm run serve:ssr:RajarshiAg` | Run the built SSR server |
+
+## How the page works
+
+- `src/app/services/film-clock.service.ts` follows the native scroll position and
+  turns it into progress through each scene. Everything that moves reads it.
+- `src/app/film/` draws the grains. Each file in `formations/` is one picture.
+- `src/app/film/hero-look.film.ts` holds the hand-tuned dials of the landing portrait.
+- `src/app/content/scenes/` holds the text of every scene. A test compares it with
+  the locked design word for word.
 
 ## Deploying
 
@@ -53,8 +66,9 @@ every request (including the server's own), and a wildcard turns the guard off.
 
 ## Further reading
 
-- `Docs/design/BRIEF.md` — the design contract
-- `Docs/design/PALETTE.md` — the token source of truth
+- `Docs/design/framer/README.md`: the locked design
+- `DESIGN.md`: the design system as built
+- `Docs/design/BRIEF.md`: audience, anti-goals and content rules
 - `PRODUCT.md` — the only source for every figure and its conditions
 - `.scratch/` — current specs, tickets and verification evidence
 

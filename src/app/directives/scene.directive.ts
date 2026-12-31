@@ -10,7 +10,6 @@ const READING_POINT = 0.8;
 /** Marks a section as one scene of the film. Its text reads progress from here. */
 @Directive({
   selector: '[appScene]',
-  exportAs: 'appScene',
   host: {
     class: 'scene',
     '(focusin)': 'bringIntoView($event.target)',

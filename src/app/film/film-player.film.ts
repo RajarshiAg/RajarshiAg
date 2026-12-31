@@ -1,6 +1,6 @@
+import type { FilmSource } from '../types/film-source';
 import type { LabelSpot, Shot } from '../interfaces';
 import type { FilmPointer } from '../interfaces/film-pointer.interface';
-import type { FilmClock } from '../services/film-clock.service';
 import { Field } from './field.film';
 import { HERO_LOOK } from './hero-look.film';
 import { labelOpacity, layoutLabels } from './label-layout.film';
@@ -25,11 +25,6 @@ const SETTLE_MS = 120;
 const TOP = 4;
 /** A pointer position that touches no grain. */
 const AWAY = -999;
-
-type FilmSource = Pick<
-  FilmClock,
-  'onFrame' | 'chapter' | 'progress' | 'span' | 'velocity' | 'stageHeight' | 'calm' | 'mode'
->;
 
 /** Where the light on the landing picture first falls, as a share of the stage. */
 const LIGHT_START_X = 0.65;
