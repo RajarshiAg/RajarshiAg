@@ -1,8 +1,8 @@
-<h2 appMotion="role">{{ scene().role }}</h2>
-<h3 [appScrollWords]="scene().headline" [from]="0.08" [to]="0.27"></h3>
+<h2>{{ scene().role }}</h2>
+<h3>{{ scene().headline }}</h3>
 <div class="beats">
   @for (beat of scene().beats; track $index) {
-    <p [appMotion]="beatMotions()[$index]">{{ beat }}</p>
+    <p>{{ beat }}</p>
   }
 </div>
-<app-figure-row appMotion="figures" [figures]="scene().figures" />
+<app-figure-row [figures]="scene().figures" />

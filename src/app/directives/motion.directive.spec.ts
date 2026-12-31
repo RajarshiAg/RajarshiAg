@@ -9,7 +9,7 @@ import { Scene } from './scene.directive';
   imports: [Scene, Motion],
   template: `<section [appScene]="2">
     @if (shown()) {
-      <p appMotion="role">Role</p>
+      <p appMotion="column">Role</p>
     }
   </section>`,
 })
@@ -58,12 +58,12 @@ describe('Motion', () => {
   it('writes opacity and transform as progress changes', async () => {
     const { text } = await render();
 
-    listener(0.12);
+    listener(0.31);
     expect(Number(text().style.opacity)).toBe(0.5);
-    expect(text().style.transform).toBe('translateY(12.00px)');
+    expect(text().style.transform).toBe('translateY(14.00px)');
     expect(text().dataset['unseen']).toBe('false');
 
-    listener(1);
+    listener(0.5);
     expect(Number(text().style.opacity)).toBe(1);
     expect(text().style.transform).toBe('translateY(0.00px)');
   });
@@ -72,9 +72,9 @@ describe('Motion', () => {
     const { text } = await render();
 
     expect(text().dataset['unseen']).toBe('true');
-    listener(0.0807);
+    listener(0.202);
     expect(text().dataset['unseen']).toBe('true');
-    listener(0.0809);
+    listener(0.203);
     expect(text().dataset['unseen']).toBe('false');
   });
 

@@ -16,7 +16,7 @@ const LONGEST_STEP = 0.05;
 /** Time a jump takes. The clock's own smoothing adds the long soft landing. */
 const GLIDE_MS = 160;
 /** The pose a scene holds when the reader asked for less movement. */
-const CALM_PROGRESS = 0.8;
+const CALM_PROGRESS = 0.6;
 
 const textOf = (scene: HTMLElement): HTMLElement | null => scene.querySelector('.column');
 

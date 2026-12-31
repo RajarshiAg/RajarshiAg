@@ -70,6 +70,8 @@ export class Field {
   private turn = 0;
   private still = 0;
   private last = '';
+  private lastFrom = -1;
+  private lastTo = -1;
   private readonly portrait: PortraitTones;
   private readonly heroDither: Float32Array;
   private readonly random: Float32Array;
@@ -169,10 +171,10 @@ export class Field {
 
   /**
    * Writes one frame into `data`. With `stride` above 1 the grains of a picture
-   * move in that many turns, for a device that cannot move them all in time. Returns whether
-   * any of them moved.
+   * move in that many turns, for a device that cannot move them all in time. Returns the
+   * share of them that moved.
    */
-  compute(shot: Shot, now: number, wind: number, pointer: FilmPointer, stride = 1): boolean {
+  compute(shot: Shot, now: number, wind: number, pointer: FilmPointer, turns = 1): number {
     const { cells, columns, cell, width, random, rank, data, built } = this;
     const { from, to, fromProgress, toProgress, travel } = shot;
     const fromPicture = SCENE_PICTURES[from];
@@ -187,13 +189,17 @@ export class Field {
     const travelling = travel > 0 && travel < 1;
     this.prepareWave(time);
     if (travelling) this.prepareScatter(from);
-    const moves = this.changed(shot, wind, pointer, stride);
+    // Grains waiting for their turn would still show the pictures of the change before.
+    const stride = from === this.lastFrom && to === this.lastTo ? turns : 1;
+    this.lastFrom = from;
+    this.lastTo = to;
+    const moves = this.changed(shot, wind, pointer, turns);
     const turn = (this.turn = (this.turn + 1) % stride);
     if (moves)
       this.fine.compute({ from: leaving, to: arriving, travel, sway }, pointer, stride, turn);
     if (!fromPicture.formation && travel <= 0) {
       this.landing(time, wind, pointer);
-      return moves;
+      return moves ? 1 : 0;
     }
     const pictures = !!fromPicture.formation && !!toPicture.formation;
     for (let i = 0; i < cells; i++) {
@@ -255,7 +261,7 @@ export class Field {
       data[i4 + 2] = moving.size;
       data[i4 + 3] = moving.brightness;
     }
-    return moves;
+    return moves ? 1 / stride : 0;
   }
 
   /** The landing picture at rest: every grain in its cell, moved only by the wind. */

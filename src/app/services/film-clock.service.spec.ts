@@ -253,9 +253,9 @@ describe('FilmClock', () => {
       const poses: [number, number[]][] = [
         [0, [0, 0, 0]],
         [1199, [0, 0, 0]],
-        [1200, [1, 0.8, 0]],
-        [2700, [1, 0, 0.8]],
-        [END + 500, [1, 0, 0.8]],
+        [1200, [1, 0.6, 0]],
+        [2700, [1, 0, 0.6]],
+        [END + 500, [1, 0, 0.6]],
       ];
       for (const [y, expected] of poses) {
         scrollToY(y);

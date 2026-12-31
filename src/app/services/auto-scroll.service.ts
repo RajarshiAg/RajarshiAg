@@ -7,11 +7,11 @@ import { FilmClock } from './film-clock.service';
 
 const SECONDS = SCENES.map(readingSeconds);
 /** Screens per second between scenes, where there is nothing to read. */
-const PASSING_SPEED = 0.45;
+const PASSING_SPEED = 0.6;
 /** Screens per second out of the scene it starts in, so that a press shows at once. */
-const STARTING_SPEED = 0.7;
+const STARTING_SPEED = 0.8;
 /** Share of a scene over which the pace changes from passing to reading, and back. */
-const ARRIVING = 0.12;
+const ARRIVING = 0.16;
 const LEAVING = 0.88;
 /** How quickly the page picks up a new pace, per second. */
 const EASE_RATE = 3;

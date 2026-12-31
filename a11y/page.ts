@@ -13,7 +13,7 @@ export async function openPage(page: Page): Promise<void> {
 }
 
 /** Scrolls to where a scene's text is fully up and lets the page settle. */
-export async function readScene(page: Page, scene: number, at = 0.8): Promise<void> {
+export async function readScene(page: Page, scene: number, at = 0.6): Promise<void> {
   await page.evaluate(
     ([index, share]) => {
       const box = document.getElementById(`scene-${index}`)!.getBoundingClientRect();

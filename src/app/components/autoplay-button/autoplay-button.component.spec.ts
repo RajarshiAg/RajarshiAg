@@ -15,7 +15,12 @@ describe('AutoplayButton', () => {
       providers: [
         {
           provide: FilmClock,
-          useValue: { mode: signal('film'), calm, onFrame: () => () => undefined },
+          useValue: {
+            mode: signal('film'),
+            chapter: signal(0),
+            calm,
+            onFrame: () => () => undefined,
+          },
         },
         { provide: AutoScroll, useValue: autoScroll },
       ],
@@ -28,13 +33,13 @@ describe('AutoplayButton', () => {
 
   it('plays, then offers to pause', async () => {
     const { fixture, button } = await render();
-    expect(button()?.getAttribute('aria-label')).toBe('Autoplay the journey');
+    expect(button()?.getAttribute('aria-label')).toBe('Walk me through: automatic scrolling');
     button()?.click();
     expect(autoScroll.play).toHaveBeenCalledWith(fixture.nativeElement);
 
     playing.set(true);
     await fixture.whenStable();
-    expect(button()?.getAttribute('aria-label')).toBe('Pause autoplay');
+    expect(button()?.getAttribute('aria-label')).toBe('Stop here: automatic scrolling');
     button()?.click();
     expect(autoScroll.pause).toHaveBeenCalled();
   });

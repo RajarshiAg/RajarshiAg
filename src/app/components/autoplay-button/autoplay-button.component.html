@@ -1,11 +1,13 @@
 @if (offered()) {
   <button
     type="button"
-    [attr.aria-label]="playing() ? 'Pause autoplay' : 'Autoplay the journey'"
+    [class.introducing]="introducing()"
+    [attr.aria-label]="caption() + ': automatic scrolling'"
     (click)="toggle()"
     (pointerenter)="hovered.set($event.pointerType === 'mouse')"
     (pointerleave)="hovered.set(false)"
   >
-    <canvas #mark aria-hidden="true"></canvas>
+    <span class="caption">{{ caption() }}</span>
+    <canvas #mark></canvas>
   </button>
 }

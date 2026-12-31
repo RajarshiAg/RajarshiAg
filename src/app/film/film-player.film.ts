@@ -151,8 +151,8 @@ export function playFilm(
   const moveGrains = (grains: Field, shot: Shot, now: number, wind: number): void => {
     const turns = clamp(Math.ceil(grainCost / GRAIN_BUDGET_MS), 1, MOST_TURNS);
     const started = performance.now();
-    if (grains.compute(shot, now, wind, pointer, turns))
-      grainCost += ((performance.now() - started) * turns - grainCost) * 0.25;
+    const share = grains.compute(shot, now, wind, pointer, turns);
+    if (share) grainCost += ((performance.now() - started) / share - grainCost) * 0.25;
   };
 
   /** The veil behind the landing text comes and goes with the portrait. */

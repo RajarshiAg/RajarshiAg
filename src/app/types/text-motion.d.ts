@@ -1,13 +1,2 @@
-/** The named ways text enters, holds and leaves in a scene. */
-export type TextMotion =
-  | 'column'
-  | 'heroName'
-  | 'heroText'
-  | 'role'
-  | 'evidence'
-  | 'beat1'
-  | 'beat2'
-  | 'lastOfTwo'
-  | 'beat3'
-  | 'figures'
-  | 'finale';
+/** The named ways a scene's text arrives and leaves, always as one block. */
+export type TextMotion = 'column' | 'hero' | 'finale';

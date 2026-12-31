@@ -24,7 +24,7 @@ describe('TitleCard', () => {
     await fixture.whenStable();
     const heading: HTMLElement = fixture.nativeElement.querySelector('h2');
 
-    expect(heading.getAttribute('aria-label')).toBe('The impact');
+    expect(heading.textContent?.trim()).toBe('The impact');
     expect(heading.style.getPropertyValue('--phone-size')).toBe('3.375rem');
   });
 });

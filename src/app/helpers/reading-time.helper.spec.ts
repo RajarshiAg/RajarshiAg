@@ -9,6 +9,6 @@ describe('readingSeconds', () => {
       evidence: 'Six seven eight nine ten eleven twelve',
       figures: [{ value: 'a b c', label: 'd e f' }],
     };
-    expect(readingSeconds(scene)).toBeCloseTo(3 + 18 / 3.6);
+    expect(readingSeconds(scene)).toBeCloseTo(2 + 18 / 4.2);
   });
 });

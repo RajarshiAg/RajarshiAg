@@ -8,7 +8,7 @@ import { FilmClock } from '../services/film-clock.service';
 /** Fainter than this, focused text counts as not showing. */
 const SHOWING = 0.5;
 /** Where in a scene its text is fully up, for a reader who arrives by keyboard. */
-const READING_POINT = 0.8;
+const READING_POINT = 0.6;
 
 /** Marks a section as one scene of the film. Its text reads progress from here. */
 @Directive({

@@ -72,6 +72,23 @@ describe('Field', () => {
     }
   });
 
+  it('never shows an earlier picture on a device that moves the grains in turns', () => {
+    const away = { x: -999, y: -999, lightX: -999, lightY: -999 };
+    const inTurns = new Field(1200, 800, null);
+    const change = (from: number) => ({
+      from,
+      to: from + 1,
+      fromProgress: 0.9,
+      toProgress: 0,
+      travel: 0.3,
+    });
+    for (let i = 0; i < 6; i++) inTurns.compute(change(6), i * 16, 0, away, 4);
+    inTurns.compute(change(9), 200, 0, away, 4);
+    const atOnce = new Field(1200, 800, null);
+    atOnce.compute(change(9), 200, 0, away);
+    expect(inTurns.data).toEqual(atOnce.data);
+  });
+
   it('draws the landing picture as solid cells in its own four bronzes', () => {
     const field = new Field(1200, 800, null);
     const away = { x: -999, y: -999, lightX: -999, lightY: -999 };

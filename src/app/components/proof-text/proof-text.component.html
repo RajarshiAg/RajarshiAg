@@ -1,4 +1,4 @@
-<h2 class="role" appMotion="role">{{ scene().role }}</h2>
-<h3 class="headline" [appScrollWords]="scene().headline" [from]="0.08" [to]="0.4"></h3>
-<p class="evidence" appMotion="evidence">{{ scene().evidence }}</p>
-<app-figure-row appMotion="figures" [figures]="scene().figures" />
+<h2 class="role">{{ scene().role }}</h2>
+<h3 class="headline">{{ scene().headline }}</h3>
+<p class="evidence">{{ scene().evidence }}</p>
+<app-figure-row [figures]="scene().figures" />

@@ -1,4 +1,4 @@
-<h1 appMotion="heroName">
+<h1 appMotion="hero">
   @for (line of nameLines(); track $index) {
     <span class="line" [style.--order]="$index"
       ><span class="word" (pointermove)="tilt($event)">{{ line }}</span></span
@@ -6,7 +6,7 @@
   }
 </h1>
 
-<div appMotion="heroText">
+<div appMotion="hero">
   <p class="title">
     <span class="rise" style="--order: 2">{{ scene().title }}</span>
   </p>

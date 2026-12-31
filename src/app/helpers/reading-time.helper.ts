@@ -1,9 +1,9 @@
 import type { SceneContent } from '../interfaces';
 
 /** An unhurried reader's pace, while also watching a picture. */
-const WORDS_PER_SECOND = 3.6;
+const WORDS_PER_SECOND = 4.2;
 /** Time to take in the picture, whatever the text. */
-const LOOKING_SECONDS = 3;
+const LOOKING_SECONDS = 2;
 
 const countWords = (value: unknown): number => {
   if (typeof value === 'string') return value.split(/\s+/).filter(Boolean).length;

@@ -26,7 +26,7 @@ describe('BeliefText', () => {
     await fixture.whenStable();
     const element: HTMLElement = fixture.nativeElement;
 
-    expect(element.querySelector('h2')?.getAttribute('aria-label')).toBe('Do the job by hand.');
+    expect(element.querySelector('h2')?.textContent?.trim()).toBe('Do the job by hand.');
     expect(element.querySelector('p')?.textContent).toContain('I did it first.');
   });
 });

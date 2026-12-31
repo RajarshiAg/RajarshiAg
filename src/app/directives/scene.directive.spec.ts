@@ -55,7 +55,7 @@ describe('Scene', () => {
 
     focus('#plain');
 
-    expect(clock.jumpTo).toHaveBeenCalledExactlyOnceWith(3, 0.8);
+    expect(clock.jumpTo).toHaveBeenCalledExactlyOnceWith(3, 0.6);
   });
 
   it.each(['.outer', '.inner'])('jumps when the focused text has faded at %s', async (selector) => {
@@ -64,7 +64,7 @@ describe('Scene', () => {
 
     focus('#moving');
 
-    expect(clock.jumpTo).toHaveBeenCalledExactlyOnceWith(3, 0.8);
+    expect(clock.jumpTo).toHaveBeenCalledExactlyOnceWith(3, 0.6);
   });
 
   it('stays put when the focused text is already up', async () => {
