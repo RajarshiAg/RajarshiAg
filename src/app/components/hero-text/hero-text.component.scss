@@ -12,7 +12,7 @@ p {
 
 h1 {
   perspective: 1000px;
-  font-family: 'Dancing Script', cursive;
+  font-family: var(--script);
   font-size: clamp(3.75rem, 1.6rem + 8.5vw, 8.5rem);
   font-weight: 700;
   line-height: 1.15;
@@ -70,7 +70,7 @@ h1 {
 
 .lesser {
   color: var(--paper-dim);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--mono);
   font-size: clamp(0.85rem, 0.75rem + 0.3vw, 0.98rem);
   letter-spacing: 0.08em;
   text-transform: uppercase;

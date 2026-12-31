@@ -6,6 +6,7 @@ import {
   inject,
   viewChild,
 } from '@angular/core';
+import { Meta, Title } from '@angular/platform-browser';
 
 import { AboutText } from '../../components/about-text/about-text.component';
 import { BeliefText } from '../../components/belief-text/belief-text.component';
@@ -19,6 +20,7 @@ import { JourneyNav } from '../../components/journey-nav/journey-nav.component';
 import { ProofText } from '../../components/proof-text/proof-text.component';
 import { TitleCard } from '../../components/title-card/title-card.component';
 import { CONTACT_LINKS } from '../../content/contact.content';
+import { PROFILE } from '../../content/profile.generated.content';
 import { SCENES, SCENE_SPANS } from '../../content/scenes.content';
 import { Motion } from '../../directives/motion.directive';
 import { Scene } from '../../directives/scene.directive';
@@ -63,6 +65,10 @@ export class Journey {
   private readonly probe = viewChild.required<ElementRef<HTMLElement>>('probe');
 
   constructor() {
+    const { identity, meta } = PROFILE;
+    inject(Title).setTitle(`${identity.name}, ${identity.headline}`);
+    inject(Meta).updateTag({ name: 'description', content: meta.description });
+
     const page = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const fit = inject(PageFit);
     const destroyRef = inject(DestroyRef);

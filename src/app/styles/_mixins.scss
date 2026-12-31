@@ -6,35 +6,6 @@
    colors.scss and variables.scss, which carry declarations and are loaded once
    from src/styles.scss. */
 
-$bp-narrow: 560px;
-$bp-mobile: 720px;
-$bp-wide: 960px;
-
-@mixin narrow {
-  @media (max-width: $bp-narrow) {
-    @content;
-  }
-}
-
-@mixin mobile {
-  @media (max-width: $bp-mobile) {
-    @content;
-  }
-}
-
-@mixin wide {
-  @media (max-width: $bp-wide) {
-    @content;
-  }
-}
-
-/** Wider than every breakpoint above: room for a second column. */
-@mixin beyond-wide {
-  @media (min-width: $bp-wide + 1) {
-    @content;
-  }
-}
-
 /** The reader has asked for less movement. */
 @mixin reduced-motion {
   @media (prefers-reduced-motion: reduce) {

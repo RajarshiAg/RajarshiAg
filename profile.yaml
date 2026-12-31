@@ -6,9 +6,9 @@
 identity:
   name: Rajarshi Agarwal
   # The hero shows ONE headline. Swap it per job profile from the variants below.
-  headline: AI Systems Architect
+  headline: Applied AI Engineer
   headlineVariants:
-    - AI Systems Architect          # AI/platform/architecture roles
+    - Applied AI Engineer           # AI and platform roles
     - Full-Stack Engineer           # product engineering roles
   # Thin credential line under the headline. Carries the second title as fact
   # rather than as a competing claim.
@@ -16,7 +16,7 @@ identity:
   # One line under the headline. Carries the substance the title deliberately
   # under-claims.
   subhead: I design AI systems, own the platform they run on, and govern what they cost.
-  location: Delhi, India
+  location: Delhi NCR
   pronouns: he/him            # set to null to omit from the page
 
 contact:
@@ -39,7 +39,5 @@ assets:
 meta:
   # Used for <title>, OG tags, and canonical URLs once deployed.
   siteTitle: Rajarshi Agarwal
-  # STUB — realistic length (~155 chars) so layout is tested against real text
-  # metrics. Rewrite before deploy.
-  description: AI Systems Architect at ION Group. I design agentic systems, own the platform they run on, and govern what they cost.
+  description: Applied AI Engineer at ION Group. I design AI systems, own the platform they run on, and govern what they cost.
   canonicalUrl: null          # set when a domain exists
