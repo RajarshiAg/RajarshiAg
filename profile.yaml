@@ -27,10 +27,8 @@ contact:
   website: null               # custom domain, once you have one
 
 assets:
-  # PLACEHOLDER: LinkedIn profile export, standing in until the real CV PDF
-  # exists. Replace before any public deploy — this one has no auction work,
-  # stale metrics, and the wrong email.
-  cv: Docs/Profile.pdf
+  # Served from the site root under its own name, which angular.json also lists.
+  cv: Docs/Rajarshi-Agarwal-Resume.pdf
   # PLACEHOLDER for layout and design discussion only. This is a photograph of
   # a stranger (Unsplash). It MUST NOT reach a deployed build — see
   # Docs/reference/README.md for the shooting brief for your own shot.
