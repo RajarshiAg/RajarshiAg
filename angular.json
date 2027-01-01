@@ -30,7 +30,7 @@
                 "input": "public"
               },
               {
-                "glob": "Profile.pdf",
+                "glob": "Rajarshi-Agarwal-Resume.pdf",
                 "input": "Docs",
                 "output": "/"
               }
