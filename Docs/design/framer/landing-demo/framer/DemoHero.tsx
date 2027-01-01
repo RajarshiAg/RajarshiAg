@@ -22,7 +22,7 @@ const CSS = `
 .dh-small .dh-title{margin-top:30px!important;font-size:26px;font-weight:600;line-height:1.15;letter-spacing:-.025em}
 .dh-small .dh-other{display:block;margin-top:10px!important;font-size:17px;font-weight:500;line-height:1.4}
 .dh-small .dh-sub{max-width:460px;margin-top:10px!important;font-size:17px;line-height:1.4}
-.dh-phone h1{font-size:clamp(64px,10.8*var(--vh),84px)}
+.dh-phone h1{font-size:84px}
 .dh-phone .dh-title{margin-top:18px!important;font-size:24px}
 .dh-phone .dh-other,.dh-phone .dh-sub{font-size:15px}
 @media (prefers-reduced-motion:no-preference){

@@ -22,7 +22,7 @@ const CSS = `
 .dc-detail{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dc-away{position:absolute;top:6px;right:10px;font-size:15px;line-height:1.2}
 .dc-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.dc-tablet h2{font-size:88px}.dc-phone h2{font-size:clamp(60px,9.6*var(--vh),72px)}
+.dc-tablet h2{font-size:88px}.dc-phone h2{font-size:72px}
 .dc-tablet .dc-line{font-size:18px}.dc-phone .dc-line{margin:2px 0 14px;font-size:17px}
 .dc:not(.dc-desktop) :is(a,button){gap:11px;padding-inline:12px}
 .dc:not(.dc-desktop) button{padding-inline:0}
@@ -63,7 +63,7 @@ export default function DemoContact(props: any) {
         </>
     )
     return (
-        <div className={`dc dc-${size}`} style={{ ...style, "--vh": live ? "1svh" : "8px" } as any}>
+        <div className={`dc dc-${size}`} style={style}>
             <style>{CSS}</style>
             <h2>{headline}</h2>
             <p className="dc-line">{line}</p>
