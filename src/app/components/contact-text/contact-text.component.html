@@ -1,20 +1,42 @@
-<div class="finale" appMotion="finale">
-  <h2>{{ scene().headline }}</h2>
-  <ul>
-    @for (link of links(); track link.href) {
-      <li>
-        <a
-          [href]="link.href"
-          [attr.target]="link.external ? '_blank' : null"
-          [attr.rel]="link.external ? 'noopener' : null"
-          [attr.download]="link.download ? '' : null"
-        >
-          {{ link.label }}
-          @if (link.external) {
-            <span class="sr-only">(opens in a new tab)</span>
-          }
-        </a>
-      </li>
-    }
-  </ul>
+<h2>{{ scene().headline }}</h2>
+<p class="line">{{ line }}</p>
+
+<div class="first">
+  <a class="main" [href]="email.href">
+    <ng-container *ngTemplateOutlet="face; context: { $implicit: email }" />
+  </a>
+  @if (canCopy()) {
+    <button type="button" (click)="copyEmail()">
+      <app-grain-icon [name]="copied() ? 'done' : 'copy'" />
+      <span class="sr-only">Copy the email address</span>
+    </button>
+    <span class="sr-only" role="status">{{ copied() ? 'Email address copied' : '' }}</span>
+  }
 </div>
+
+<ul>
+  @for (link of links; track link.href) {
+    <li>
+      <a
+        [href]="link.href"
+        [attr.target]="link.external ? '_blank' : null"
+        [attr.rel]="link.external ? 'noopener' : null"
+        [attr.download]="link.download ? '' : null"
+      >
+        <ng-container *ngTemplateOutlet="face; context: { $implicit: link }" />
+      </a>
+    </li>
+  }
+</ul>
+
+<ng-template #face let-link>
+  <app-grain-icon [name]="link.icon" />
+  <span class="words">
+    <span class="label">{{ link.label }}</span>
+    <span class="detail">{{ link.detail }}</span>
+  </span>
+  @if (link.external) {
+    <span class="away" aria-hidden="true">↗</span>
+    <span class="sr-only">(opens in a new tab)</span>
+  }
+</ng-template>

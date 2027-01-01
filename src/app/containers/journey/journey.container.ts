@@ -20,7 +20,6 @@ import { JourneyActions } from '../../components/journey-actions/journey-actions
 import { JourneyNav } from '../../components/journey-nav/journey-nav.component';
 import { ProofText } from '../../components/proof-text/proof-text.component';
 import { TitleCard } from '../../components/title-card/title-card.component';
-import { CONTACT_LINKS } from '../../content/contact.content';
 import { PROFILE } from '../../content/profile.generated.content';
 import { SCENE_TIMING } from '../../content/scene-timing.content';
 import { SCENES } from '../../content/scenes.content';
@@ -60,7 +59,6 @@ import { SteadyZoom } from '../../services/steady-zoom.service';
 export class Journey {
   protected readonly clock = inject(FilmClock);
 
-  protected readonly contactLinks = CONTACT_LINKS;
   protected readonly scenes = SCENES.map((content, index) => ({
     content,
     timing: SCENE_TIMING[content.kind],
