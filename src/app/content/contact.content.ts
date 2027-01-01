@@ -26,7 +26,7 @@ export const CONTACT_LINKS: readonly ContactLink[] = [
   {
     icon: 'resume',
     label: 'My resume',
-    detail: 'Download the PDF',
+    detail: 'Download PDF',
     href: PROFILE.cv,
     download: true,
   },

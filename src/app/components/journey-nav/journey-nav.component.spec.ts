@@ -2,9 +2,14 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
+import { provideRouter } from '@angular/router';
+
 import { CHAPTERS } from '../../content/chapters.content';
+import { FULL_STORY_PAGE } from '../../content/full-story-page.content';
 import { PROFILE } from '../../content/profile.generated.content';
+import { AutoScroll } from '../../services/auto-scroll.service';
 import { FilmClock } from '../../services/film-clock.service';
+import { STORY_PAGE } from '../../services/story-page.token';
 import { JourneyNav } from './journey-nav.component';
 
 describe('JourneyNav', () => {
@@ -53,7 +58,14 @@ describe('JourneyNav', () => {
       addEventListener: (_: string, listener: () => void) => (widen = listener),
       removeEventListener: () => {},
     }));
-    TestBed.configureTestingModule({ providers: [{ provide: FilmClock, useValue: clock }] });
+    TestBed.configureTestingModule({
+      providers: [
+        AutoScroll,
+        provideRouter([]),
+        { provide: FilmClock, useValue: clock },
+        { provide: STORY_PAGE, useValue: FULL_STORY_PAGE },
+      ],
+    });
     fixture = TestBed.createComponent(JourneyNav);
     el = fixture.nativeElement;
     document.body.append(el);
@@ -67,10 +79,11 @@ describe('JourneyNav', () => {
 
   it('links the name to the top and every chapter to its scene', () => {
     expect(one('.name').textContent?.trim()).toBe(PROFILE.identity.name);
-    expect(one('.name').getAttribute('href')).toBe('#scene-0');
-    expect(all('.link').map((a) => a.getAttribute('href'))).toEqual(
-      CHAPTERS.map((c) => `#scene-${c.scene}`),
-    );
+    expect(one('.name').getAttribute('href')).toBe('/full-story#scene-0');
+    expect(all('.link').map((a) => a.getAttribute('href'))).toEqual([
+      ...CHAPTERS.map((c) => `/full-story#scene-${c.scene}`),
+      '/',
+    ]);
   });
 
   it('jumps through the clock, leaving modified clicks to the browser', () => {

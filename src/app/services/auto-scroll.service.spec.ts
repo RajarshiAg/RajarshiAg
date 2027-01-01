@@ -2,7 +2,9 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AutoScroll } from './auto-scroll.service';
+import { FULL_STORY_PAGE } from '../content/full-story-page.content';
 import { FilmClock } from './film-clock.service';
+import { STORY_PAGE } from './story-page.token';
 
 describe('AutoScroll', () => {
   let frame: (now: number) => void;
@@ -26,7 +28,13 @@ describe('AutoScroll', () => {
     vi.stubGlobal('scrollTo', ({ top }: ScrollToOptions) => vi.stubGlobal('scrollY', top));
     vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(9000);
     document.body.append(button);
-    TestBed.configureTestingModule({ providers: [{ provide: FilmClock, useValue: clock }] });
+    TestBed.configureTestingModule({
+      providers: [
+        AutoScroll,
+        { provide: FilmClock, useValue: clock },
+        { provide: STORY_PAGE, useValue: FULL_STORY_PAGE },
+      ],
+    });
     auto = TestBed.inject(AutoScroll);
     auto.play(button);
   });
@@ -85,6 +93,12 @@ describe('AutoScroll', () => {
     frame(200);
     expect(auto.playing()).toBe(false);
     expect(scrollY).toBe(700);
+  });
+
+  it('stops with the page it plays', () => {
+    TestBed.resetTestingModule();
+    expect(auto.playing()).toBe(false);
+    expect(stopFrames).toHaveBeenCalled();
   });
 
   it('leaves its own button to the button', () => {

@@ -8,6 +8,7 @@ describe('PageFit', () => {
   const disconnect = vi.fn();
 
   beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [FilmClock, PageFit] });
     vi.stubGlobal(
       'ResizeObserver',
       class {

@@ -2,10 +2,7 @@ import { Component, inject } from '@angular/core';
 
 import { PROFILE } from '../../content/profile.generated.content';
 import { FilmClock } from '../../services/film-clock.service';
-
-const CONTACT_SCENE = 21;
-/** How far into the contact scene its words are fully up. */
-const CONTACT_AT = 0.85;
+import { STORY_PAGE } from '../../services/story-page.token';
 
 /** Resume download and a jump to the contact scene. */
 @Component({
@@ -15,14 +12,16 @@ const CONTACT_AT = 0.85;
 })
 export class JourneyActions {
   private readonly clock = inject(FilmClock);
+  private readonly page = inject(STORY_PAGE);
+  private readonly target = this.page.chapters[this.page.chapters.length - 1];
 
   protected readonly resume = PROFILE.cv;
-  protected readonly contactAnchor = `#scene-${CONTACT_SCENE}`;
+  protected readonly contactAnchor = `${this.page.path}#scene-${this.target.scene}`;
 
   protected contact(event: MouseEvent): void {
     // A modified click asks the browser for a new tab or window.
     if (event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
-    this.clock.jumpTo(CONTACT_SCENE, CONTACT_AT);
+    this.clock.jumpTo(this.target.scene, this.target.at);
   }
 }

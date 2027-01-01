@@ -100,6 +100,7 @@ describe('FilmClock', () => {
       },
     );
     vi.spyOn(performance, 'now').mockImplementation(() => now);
+    TestBed.configureTestingModule({ providers: [FilmClock] });
     clock = TestBed.inject(FilmClock);
     TestBed.tick();
   });

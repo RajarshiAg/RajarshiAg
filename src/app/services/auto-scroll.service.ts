@@ -1,11 +1,10 @@
-import { Service, inject, signal } from '@angular/core';
+import { DestroyRef, Service, inject, signal } from '@angular/core';
 
-import { SCENES } from '../content/scenes.content';
 import { clamp, smoothstep } from '../film/math.film';
 import { readingSeconds } from '../helpers/reading-time.helper';
 import { FilmClock } from './film-clock.service';
+import { STORY_PAGE } from './story-page.token';
 
-const SECONDS = SCENES.map(readingSeconds);
 /** Screens per second between scenes, where there is nothing to read. */
 const PASSING_SPEED = 0.6;
 /** Screens per second out of the scene it starts in, so that a press shows at once. */
@@ -26,11 +25,12 @@ const TAKE_OVER_KEYS = new Set(
 );
 
 /** Scrolls the page by itself at a reading pace until the reader takes over. */
-@Service()
+@Service({ autoProvided: false })
 export class AutoScroll {
   readonly playing = signal(false);
 
   private readonly clock = inject(FilmClock);
+  private readonly seconds = inject(STORY_PAGE).scenes.map(readingSeconds);
   private position = 0;
   private speed = 0;
   /** The scene it was started in, which the reader has already seen. */
@@ -39,6 +39,10 @@ export class AutoScroll {
   private stopFrames?: () => void;
   private controls?: Element;
   private wakeLock?: Promise<WakeLockSentinel | undefined>;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(this.pause);
+  }
 
   /** `controls` holds the button that called. Input inside it is not taking over. */
   play(controls: Element): void {
@@ -100,10 +104,11 @@ export class AutoScroll {
   /** Screens per second here: slow enough to read the scene, quicker between scenes. */
   private pace(): number {
     const scene = this.clock.chapter();
-    // Lingering here would look as if nothing had started.
-    if (scene === this.startScene) return STARTING_SPEED;
+    // Lingering where it starts would look as if nothing had started. The last scene asks
+    // the reader to act, so there is nothing to slow down for.
+    if (scene === this.startScene || scene === this.seconds.length - 1) return STARTING_SPEED;
     const progress = clamp(this.clock.progress(scene));
-    const reading = (this.clock.span(scene) * (LEAVING - ARRIVING)) / SECONDS[scene];
+    const reading = (this.clock.span(scene) * (LEAVING - ARRIVING)) / this.seconds[scene];
     const passing =
       1 - smoothstep(0, ARRIVING, progress) + smoothstep(LEAVING, (1 + LEAVING) / 2, progress);
     return reading + Math.max(0, PASSING_SPEED - reading) * passing;

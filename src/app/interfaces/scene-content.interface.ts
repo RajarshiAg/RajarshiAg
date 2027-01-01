@@ -52,5 +52,22 @@ export interface ContactScene extends Headed {
   readonly kind: 'contact';
 }
 
+/** A few projects at a glance, numbered on from the scene before. */
+export interface RundownScene extends Headed {
+  readonly kind: 'rundown';
+  /** Number of the first project. */
+  readonly start: number;
+  readonly projects: readonly { readonly name: string; readonly line: string }[];
+  /** The way on to every project in full, after the last of them. */
+  readonly more?: string;
+}
+
 export type SceneContent =
-  HeroScene | BeliefScene | TitleScene | EpisodeScene | ProofScene | AboutScene | ContactScene;
+  | HeroScene
+  | BeliefScene
+  | TitleScene
+  | EpisodeScene
+  | ProofScene
+  | RundownScene
+  | AboutScene
+  | ContactScene;

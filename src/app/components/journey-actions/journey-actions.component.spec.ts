@@ -1,14 +1,21 @@
 import { TestBed } from '@angular/core/testing';
 
 import { PROFILE } from '../../content/profile.generated.content';
+import { LANDING_PAGE } from '../../content/landing-page.content';
 import { FilmClock } from '../../services/film-clock.service';
+import { STORY_PAGE } from '../../services/story-page.token';
 import { JourneyActions } from './journey-actions.component';
 
 describe('JourneyActions', () => {
   const clock = { jumpTo: vi.fn() };
 
   async function links() {
-    TestBed.configureTestingModule({ providers: [{ provide: FilmClock, useValue: clock }] });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: FilmClock, useValue: clock },
+        { provide: STORY_PAGE, useValue: LANDING_PAGE },
+      ],
+    });
     const fixture = TestBed.createComponent(JourneyActions);
     await fixture.whenStable();
     return Array.from<HTMLAnchorElement>(fixture.nativeElement.querySelectorAll('a'));
@@ -28,8 +35,8 @@ describe('JourneyActions', () => {
     const click = new MouseEvent('click', { cancelable: true });
     contact.dispatchEvent(click);
 
-    expect(contact.getAttribute('href')).toBe('#scene-21');
-    expect(clock.jumpTo).toHaveBeenCalledWith(21, 0.85);
+    expect(contact.getAttribute('href')).toBe('/#scene-7');
+    expect(clock.jumpTo).toHaveBeenCalledWith(7, 0.85);
     expect(click.defaultPrevented).toBe(true);
   });
 

@@ -3,7 +3,7 @@
 <app-grain-film />
 <div #probe class="probe" aria-hidden="true"></div>
 
-<main>
+<main #main tabindex="-1">
   @for (scene of scenes; track $index) {
     <section
       [appScene]="$index"
@@ -42,6 +42,14 @@
           }
           @case ('proof') {
             <app-proof-text
+              class="column"
+              appMotion="column"
+              [class.column-right]="scene.side === -1"
+              [scene]="scene.content"
+            />
+          }
+          @case ('rundown') {
+            <app-rundown-text
               class="column"
               appMotion="column"
               [class.column-right]="scene.side === -1"

@@ -68,6 +68,11 @@ ul {
   flex-wrap: wrap;
   gap: 0 12px;
   margin-right: -10px;
+
+  // Six links and the name share one row from the phone's width up.
+  @container (max-width: 1000px) {
+    column-gap: 0;
+  }
 }
 
 a,

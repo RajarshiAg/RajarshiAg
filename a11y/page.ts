@@ -1,12 +1,13 @@
 import type { Page } from '@playwright/test';
 
-import { SCENES } from '../src/app/content/scenes.content';
+import { FULL_STORY_PAGE } from '../src/app/content/full-story-page.content';
+import { LANDING_PAGE } from '../src/app/content/landing-page.content';
 
-export const SCENE_COUNT = SCENES.length;
+export const PAGES = [LANDING_PAGE, FULL_STORY_PAGE];
 
 /** Opens the page and waits for its script to lay it out. */
-export async function openPage(page: Page): Promise<void> {
-  await page.goto('/');
+export async function openPage(page: Page, path: string): Promise<void> {
+  await page.goto(path);
   await page.waitForSelector('.journey[data-mode]');
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(500);

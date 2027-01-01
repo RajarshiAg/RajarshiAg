@@ -1,8 +1,4 @@
-import type { LabelRoom } from '../interfaces/label-room.interface';
-import type { LabelSize } from '../interfaces/label-size.interface';
-import type { LabelSpot } from '../interfaces/label-spot.interface';
-import type { PictureBox } from '../interfaces/picture-box.interface';
-import type { PictureLabel } from '../interfaces/picture-label.interface';
+import type { LabelRoom, LabelSize, LabelSpot, PictureBox, PictureLabel } from '../interfaces';
 import { clamp, smoothstep } from './math.film';
 
 const MAX_LABELS = 3;

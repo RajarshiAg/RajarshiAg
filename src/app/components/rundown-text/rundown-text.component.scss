@@ -1,0 +1,79 @@
+@use '../../styles/mixins' as *;
+@use '../../styles/scene-text' as *;
+
+h2 {
+  @include headline(44, 34, 26);
+}
+
+ol {
+  display: grid;
+  gap: 24px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+
+  @include tablet-down {
+    gap: 20px;
+    margin-top: 26px;
+  }
+
+  @include phone {
+    gap: 12px;
+    margin-top: 14px;
+  }
+}
+
+li {
+  display: grid;
+  grid-template-columns: 1.5em 1fr;
+  @include text-size(24, 21, 18);
+  line-height: 1.25;
+}
+
+.number {
+  color: var(--bronze);
+  font-weight: 500;
+}
+
+h3 {
+  margin: 0;
+  color: var(--paper);
+  font-size: inherit;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+p {
+  @include body(18, 17, 15, var(--paper));
+
+  grid-column: 2;
+  margin-top: 4px;
+
+  @include phone {
+    margin-top: 1px;
+    line-height: 1.36;
+  }
+}
+
+a {
+  @include grain-button;
+  @include text-size(18, 17, 16);
+
+  min-height: 52px;
+  margin-top: 28px;
+  padding: 0 22px 0 16px;
+  font-weight: 500;
+
+  @include phone {
+    min-height: 48px;
+    margin-top: 16px;
+  }
+}
+
+app-grain-icon {
+  color: var(--bronze);
+
+  a:hover & {
+    color: inherit;
+  }
+}

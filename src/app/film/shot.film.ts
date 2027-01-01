@@ -1,5 +1,4 @@
-import type { Shot } from '../interfaces';
-import { SCENE_PICTURES } from './scenes.film';
+import type { ScenePicture, Shot } from '../interfaces';
 
 /** How many screens of scroll the change from one scene to the next takes. */
 export const FADE = 0.45;
@@ -7,14 +6,18 @@ const USUAL_SPAN = 1.4;
 /** The pose of a scene that holds still. */
 export const STILL_PROGRESS = 0.7;
 
-const paced = (scene: number, progress: number): number =>
-  progress * (SCENE_PICTURES[scene].pace ?? 1);
-
 /**
  * Which two pictures are on stage, and how far the grains are between them. The
  * change is split evenly over the end of one scene and the start of the next.
  */
-export function shotAt(scene: number, progress: number, span: number, lastScene: number): Shot {
+export function shotAt(
+  scene: number,
+  progress: number,
+  span: number,
+  pictures: readonly ScenePicture[],
+): Shot {
+  const lastScene = pictures.length - 1;
+  const paced = (of: number, played: number): number => played * (pictures[of].pace ?? 1);
   const fade = FADE / (span || USUAL_SPAN);
   let from = scene;
   let to = scene;

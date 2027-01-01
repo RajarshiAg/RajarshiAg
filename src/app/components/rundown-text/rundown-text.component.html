@@ -1,0 +1,16 @@
+<h2>{{ scene().headline }}</h2>
+<ol [attr.start]="scene().start">
+  @for (project of scene().projects; track project.name) {
+    <li>
+      <span class="number" aria-hidden="true">{{ scene().start + $index }}</span>
+      <h3>{{ project.name }}</h3>
+      <p>{{ project.line }}</p>
+    </li>
+  }
+</ol>
+@if (scene().more; as more) {
+  <a [routerLink]="story" [fragment]="fragment">
+    <app-grain-icon name="story" />
+    {{ more }}
+  </a>
+}

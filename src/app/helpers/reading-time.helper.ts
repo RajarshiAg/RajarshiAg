@@ -1,7 +1,7 @@
 import type { SceneContent } from '../interfaces';
 
 /** An unhurried reader's pace, while also watching a picture. */
-const WORDS_PER_SECOND = 4.2;
+const WORDS_PER_SECOND = 4.6;
 /** Time to take in the picture, whatever the text. */
 const LOOKING_SECONDS = 2;
 

@@ -12,7 +12,14 @@ export const SCENE_TIMING: Readonly<Record<SceneKind, SceneTiming>> = {
   belief: { play: PLAY, holds: [{ at: ALL_UP, screens: 0.8 }] },
   title: { play: PLAY, holds: [{ at: ALL_UP, screens: 0.2 }] },
   episode: { play: PLAY, holds: [{ at: ALL_UP, screens: 1.7 }] },
+  rundown: { play: PLAY, holds: [{ at: ALL_UP, screens: 1.3 }] },
   proof: { play: PLAY, holds: [{ at: ALL_UP, screens: 0.9 }] },
   about: { play: PLAY, holds: [{ at: ALL_UP, screens: 1.5 }] },
   contact: { play: 0.8, holds: [] },
+};
+
+/** The landing page is a summary, so its longest scene holds for less. */
+export const LANDING_TIMING: typeof SCENE_TIMING = {
+  ...SCENE_TIMING,
+  about: { play: PLAY, holds: [{ at: ALL_UP, screens: 1.3 }] },
 };
