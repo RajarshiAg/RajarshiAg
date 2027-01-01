@@ -1,6 +1,6 @@
 import { Field } from '../../../../../src/app/film/field.film';
-import { labelOpacity, layoutLabels } from '../../../../../src/app/film/label-layout.film';
-import { pictureBox } from '../../../../../src/app/film/picture-box.film';
+import { bigLabelSize, labelOpacity, layoutLabels } from '../../../../../src/app/film/label-layout.film';
+import { labelRoom, pictureBox } from '../../../../../src/app/film/picture-box.film';
 import { MIN_BRIGHTNESS, grainColour } from '../../../../../src/app/film/ramp.film';
 import { PORTRAIT } from './DemoPortrait.tsx';
 import { SCENE_PICTURES } from './pictures';
@@ -51,14 +51,18 @@ export async function drawStill(
   }
   veil.style.opacity = picture.formation ? '0' : '1';
   const list = picture.labels ?? [];
+  const box = pictureBox(scene, width, height, textTop);
   labels.forEach((element, i) => {
     element.textContent = list[i]?.text ?? '';
-    element.classList.toggle('big', !!list[i]?.big);
+    element.style.fontSize = list[i]?.big ? `${bigLabelSize(box)}px` : '';
     element.style.opacity = '0';
   });
   const spots: any[] = [];
-  const box = pictureBox(scene, width, height, textTop);
-  layoutLabels(list, box, labels.map((element) => element.offsetWidth), width, spots);
+  const sizes = labels.map((element) => ({
+    width: element.offsetWidth,
+    height: element.offsetHeight,
+  }));
+  layoutLabels(list, box, sizes, labelRoom(scene, width, height, textTop), spots);
   spots.forEach((spot, i) => {
     labels[i].style.opacity = String(labelOpacity(list[i], at));
     labels[i].style.transform = `translate(${spot.x}px,${spot.y}px) translateY(-50%)`;

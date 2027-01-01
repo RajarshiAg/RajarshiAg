@@ -1,6 +1,8 @@
 import type { LabelSpot } from '../interfaces/label-spot.interface';
-import { labelOpacity, layoutLabels } from './label-layout.film';
+import { bigLabelSize, labelOpacity, layoutLabels } from './label-layout.film';
 
+const room = { left: 12, right: 388, top: 12, bottom: 500 };
+const size = { width: 50, height: 20 };
 const box = { centreX: 200, centreY: 300, scale: 100 };
 
 describe('layoutLabels', () => {
@@ -10,30 +12,44 @@ describe('layoutLabels', () => {
       { text: 'left', x: -9, y: -9 },
       { text: 'right', x: 9, y: 1 },
     ];
-    layoutLabels(labels, box, [50, 50], 400, out);
+    layoutLabels(labels, box, [size, size], room, out);
     expect(out).toEqual([
-      { x: 6, y: 10 },
-      { x: 344, y: 400 },
+      { x: 12, y: 22 },
+      { x: 338, y: 400 },
     ]);
   });
 
-  it('spreads touching labels to 20px about their middle', () => {
+  it('keeps labels above the text', () => {
+    const out: LabelSpot[] = [];
+    layoutLabels([{ text: 'low', x: 0, y: 9 }], box, [size], room, out);
+    expect(out[0].y).toBe(490);
+  });
+
+  it('spreads touching labels about their middle', () => {
     const out: LabelSpot[] = [];
     const labels = [
       { text: 'one', x: 0, y: 0 },
       { text: 'two', x: 0, y: 0.1 },
     ];
-    layoutLabels(labels, box, [50, 50], 400, out);
-    expect(out[0].y).toBeCloseTo(295);
-    expect(out[1].y).toBeCloseTo(315);
+    layoutLabels(labels, box, [size, size], room, out);
+    expect(out[0].y).toBeCloseTo(294);
+    expect(out[1].y).toBeCloseTo(316);
   });
 
   it('honours alignment and shows at most three', () => {
     const out: LabelSpot[] = [];
     const label = { text: 'a', x: 0, y: 0, align: 'right' as const };
-    layoutLabels([label, label, label, label], box, [40, 40, 40, 40], 400, out);
+    layoutLabels([label, label, label, label], box, [size, size, size, size], room, out);
     expect(out.length).toBe(3);
-    expect(out[0].x).toBe(160);
+    expect(out[0].x).toBe(150);
+  });
+});
+
+describe('bigLabelSize', () => {
+  it('follows the picture between its limits', () => {
+    expect(bigLabelSize({ ...box, scale: 50 })).toBe(14);
+    expect(bigLabelSize({ ...box, scale: 200 })).toBeCloseTo(29);
+    expect(bigLabelSize({ ...box, scale: 900 })).toBe(40);
   });
 });
 

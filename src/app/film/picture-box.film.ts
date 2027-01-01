@@ -1,4 +1,5 @@
 import type { PictureBox } from '../interfaces';
+import type { LabelRoom } from '../interfaces/label-room.interface';
 import { SCENE_PICTURES } from './scenes.film';
 
 /** Stages narrower than this are phones. */
@@ -45,4 +46,22 @@ export function pictureBox(scene: number, width: number, height: number, textTop
   const { side } = SCENE_PICTURES[scene];
   if (width < PHONE_BREAKPOINT) return phoneBox(side, width, height, textTop);
   return desktopBox(side, width, height);
+}
+
+/** Space kept between a label and the edge of its room. */
+const LABEL_EDGE = 12;
+/** Where the text column starts or ends, as a share of the stage either side of its middle. */
+const COLUMN_EDGE = 0.07;
+
+/** The room a scene's labels may use: the stage, less its text. */
+export function labelRoom(scene: number, width: number, height: number, textTop = 0): LabelRoom {
+  const { side } = SCENE_PICTURES[scene];
+  const phone = width < PHONE_BREAKPOINT;
+  const column = width * (0.5 - side * (width < SLIM_BREAKPOINT ? 0 : COLUMN_EDGE));
+  return {
+    left: !phone && side > 0 ? column + LABEL_EDGE : LABEL_EDGE,
+    right: (!phone && side < 0 ? column : width) - LABEL_EDGE,
+    top: LABEL_EDGE,
+    bottom: phone && side ? textTop || height * USUAL_TEXT_TOP : height - LABEL_EDGE,
+  };
 }

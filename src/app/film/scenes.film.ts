@@ -30,7 +30,7 @@ export const SCENE_PICTURES: readonly ScenePicture[] = [
     name: 'How I work',
     labels: [
       { text: 'vector matching', x: 0, y: -0.84, from: 0.12, align: 'center' },
-      { text: 'gradient boosting', x: 0.62, y: 0.12, from: 0.24 },
+      { text: 'gradient boosting', x: 0.5, y: 0.32, from: 0.24 },
       { text: 'agents', x: 0.32, y: 0.72, from: 0.36 },
     ],
   },
@@ -39,7 +39,7 @@ export const SCENE_PICTURES: readonly ScenePicture[] = [
     side: 1,
     pace: 0.84,
     name: 'How I work',
-    labels: [{ text: 'analyst time', x: 0, y: 1.13, from: 0.15, align: 'center' }],
+    labels: [{ text: 'analyst time', x: 0.3, y: 1.1, from: 0.15 }],
   },
   {
     formation: swap,
@@ -53,7 +53,7 @@ export const SCENE_PICTURES: readonly ScenePicture[] = [
     side: 1,
     grain: 1.2,
     name: 'Learning the domain',
-    labels: [{ text: 'triage', x: 0.12, y: 0.24, from: 0.35, align: 'center' }],
+    labels: [{ text: 'triage', x: 0.12, y: 0.32, from: 0.35, align: 'center' }],
   },
   {
     formation: sheets,
@@ -62,7 +62,7 @@ export const SCENE_PICTURES: readonly ScenePicture[] = [
     labels: [
       { text: 'Angular', x: 0.74, y: -0.6, from: 0.3 },
       { text: 'Node', x: 0.78, y: 0.06, from: 0.36 },
-      { text: 'PostgreSQL', x: 0.88, y: 0.8, from: 0.42 },
+      { text: 'PostgreSQL', x: 0.7, y: 0.95, from: 0.42 },
     ],
   },
   {
@@ -80,7 +80,7 @@ export const SCENE_PICTURES: readonly ScenePicture[] = [
     side: -1,
     grain: 1.4,
     name: 'Shared LangGraph platform',
-    labels: [{ text: 'central repo', x: 0, y: 0.5, from: 0.15, align: 'center' }],
+    labels: [{ text: 'central repo and its clones', x: 0, y: -1.1, from: 0.15, align: 'center' }],
   },
   {
     formation: extract,
@@ -132,8 +132,8 @@ export const SCENE_PICTURES: readonly ScenePicture[] = [
     side: 1,
     name: 'The impact',
     labels: [
-      { text: 'North America', x: -1.08, y: -0.96, from: 0.32 },
-      { text: 'EMEA', x: 1.08, y: -0.96, from: 0.42, align: 'right' },
+      { text: 'North America', x: -1.08, y: -1.06, from: 0.32 },
+      { text: 'EMEA', x: 1.08, y: -1.06, from: 0.42, align: 'right' },
       { text: 'APAC', x: 1.08, y: 0.96, from: 0.54, align: 'right' },
     ],
   },

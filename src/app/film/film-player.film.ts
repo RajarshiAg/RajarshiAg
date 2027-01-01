@@ -1,12 +1,13 @@
 import type { FilmSource } from '../types/film-source';
 import type { LabelSpot, Shot } from '../interfaces';
 import type { FilmPointer } from '../interfaces/film-pointer.interface';
+import type { LabelSize } from '../interfaces/label-size.interface';
 import { Field } from './field.film';
 import { HERO_LOOK } from './hero-look.film';
-import { labelOpacity, layoutLabels } from './label-layout.film';
+import { bigLabelSize, labelOpacity, layoutLabels } from './label-layout.film';
 import { clamp } from './math.film';
 import { OPENING_CUT_MS, OPENING_MS, applyOpening } from './opening.film';
-import { pictureBox } from './picture-box.film';
+import { labelRoom, pictureBox } from './picture-box.film';
 import { createGrainRenderer } from './renderer.film';
 import { SCENE_COUNT, SCENE_PICTURES } from './scenes.film';
 import { STILL_PROGRESS, shotAt, stillShot } from './shot.film';
@@ -81,7 +82,7 @@ export function playFilm(
   let labelMode = clock.mode();
   /** About how long all the grains take to move, in ms. */
   let grainCost = 0;
-  const widths: number[] = [];
+  const sizes: LabelSize[] = [];
   const spots: LabelSpot[] = [];
 
   const redraw = (): void => {
@@ -103,13 +104,15 @@ export function playFilm(
 
   const measureLabels = (scene: number): void => {
     const list = SCENE_PICTURES[scene].labels ?? [];
+    const { width: across, stage: down, textTops } = built;
+    const big = `${bigLabelSize(pictureBox(scene, across, down, textTops[scene]))}px`;
     labelScene = scene;
-    widths.length = 0;
+    sizes.length = 0;
     labels.forEach((element, i) => {
       const label = list[i];
       element.textContent = label?.text ?? '';
-      element.classList.toggle('big', !!label?.big);
-      if (label) widths.push(element.offsetWidth);
+      element.style.fontSize = label?.big ? big : '';
+      if (label) sizes.push({ width: element.offsetWidth, height: element.offsetHeight });
       else element.style.opacity = '0';
     });
   };
@@ -119,7 +122,8 @@ export function playFilm(
     if (scene !== labelScene) measureLabels(scene);
     const list = SCENE_PICTURES[scene].labels ?? [];
     const box = pictureBox(scene, built.width, built.stage, built.textTops[scene]);
-    layoutLabels(list, box, widths, built.width, spots);
+    const room = labelRoom(scene, built.width, built.stage, built.textTops[scene]);
+    layoutLabels(list, box, sizes, room, spots);
     spots.forEach((spot, i) => {
       const { style } = labels[i];
       style.opacity = labelOpacity(list[i], progress).toFixed(3);

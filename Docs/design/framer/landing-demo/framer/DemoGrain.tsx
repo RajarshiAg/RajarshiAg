@@ -8,10 +8,9 @@ const CSS = `
 .dg-veil{--middle:38%;position:absolute;inset:0;background:linear-gradient(to right,rgba(14,14,14,.15) 0%,rgba(14,14,14,.42) 12%,rgb(14 14 14/var(--middle)) 32%,transparent 55%),linear-gradient(to bottom,transparent calc((var(--stage) - 48px)*.94),#0E0E0E calc(var(--stage) - 48px)),linear-gradient(to bottom,#0E0E0E 0%,transparent calc((var(--stage) - 48px)*.12))}
 @container (max-width:1199.98px){.dg-veil{--middle:50%}}
 @container (max-width:809.98px){.dg-veil{background:linear-gradient(to bottom,transparent 46%,rgba(14,14,14,.62) 60%,rgba(14,14,14,.62) 100%),linear-gradient(to bottom,#0E0E0E 0%,transparent 8%)}}
-.dg span{position:absolute;left:0;top:0;opacity:0;padding:3px 8px;background:#0E0E0E;color:#EDE7D6;font:13px/1.4 "JetBrains Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
-.dg span.big{font-size:26px}
-@container (max-width:999.98px){.dg span{font-size:11px}.dg span.big{font-size:17px}}
-@container (max-width:809.98px){.dg span{padding:1px 6px}}
+.dg span{position:absolute;left:0;top:0;opacity:0;padding:1px 6px;background:#0E0E0E;box-shadow:0 0 6px 3px #0E0E0E;color:#EDE7D6;font:20px/1.3 "JetBrains Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+@container (max-width:1199.98px){.dg span{font-size:17px}}
+@container (max-width:809.98px){.dg span{font-size:15px}}
 `
 
 /**
