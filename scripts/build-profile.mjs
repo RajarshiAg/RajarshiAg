@@ -11,7 +11,7 @@ const profile = parse(readFileSync('profile.yaml', 'utf8'));
 const emitted = {
   identity: profile.identity,
   contact: profile.contact,
-  // Served from the app root; angular.json copies Docs/Profile.pdf there.
+  // Served from the app root; angular.json copies the PDF in Docs there.
   cv: '/' + profile.assets.cv.split('/').pop(),
   meta: profile.meta,
 };

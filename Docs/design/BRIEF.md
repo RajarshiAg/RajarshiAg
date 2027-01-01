@@ -154,7 +154,7 @@ Everything is present at rest. No element sits at `opacity: 0` waiting for an ob
 1. **Episode dates.** Reconstructed in the mock; unverified. Blocks nothing until the reel is populated.
 2. **The four belief statements** (§00). Drafted from his actions, in my words. This is the section where the wrong voice is fatal — his edit is required before publication, not before build.
 3. **Portrait.** Shooting brief exists at `Docs/reference/README.md`. Placeholder must not deploy.
-4. **Resume PDF.** Current file is the LinkedIn export standing in — stale metrics, missing education, wrong email.
+4. ~~**Resume PDF.**~~ Done: the approved resume is `Docs/Rajarshi-Agarwal-Resume.pdf`.
 5. **Meta description**, and a domain for the canonical URL.
 
 **Stale sources to correct outside this repo:** the CV still says 31 → 11 minutes; LinkedIn still says 97%/95% and "94% of data triage", and carries two conflicting email addresses. A recruiter with two tabs open will see the conflict.
