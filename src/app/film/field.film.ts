@@ -10,7 +10,6 @@ import { PHONE_BREAKPOINT, pictureBox } from './picture-box.film';
 import { buildGrain, pushGrain } from './picture-grain.film';
 import { readPortrait } from './portrait.film';
 import { seededRandom } from './random.film';
-import { SCENE_PICTURES } from './scenes.film';
 
 /** The brightnesses a grain at rest can take. */
 const LEVEL = [0, 0.33, 0.6, 0.8];
@@ -90,6 +89,7 @@ export class Field {
   private readonly moving: Grain = { x: 0, y: 0, size: 1, brightness: 0 };
 
   constructor(
+    private readonly pictures: readonly ScenePicture[],
     private readonly width: number,
     private readonly height: number,
     image: HTMLImageElement | null,
@@ -177,10 +177,10 @@ export class Field {
   compute(shot: Shot, now: number, wind: number, pointer: FilmPointer, turns = 1): number {
     const { cells, columns, cell, width, random, rank, data, built } = this;
     const { from, to, fromProgress, toProgress, travel } = shot;
-    const fromPicture = SCENE_PICTURES[from];
-    const toPicture = SCENE_PICTURES[to];
-    const fromBox = pictureBox(from, width, this.stageHeight, this.textTops[from]);
-    const toBox = pictureBox(to, width, this.stageHeight, this.textTops[to]);
+    const fromPicture = this.pictures[from];
+    const toPicture = this.pictures[to];
+    const fromBox = pictureBox(fromPicture.side, width, this.stageHeight, this.textTops[from]);
+    const toBox = pictureBox(toPicture.side, width, this.stageHeight, this.textTops[to]);
     const leaving: PicturePose = { picture: fromPicture, box: fromBox, progress: fromProgress };
     const arriving: PicturePose = { picture: toPicture, box: toBox, progress: toProgress };
     const { start, end, moving } = this;

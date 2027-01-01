@@ -6,7 +6,7 @@ import { FilmClock } from './film-clock.service';
 const CLEARANCE = 112;
 
 /** Lays the page out as a plain flow when a scene's text cannot fit the stage. */
-@Service()
+@Service({ autoProvided: false })
 export class PageFit {
   private readonly clock = inject(FilmClock);
 

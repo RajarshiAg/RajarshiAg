@@ -1,87 +1,66 @@
-import { Component } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { CONTACT_LINKS } from '../../content/contact.content';
 import { PROFILE } from '../../content/profile.generated.content';
-import { Scene } from '../../directives/scene.directive';
-import type { ContactScene } from '../../interfaces/scene-content.interface';
-import { FilmClock } from '../../services/film-clock.service';
+import type { ContactScene } from '../../interfaces';
 import { ContactText } from './contact-text.component';
 
-@Component({
-  imports: [Scene, ContactText],
-  template: `<section [appScene]="0">
-    <app-contact-text [scene]="scene" [links]="links" />
-  </section>`,
-})
-class Host {
-  readonly scene: ContactScene = { kind: 'contact', headline: 'Let’s talk.' };
-  readonly links = CONTACT_LINKS;
-}
-
 describe('ContactText', () => {
-  const clock = { register: () => () => undefined, onProgress: () => () => undefined };
+  const scene: ContactScene = { kind: 'contact', headline: 'Let’s talk.' };
+  const { email, phone, linkedin, github } = PROFILE.contact;
+  const writeText = vi.fn();
+  let fixture: ComponentFixture<ContactText>;
   let el: HTMLElement;
 
   beforeEach(async () => {
-    TestBed.configureTestingModule({ providers: [{ provide: FilmClock, useValue: clock }] });
-    const fixture = TestBed.createComponent(Host);
+    writeText.mockReset().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    fixture = TestBed.createComponent(ContactText);
+    fixture.componentRef.setInput('scene', scene);
     await fixture.whenStable();
     el = fixture.nativeElement;
   });
 
   const anchors = () => Array.from(el.querySelectorAll('a'));
+  const attributes = (name: string) => anchors().map((a) => a.getAttribute(name));
 
-  it('heads the scene and lists the links', () => {
+  it('heads the scene and offers email first', () => {
     expect(el.querySelector('h2')?.textContent).toBe('Let’s talk.');
-    expect(el.querySelectorAll('ul > li > a')).toHaveLength(5);
-  });
-
-  it('points each link at the profile', () => {
-    const { email, linkedin, github } = PROFILE.contact;
-
-    expect(anchors().map((a) => a.getAttribute('href'))).toEqual([
+    expect(el.querySelectorAll('ul > li > a')).toHaveLength(4);
+    expect(attributes('href')).toEqual([
       `mailto:${email}`,
-      'tel:+917014130306',
+      `tel:${phone.replace(/[^\d+]/g, '')}`,
       linkedin,
       github,
       PROFILE.cv,
     ]);
   });
 
-  it('names each link, saying which open a new tab', () => {
-    expect(anchors().map((a) => a.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
-      'Email',
-      'Phone',
-      'LinkedIn (opens in a new tab)',
-      'GitHub (opens in a new tab)',
-      'CV',
-    ]);
-  });
-
-  it('opens only the profiles in a new tab and downloads the CV', () => {
-    const links = anchors();
-
-    expect(links.map((a) => a.getAttribute('target'))).toEqual([
-      null,
-      null,
-      '_blank',
-      '_blank',
-      null,
-    ]);
-    expect(links.map((a) => a.getAttribute('rel'))).toEqual([
-      null,
-      null,
-      'noopener',
-      'noopener',
-      null,
-    ]);
-    expect(links.map((a) => a.hasAttribute('download'))).toEqual([
-      false,
-      false,
+  it('opens only the profiles in a new tab, says so, and saves the resume', () => {
+    expect(attributes('target')).toEqual([null, null, '_blank', '_blank', null]);
+    expect(attributes('rel')).toEqual([null, null, 'noopener', 'noopener', null]);
+    expect(attributes('download')).toEqual([null, null, null, null, '']);
+    expect(anchors().map((a) => !!a.textContent?.includes('(opens in a new tab)'))).toEqual([
       false,
       false,
       true,
+      true,
+      false,
     ]);
+  });
+
+  it('copies the address and says that it did', async () => {
+    el.querySelector('button')?.click();
+    await fixture.whenStable();
+
+    expect(writeText).toHaveBeenCalledWith(email);
+    expect(el.querySelector('[role=status]')?.textContent).toBe('Email address copied');
+  });
+
+  it('claims nothing when the browser refuses to copy', async () => {
+    writeText.mockRejectedValue(new Error('refused'));
+    el.querySelector('button')?.click();
+    await fixture.whenStable();
+
+    expect(el.querySelector('[role=status]')?.textContent).toBe('');
   });
 });

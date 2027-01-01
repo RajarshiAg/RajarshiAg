@@ -53,3 +53,18 @@ Raj, 2026-12-31, after trying the site on a phone:
 - Autoplay is a small figure made of grains. It stands and waves, and walks while the page
   scrolls by itself. The ring around it is the road covered so far. It leaves the scene it is
   pressed in straight away, then goes at a reading pace. Any scroll, touch or click takes over.
+
+### Two pages
+
+Raj, 2027-01-01, after trying a demo in Framer (`landing-demo/`):
+
+- `/` is a short page of eight scenes that plays itself in under 90 seconds. All 22
+  scenes are on `/full-story`. What each page is made of is in
+  `src/app/content/landing-page.content.ts` and `full-story-page.content.ts`.
+- "What I did" on the short page is three scenes that run through all eight projects, one
+  or two lines each, while a figure climbs eight numbered steps. The words are in
+  `landing-demo/rundown.json`. "See the full story" comes at the end of them, not on the
+  landing screen, and leads to "What I did" in the full story.
+- Contact is "Let's talk" with buttons whose icons are made of grains, on both pages.
+- Labels on the pictures are 15, 17 and 20px on phone, tablet and desktop. They stay inside
+  the picture's part of the screen and off each other.

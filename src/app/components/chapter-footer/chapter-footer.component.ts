@@ -8,8 +8,8 @@ import {
   viewChild,
 } from '@angular/core';
 
-import { SCENE_PICTURES } from '../../film/scenes.film';
 import { FilmClock } from '../../services/film-clock.service';
+import { STORY_PAGE } from '../../services/story-page.token';
 
 /** The chapter's name and how far through the page the reader is. */
 @Component({
@@ -25,7 +25,8 @@ export class ChapterFooter {
   private readonly clock = inject(FilmClock);
   private readonly line = viewChild.required<ElementRef<HTMLElement>>('line');
 
-  protected readonly name = computed(() => SCENE_PICTURES[this.clock.chapter()]?.name ?? '');
+  private readonly pictures = inject(STORY_PAGE).pictures;
+  protected readonly name = computed(() => this.pictures[this.clock.chapter()]?.name ?? '');
 
   constructor() {
     const destroyRef = inject(DestroyRef);

@@ -9,6 +9,7 @@ import {
 
 import { playFilm } from '../../film/film-player.film';
 import { FilmClock } from '../../services/film-clock.service';
+import { STORY_PAGE } from '../../services/story-page.token';
 
 /** The grain field behind the page. Decoration only: every word is in the page itself. */
 @Component({
@@ -29,11 +30,19 @@ export class GrainFilm {
 
   constructor() {
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const { pictures } = inject(STORY_PAGE);
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       const labels = Array.from(this.labels().nativeElement.children) as HTMLElement[];
       destroyRef.onDestroy(
-        playFilm(host, this.canvas().nativeElement, labels, this.veil().nativeElement, this.clock),
+        playFilm(
+          host,
+          this.canvas().nativeElement,
+          labels,
+          this.veil().nativeElement,
+          pictures,
+          this.clock,
+        ),
       );
     });
   }

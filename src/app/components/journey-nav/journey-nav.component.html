@@ -7,17 +7,20 @@
     @if (open()) {
       <div #panel id="journey-nav-panel" class="panel">
         <ul>
-          @for (link of links; track link.scene) {
+          @for (link of page.chapters; track link.scene) {
             <li>
               <a
                 class="big"
-                [href]="'#scene-' + link.scene"
+                [href]="anchor + link.scene"
                 [attr.aria-current]="$index === current() ? 'true' : null"
                 (click)="go($event, link.scene, link.at)"
                 >{{ link.label }}</a
               >
             </li>
           }
+          <li>
+            <a class="big" [routerLink]="page.other.path">{{ page.other.label }}</a>
+          </li>
         </ul>
       </div>
     }
@@ -30,23 +33,26 @@
         <a
           #nameLink
           class="name"
-          href="#scene-0"
+          [href]="anchor + 0"
           [attr.aria-label]="name + ', back to top'"
           (click)="go($event, 0, 0)"
           >{{ name }}</a
         >
         <ul class="links">
-          @for (link of links; track link.scene) {
+          @for (link of page.chapters; track link.scene) {
             <li>
               <a
                 class="link"
-                [href]="'#scene-' + link.scene"
+                [href]="anchor + link.scene"
                 [attr.aria-current]="$index === current() ? 'true' : null"
                 (click)="go($event, link.scene, link.at)"
                 >{{ link.label }}</a
               >
             </li>
           }
+          <li>
+            <a class="link" [routerLink]="page.other.path">{{ page.other.label }}</a>
+          </li>
         </ul>
         <button
           #menu

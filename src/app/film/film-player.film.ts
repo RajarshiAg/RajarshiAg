@@ -1,14 +1,14 @@
 import type { FilmSource } from '../types/film-source';
-import type { LabelSpot, Shot } from '../interfaces';
+import type { LabelSize, LabelSpot, ScenePicture, Shot } from '../interfaces';
 import type { FilmPointer } from '../interfaces/film-pointer.interface';
+
 import { Field } from './field.film';
 import { HERO_LOOK } from './hero-look.film';
-import { labelOpacity, layoutLabels } from './label-layout.film';
+import { bigLabelSize, labelOpacity, layoutLabels } from './label-layout.film';
 import { clamp } from './math.film';
 import { OPENING_CUT_MS, OPENING_MS, applyOpening } from './opening.film';
-import { pictureBox } from './picture-box.film';
+import { labelRoom, pictureBox } from './picture-box.film';
 import { createGrainRenderer } from './renderer.film';
-import { SCENE_COUNT, SCENE_PICTURES } from './scenes.film';
 import { STILL_PROGRESS, shotAt, stillShot } from './shot.film';
 
 const PORTRAIT = '/portrait-grain.webp';
@@ -53,6 +53,7 @@ export function playFilm(
   canvas: HTMLCanvasElement,
   labels: readonly HTMLElement[],
   veil: HTMLElement,
+  pictures: readonly ScenePicture[],
   clock: FilmSource,
 ): () => void {
   const renderer = createGrainRenderer(canvas);
@@ -81,7 +82,7 @@ export function playFilm(
   let labelMode = clock.mode();
   /** About how long all the grains take to move, in ms. */
   let grainCost = 0;
-  const widths: number[] = [];
+  const sizes: LabelSize[] = [];
   const spots: LabelSpot[] = [];
 
   const redraw = (): void => {
@@ -95,21 +96,23 @@ export function playFilm(
 
   const rebuild = (): Field => {
     built = { width, stage: clock.stageHeight, textTops: clock.textTops, key: sizeKey() };
-    field = new Field(width, height, portrait, built.stage, built.textTops);
+    field = new Field(pictures, width, height, portrait, built.stage, built.textTops);
     renderer.resize(width, height, pixelRatio());
     redraw();
     return field;
   };
 
   const measureLabels = (scene: number): void => {
-    const list = SCENE_PICTURES[scene].labels ?? [];
+    const { side, labels: list = [] } = pictures[scene];
+    const { width: across, stage: down, textTops } = built;
+    const big = `${bigLabelSize(pictureBox(side, across, down, textTops[scene]))}px`;
     labelScene = scene;
-    widths.length = 0;
+    sizes.length = 0;
     labels.forEach((element, i) => {
       const label = list[i];
       element.textContent = label?.text ?? '';
-      element.classList.toggle('big', !!label?.big);
-      if (label) widths.push(element.offsetWidth);
+      element.style.fontSize = label?.big ? big : '';
+      if (label) sizes.push({ width: element.offsetWidth, height: element.offsetHeight });
       else element.style.opacity = '0';
     });
   };
@@ -117,9 +120,10 @@ export function playFilm(
   const placeLabels = (scene: number, progress: number): void => {
     if (clock.mode() === 'flow') return;
     if (scene !== labelScene) measureLabels(scene);
-    const list = SCENE_PICTURES[scene].labels ?? [];
-    const box = pictureBox(scene, built.width, built.stage, built.textTops[scene]);
-    layoutLabels(list, box, widths, built.width, spots);
+    const { side, labels: list = [] } = pictures[scene];
+    const box = pictureBox(side, built.width, built.stage, built.textTops[scene]);
+    const room = labelRoom(side, built.width, built.stage, built.textTops[scene]);
+    layoutLabels(list, box, sizes, room, spots);
     spots.forEach((spot, i) => {
       const { style } = labels[i];
       style.opacity = labelOpacity(list[i], progress).toFixed(3);
@@ -157,8 +161,8 @@ export function playFilm(
 
   /** The veil behind the landing text comes and goes with the portrait. */
   const veilPortrait = ({ from, to, travel }: Shot): void => {
-    const leaving = SCENE_PICTURES[from].formation ? 0 : 1 - travel;
-    const arriving = SCENE_PICTURES[to].formation ? 0 : travel;
+    const leaving = pictures[from].formation ? 0 : 1 - travel;
+    const arriving = pictures[to].formation ? 0 : travel;
     veil.style.opacity = (leaving + arriving).toFixed(3);
   };
 
@@ -183,11 +187,11 @@ export function playFilm(
     stillScene = calm ? scene : -1;
     const progress = calm ? STILL_PROGRESS : clock.progress(scene);
     if (calm) {
-      const time = SCENE_PICTURES[scene].formation ? STILL_TIME : STILL_PORTRAIT_TIME;
+      const time = pictures[scene].formation ? STILL_TIME : STILL_PORTRAIT_TIME;
       grains.compute(stillShot(scene), time, 0, restingPointer());
       veilPortrait(stillShot(scene));
     } else {
-      const shot = shotAt(scene, progress, clock.span(scene), SCENE_COUNT - 1);
+      const shot = shotAt(scene, progress, clock.span(scene), pictures);
       const wind = clamp(clock.velocity, -MAX_WIND, MAX_WIND);
       trailLight();
       moveGrains(grains, shot, now, wind);

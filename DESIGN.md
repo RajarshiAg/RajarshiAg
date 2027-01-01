@@ -21,8 +21,10 @@ timing. This file says how the build carries it, and what to keep when changing 
 
 There is one material: bronze grains on near-black. The landing portrait is made of
 them. Scrolling takes the portrait apart and the same grains build the next scene's
-picture, 20 in all, until they return to the portrait at the end. Text shares the
+picture, until they return to the portrait at the end. Text shares the
 stage with one picture at a time.
+
+The landing page is a short version in eight scenes. `/full-story` has all 22.
 
 ## Colour
 

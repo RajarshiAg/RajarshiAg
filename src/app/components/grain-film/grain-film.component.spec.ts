@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 
+import { FULL_STORY_PAGE } from '../../content/full-story-page.content';
 import { FilmClock } from '../../services/film-clock.service';
+import { STORY_PAGE } from '../../services/story-page.token';
 import { GrainFilm } from './grain-film.component';
 
 async function render() {
@@ -11,6 +13,12 @@ async function render() {
 }
 
 describe('GrainFilm', () => {
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      providers: [FilmClock, { provide: STORY_PAGE, useValue: FULL_STORY_PAGE }],
+    }),
+  );
+
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();

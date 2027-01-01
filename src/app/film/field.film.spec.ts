@@ -10,7 +10,7 @@ const weight = (grain: number): number => 1 + (grain % 7);
 describe('pictureBox', () => {
   it('places every scene on every stage size', () => {
     for (const [scene, width, height, centreX, centreY, scale] of golden.boxes) {
-      const box = pictureBox(scene, width, height);
+      const box = pictureBox(SCENE_PICTURES[scene].side, width, height);
       expect(box.centreX).toBeCloseTo(centreX, 3);
       expect(box.centreY).toBeCloseTo(centreY, 3);
       expect(box.scale).toBeCloseTo(scale, 3);
@@ -61,7 +61,7 @@ describe('Field', () => {
       const [width, height, from, fromProgress, to, toProgress, travel] = row;
       const [now, wind, pointerX, pointerY, ...expected] = row.slice(7);
       const size = `${width}x${height}`;
-      const field = fields.get(size) ?? new Field(width, height, null);
+      const field = fields.get(size) ?? new Field(SCENE_PICTURES, width, height, null);
       fields.set(size, field);
       const shot = { from, fromProgress, to, toProgress, travel };
       const pointer = { x: pointerX, y: pointerY, lightX: pointerX, lightY: pointerY };
@@ -74,7 +74,7 @@ describe('Field', () => {
 
   it('never shows an earlier picture on a device that moves the grains in turns', () => {
     const away = { x: -999, y: -999, lightX: -999, lightY: -999 };
-    const inTurns = new Field(1200, 800, null);
+    const inTurns = new Field(SCENE_PICTURES, 1200, 800, null);
     const change = (from: number) => ({
       from,
       to: from + 1,
@@ -84,13 +84,13 @@ describe('Field', () => {
     });
     for (let i = 0; i < 6; i++) inTurns.compute(change(6), i * 16, 0, away, 4);
     inTurns.compute(change(9), 200, 0, away, 4);
-    const atOnce = new Field(1200, 800, null);
+    const atOnce = new Field(SCENE_PICTURES, 1200, 800, null);
     atOnce.compute(change(9), 200, 0, away);
     expect(inTurns.data).toEqual(atOnce.data);
   });
 
   it('draws the landing picture as solid cells in its own four bronzes', () => {
-    const field = new Field(1200, 800, null);
+    const field = new Field(SCENE_PICTURES, 1200, 800, null);
     const away = { x: -999, y: -999, lightX: -999, lightY: -999 };
     field.compute({ from: 0, to: 0, fromProgress: 0, toProgress: 0, travel: 0 }, 5200, 0, away);
     const levels = new Set<number>();

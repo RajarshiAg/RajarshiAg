@@ -9,11 +9,12 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
-import { CHAPTERS } from '../../content/chapters.content';
 import { PROFILE } from '../../content/profile.generated.content';
 import { AutoScroll } from '../../services/auto-scroll.service';
 import { FilmClock } from '../../services/film-clock.service';
+import { STORY_PAGE } from '../../services/story-page.token';
 
 /** Screens per second of downward scroll that put the bar away. */
 const HIDE_SPEED = 1;
@@ -29,6 +30,7 @@ const WIDE = '(min-width: 810px)';
 /** Fixed top menu. Jumps to a chapter of the page and marks the current one. */
 @Component({
   selector: 'app-journey-nav',
+  imports: [RouterLink],
   templateUrl: './journey-nav.component.html',
   styleUrl: './journey-nav.component.scss',
   host: {
@@ -46,12 +48,14 @@ export class JourneyNav {
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
 
   protected readonly name = PROFILE.identity.name;
-  protected readonly links = CHAPTERS;
+  protected readonly page = inject(STORY_PAGE);
+  /** A plain # would lead to the site's first page, whichever page this is. */
+  protected readonly anchor = `${this.page.path}#scene-`;
   protected readonly open = signal(false);
   protected readonly current = computed(() => {
     const chapter = this.clock.chapter();
     // The links are in page order, so the last one reached is the count, less one.
-    return CHAPTERS.filter((link) => chapter >= link.scene).length - 1;
+    return this.page.chapters.filter((link) => chapter >= link.scene).length - 1;
   });
 
   /** A jump is under way, so its speed is not the reader's. */

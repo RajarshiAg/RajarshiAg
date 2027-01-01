@@ -8,7 +8,11 @@ export type { GrainRenderer } from './grain-renderer.interface';
 export type { GrainSeed } from './grain-seed.interface';
 export type { Grain } from './grain.interface';
 export type { Keyframes } from './keyframes.interface';
+export type { LabelRoom } from './label-room.interface';
+export type { LabelSize } from './label-size.interface';
 export type { LabelSpot } from './label-spot.interface';
+export type { PageLink } from './page-link.interface';
+export type { PagePlace } from './page-place.interface';
 export type { PictureBox } from './picture-box.interface';
 export type { PictureLabel } from './picture-label.interface';
 export type { PicturePose } from './picture-pose.interface';
@@ -23,6 +27,7 @@ export type {
   EpisodeScene,
   HeroScene,
   ProofScene,
+  RundownScene,
   SceneContent,
   TitleScene,
 } from './scene-content.interface';
@@ -30,3 +35,4 @@ export type { ScenePicture } from './scene-picture.interface';
 export type { SceneTiming } from './scene-timing.interface';
 export type { SceneTrack } from './scene-track.interface';
 export type { Shot } from './shot.interface';
+export type { StoryPage } from './story-page.interface';

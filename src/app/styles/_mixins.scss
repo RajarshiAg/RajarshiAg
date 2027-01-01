@@ -53,3 +53,44 @@ $bp-tablet: 1199.98px;
     }
   }
 }
+
+/* A square-cornered button. Hover fills it from the left in steps, one column of grains
+   at a time. `--fill` is the colour it fills with. */
+@mixin grain-button {
+  --fill: var(--bronze);
+
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid var(--bronze);
+  border-radius: 0;
+  background: linear-gradient(var(--fill), var(--fill)) no-repeat 0 0 / 0 100% var(--ink);
+  color: var(--paper);
+  font-family: inherit;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  @include allows-motion {
+    transition:
+      background-size 260ms steps(12),
+      color 120ms 80ms,
+      transform 120ms;
+  }
+
+  &:hover {
+    background-size: 100% 100%;
+    color: var(--ink);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--paper);
+    outline-offset: 3px;
+  }
+}

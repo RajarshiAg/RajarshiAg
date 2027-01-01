@@ -14,4 +14,9 @@
 main {
   position: relative;
   z-index: 1;
+
+  // Takes focus only when a link from the other page leads here.
+  &:focus {
+    outline: none;
+  }
 }

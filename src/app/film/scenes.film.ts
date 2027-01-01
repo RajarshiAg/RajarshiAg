@@ -1,5 +1,4 @@
 import type { ScenePicture } from '../interfaces';
-import { sortByHand } from './formations/sort-by-hand.formation';
 import { sieves } from './formations/sieves.formation';
 import { dial } from './formations/dial.formation';
 import { swap } from './formations/swap.formation';
@@ -13,24 +12,29 @@ import { branches } from './formations/branches.formation';
 import { gate } from './formations/gate.formation';
 import { rings } from './formations/rings.formation';
 import { resolve } from './formations/resolve.formation';
-import { minutes } from './formations/minutes.formation';
 import { split } from './formations/split.formation';
 import { globe } from './formations/globe.formation';
-import { book } from './formations/book.formation';
 import { voice } from './formations/voice.formation';
 import { drive } from './formations/drive.formation';
+import {
+  ABOUT_PICTURE,
+  BY_HAND_PICTURE,
+  CONTACT_PICTURE,
+  HERO_PICTURE,
+  MINUTES_PICTURE,
+} from './shared-pictures.film';
 
-/** The picture behind each scene, in page order. */
+/** The picture behind each scene of the full story, in page order. */
 export const SCENE_PICTURES: readonly ScenePicture[] = [
-  { formation: null, side: 1, name: 'Rajarshi Agarwal' },
-  { formation: sortByHand, side: 1, name: 'How I work', pace: 0.86 },
+  HERO_PICTURE,
+  BY_HAND_PICTURE,
   {
     formation: sieves,
     side: -1,
     name: 'How I work',
     labels: [
       { text: 'vector matching', x: 0, y: -0.84, from: 0.12, align: 'center' },
-      { text: 'gradient boosting', x: 0.62, y: 0.12, from: 0.24 },
+      { text: 'gradient boosting', x: 0.5, y: 0.32, from: 0.24 },
       { text: 'agents', x: 0.32, y: 0.72, from: 0.36 },
     ],
   },
@@ -39,7 +43,7 @@ export const SCENE_PICTURES: readonly ScenePicture[] = [
     side: 1,
     pace: 0.84,
     name: 'How I work',
-    labels: [{ text: 'analyst time', x: 0, y: 1.13, from: 0.15, align: 'center' }],
+    labels: [{ text: 'analyst time', x: 0.3, y: 1.1, from: 0.15 }],
   },
   {
     formation: swap,
@@ -53,7 +57,7 @@ export const SCENE_PICTURES: readonly ScenePicture[] = [
     side: 1,
     grain: 1.2,
     name: 'Learning the domain',
-    labels: [{ text: 'triage', x: 0.12, y: 0.24, from: 0.35, align: 'center' }],
+    labels: [{ text: 'triage', x: 0.12, y: 0.32, from: 0.35, align: 'center' }],
   },
   {
     formation: sheets,
@@ -62,7 +66,7 @@ export const SCENE_PICTURES: readonly ScenePicture[] = [
     labels: [
       { text: 'Angular', x: 0.74, y: -0.6, from: 0.3 },
       { text: 'Node', x: 0.78, y: 0.06, from: 0.36 },
-      { text: 'PostgreSQL', x: 0.88, y: 0.8, from: 0.42 },
+      { text: 'PostgreSQL', x: 0.7, y: 0.95, from: 0.42 },
     ],
   },
   {
@@ -80,7 +84,7 @@ export const SCENE_PICTURES: readonly ScenePicture[] = [
     side: -1,
     grain: 1.4,
     name: 'Shared LangGraph platform',
-    labels: [{ text: 'central repo', x: 0, y: 0.5, from: 0.15, align: 'center' }],
+    labels: [{ text: 'central repo and its clones', x: 0, y: -1.1, from: 0.15, align: 'center' }],
   },
   {
     formation: extract,
@@ -109,14 +113,7 @@ export const SCENE_PICTURES: readonly ScenePicture[] = [
     ],
   },
   { formation: resolve, side: 0, name: 'The impact' },
-  {
-    formation: minutes,
-    side: 1,
-    name: 'The impact',
-    labels: [
-      { text: 'minutes of analyst time per item', x: 0, y: 1.17, from: 0.12, align: 'center' },
-    ],
-  },
+  MINUTES_PICTURE,
   {
     formation: split,
     side: -1,
@@ -132,12 +129,12 @@ export const SCENE_PICTURES: readonly ScenePicture[] = [
     side: 1,
     name: 'The impact',
     labels: [
-      { text: 'North America', x: -1.08, y: -0.96, from: 0.32 },
-      { text: 'EMEA', x: 1.08, y: -0.96, from: 0.42, align: 'right' },
+      { text: 'North America', x: -1.08, y: -1.06, from: 0.32 },
+      { text: 'EMEA', x: 1.08, y: -1.06, from: 0.42, align: 'right' },
       { text: 'APAC', x: 1.08, y: 0.96, from: 0.54, align: 'right' },
     ],
   },
-  { formation: book, side: -1, name: 'About' },
+  ABOUT_PICTURE,
   {
     formation: voice,
     side: 1,
@@ -157,7 +154,5 @@ export const SCENE_PICTURES: readonly ScenePicture[] = [
       { text: 'build', x: 0.42, y: -0.72, from: 0.64 },
     ],
   },
-  { formation: null, side: 1, name: 'Contact' },
+  CONTACT_PICTURE,
 ];
-
-export const SCENE_COUNT = SCENE_PICTURES.length;

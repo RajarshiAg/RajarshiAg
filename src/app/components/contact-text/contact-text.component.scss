@@ -1,68 +1,132 @@
 @use '../../styles/mixins' as *;
-@use '../../styles/scene-text' as *;
 
-.finale {
-  display: flex;
-  flex-direction: column;
-  align-items: inherit;
-  gap: 26px;
-
-  @include tablet-down {
-    gap: 18px;
-  }
+:host {
+  --gap: 10px;
 
   @include phone {
-    gap: 14px;
+    --gap: 8px;
   }
 }
 
+/* Signed like the landing name, so the page closes the way it opened. */
 h2 {
-  @include headline(56, 44, 44, -0.035em);
+  @include text-size(128, 88, 76);
+
+  margin: 0;
+  color: var(--paper);
+  font-family: var(--script);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.line {
+  @include text-size(22, 18, 17);
+
+  margin: 14px 0 28px;
+  color: var(--paper);
+  font-weight: 500;
+  line-height: 1.3;
+
+  @include phone {
+    margin: 4px 0 16px;
+  }
+}
+
+.first {
+  display: flex;
+  gap: var(--gap);
+  width: 100%;
+  margin-bottom: var(--gap);
 }
 
 ul {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: inherit;
-  gap: 14px 28px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+  width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+a,
+button {
+  @include grain-button;
+
+  position: relative;
+  min-width: 0;
+  min-height: 64px;
+  padding: 10px 16px;
 
   @include tablet-down {
-    gap: 10px 18px;
+    gap: 11px;
+    padding-inline: 12px;
+  }
+
+  @include phone {
+    min-height: 54px;
+    padding-block: 6px;
   }
 }
 
-li {
-  display: flex;
+.main {
+  --fill: var(--paper);
+
+  flex: 1;
+  background-color: var(--bronze);
+  color: var(--ink);
+
+  .label {
+    @include text-size(22, 20, 19);
+  }
 }
 
-a {
-  position: relative;
-  color: var(--paper);
+button {
+  justify-content: center;
+  flex: none;
+  aspect-ratio: 1;
+  padding: 0;
+}
+
+app-grain-icon {
+  color: var(--bronze);
+
+  :is(.main, a:hover, button:hover) & {
+    color: inherit;
+  }
+}
+
+.words {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.label {
+  @include text-size(18, 17, 16);
+
   font-weight: 500;
-  line-height: 1.4;
-  text-decoration: none;
-  @include text-size(20, 18);
+}
 
-  // A 44px target that takes no room, so the gaps stay as designed.
-  &::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: max(100%, 44px);
-    height: 44px;
-    transform: translate(-50%, -50%);
+.detail {
+  @include text-size(14, 13, 13);
+
+  li & {
+    @include phone {
+      font-size: 0.75rem;
+      letter-spacing: -0.02em;
+    }
   }
 
-  &:hover {
-    color: var(--bronze);
-  }
+  overflow-wrap: anywhere;
+}
 
-  &:focus-visible {
-    outline: 2px solid var(--bronze);
-    outline-offset: 3px;
-  }
+.away {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  font-size: 0.9375rem;
+  line-height: 1.2;
 }

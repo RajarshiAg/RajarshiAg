@@ -3,7 +3,7 @@ import { Service, afterRenderEffect, signal } from '@angular/core';
 
 import { clamp, smoothstep } from '../film/math.film';
 import { prefersReducedMotion } from '../helpers/reduced-motion.helper';
-import type { SceneTrack } from '../interfaces';
+import type { PagePlace, SceneTrack } from '../interfaces';
 import type { PageMode } from '../types/page-mode';
 
 /** How fast the page's picture closes on the real scroll position, per second. */
@@ -27,8 +27,10 @@ const textOf = (scene: HTMLElement): HTMLElement | null => scene.querySelector('
  * through each scene. The grains and the text both read it, so they never drift
  * apart, and scrolling back plays everything backwards. It only ever reads the
  * scroll position while the reader is scrolling: wheel and touch stay native.
+ *
+ * Each page provides its own, so nothing carries over from one page to the next.
  */
-@Service()
+@Service({ autoProvided: false })
 export class FilmClock {
   /** The scene in front. */
   readonly chapter = signal(0);
@@ -41,6 +43,8 @@ export class FilmClock {
   velocity = 0;
   /** 0..1 through the page. */
   total = 0;
+  /** Where the page is. Outlasts its scenes, so it can be read as the page goes away. */
+  place: PagePlace = { scene: 0, at: 0 };
   /** Height of the visible stage with a phone's toolbars showing. */
   stageHeight = 1;
 
@@ -132,14 +136,15 @@ export class FilmClock {
     return (this.tracks[scene]?.length ?? this.stageHeight) / this.stageHeight;
   }
 
-  /** Moves the page to a point inside a scene. */
-  jumpTo(scene: number, at: number): void {
+  /** Moves the page to a point inside a scene, by a quick glide or a clean cut. */
+  jumpTo(scene: number, at: number, cut = this.calm()): void {
     const track = this.tracks[scene];
     if (!track) return;
     const to = scene === 0 ? 0 : track.top + (this.mode() === 'flow' ? 0 : at * track.length);
     this.stopGlide();
-    if (this.calm()) {
+    if (cut) {
       scrollTo({ top: to, behavior: 'instant' });
+      this.position = -1;
       return;
     }
     this.glideTo(to);
@@ -217,6 +222,7 @@ export class FilmClock {
     });
     this.total = clamp(this.position / end);
     this.chapter.set(front);
+    this.place = { scene: front, at: this.progress(front) };
   }
 
   /** Reduced motion: a scene is either away or fully up, with a clean cut between. */
