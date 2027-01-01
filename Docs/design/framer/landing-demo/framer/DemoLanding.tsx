@@ -12,7 +12,7 @@ const isStill = () => RenderTarget.current() !== RenderTarget.preview
 const scene = (kind: string, first = false) => (Component: ComponentType<any>): ComponentType<any> =>
     React.forwardRef<any, any>((props, ref) => {
         const own = React.useRef<HTMLElement>(null)
-        const [handle] = React.useState(() => makeScene(kind))
+        const [handle] = React.useState<any>(() => makeScene(kind))
         React.useEffect(() => {
             if (isStill() || !own.current) return
             handle.element = own.current
